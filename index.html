@@ -2373,6 +2373,57 @@ footer{background:linear-gradient(130deg,#321022,#571a37 62%,#3d172b);color:#f5e
 <script id="rl33-quick-access-behaviour">
 (()=>{const toggle=document.getElementById('rl33QaToggle'),panel=document.getElementById('rl33QuickPanel'),close=document.getElementById('rl33QaClose');if(!toggle||!panel)return;const setOpen=open=>{panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.querySelector('span:last-child').textContent=open?'⌄':'⌃'};toggle.addEventListener('click',()=>setOpen(panel.hidden));close?.addEventListener('click',()=>setOpen(false));panel.addEventListener('click',e=>{if(e.target.closest('a'))setOpen(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});document.addEventListener('click',e=>{if(!e.target.closest('#rl33QuickAccess'))setOpen(false)});})();
 </script>
+<!-- ===== FLOWER FALL - KISI BHI WEBSITE ME CHALEGA 🌸 ===== -->
+<style>
+.priya-flower{
+  position:fixed;top:-30px;font-size:20px;
+  z-index:9999;pointer-events:none;
+  animation:flowerGirna 6s linear infinite;
+  opacity:.8;
+}
+@keyframes flowerGirna{
+  to{transform:translateY(110vh) rotate(120deg)}
+}
+</style>
+<script>
+for(let i=0;i<10;i++){
+  let f=document.createElement('span');
+  f.className='priya-flower';
+  f.textContent='🌸';
+  f.style.left=(Math.random()*95)+'%';
+  f.style.animationDelay=(Math.random()*5)+'s';
+  f.style.fontSize=(14+Math.random()*14)+'px';
+  document.body.appendChild(f);
+}
+</script>
+<!-- ===== END FLOWER ===== -->
 
+ <!-- ===== RL-33 CARD ROYAL ENTRY ANIMATION ✨ ===== -->
+<style>
+/* Sab card pehle chhupe honge, phir upar aayenge */
+#memberPortal .card, #memberPortal [class*="card"], #memberPortal .portal-wrap > div{
+  animation:priyaEntry 0.8s ease both!important;
+  opacity:0!important;
+}
+/* Ek-ek karke aayenge, sab ek saath nahi */
+#memberPortal .card:nth-child(1), #memberPortal .portal-wrap > div:nth-child(1){animation-delay:0.1s!important}
+#memberPortal .card:nth-child(2), #memberPortal .portal-wrap > div:nth-child(2){animation-delay:0.25s!important}
+#memberPortal .card:nth-child(3), #memberPortal .portal-wrap > div:nth-child(3){animation-delay:0.4s!important}
+#memberPortal .card:nth-child(4), #memberPortal .portal-wrap > div:nth-child(4){animation-delay:0.55s!important}
+#memberPortal .card:nth-child(5), #memberPortal .portal-wrap > div:nth-child(5){animation-delay:0.7s!important}
+
+@keyframes priyaEntry{
+  from{
+    opacity:0!important;
+    transform:translateY(40px) scale(0.95)!important;
+  }
+  to{
+    opacity:1!important;
+    transform:translateY(0) scale(1)!important;
+  }
+}
+</style>
+<!-- ===== END CARD ENTRY ===== --> 
+  
 </body>
 </html>
