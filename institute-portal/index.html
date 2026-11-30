@@ -4013,6 +4013,127 @@ const oldDecision=reviewDecision;reviewDecision=async function(status){let revie
 })();
 </script>
 <!-- ===== END PRIYA FIX ===== -->
+
+<!-- ===== RL-33 PRIYA FIX 2 - SIDE MENU + TOP CUT FIX ===== -->
+<style id="priya-fix2">
+/* 1. SIDE MENU - WHITE ON WHITE FIX - SABHI MENU PE LAGEGA */
+div[class*="drawer"], div[class*="Drawer"], aside, nav[class*="member"], div[class*="side"]{
+  background:#FFFFFF!important;
+}
+div[class*="drawer"] *, div[class*="Drawer"] *, aside *, nav[class*="member"] *{
+  color:#4A1028!important;
+  -webkit-text-fill-color:#4A1028!important;
+  opacity:1!important;
+}
+div[class*="drawer"] a, div[class*="drawer"] button, aside a, aside button{
+  background:#FFF6F8!important;
+  border:1px solid #F1D5D5!important;
+  color:#4A1028!important;
+  font-weight:800!important;
+  display:block!important;
+  width:100%!important;
+  text-align:left!important;
+  padding:13px 14px!important;
+  border-radius:12px!important;
+  margin-bottom:8px!important;
+}
+div[class*="drawer"] a:hover, div[class*="drawer"] button:hover, aside a:hover{
+  background:#4A1028!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+
+/* 2. UPAR WALE CARD HEADER KE NEECHE NA DABE */
+#memberPortal{padding-top:78px!important}
+#memberPortal .portal-wrap{padding-top:18px!important}
+.portal-top, header[class*="portal"]{position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:1000!important;background:#4A1028!important}
+
+/* 3. PERFORMANCE BAR - GOLD ON GOLD FIX */
+.rl-report-chart > div, div[class*="report-chart"] > div{
+  color:#fff!important;
+}
+div[class*="bar"] i, div[class*="progress"] span{
+  background:#4A1028!important;
+}
+</style>
+<script>
+(function(){
+  // Side menu ke andar jitne bhi button/link hai, unka colour force karo
+  setTimeout(function(){
+    document.querySelectorAll('aside a, aside button, [class*="drawer"] a, [class*="drawer"] button').forEach(function(el){
+      el.style.color='#4A1028';
+      el.style.background='#FFF6F8';
+    });
+  }, 500);
+})();
+</script>
+<!-- ===== END FIX 2 ===== -->
+
+<!-- ===== RL-33 PRIYA FIX 3 - LOGO + TOP NAME FIX ===== -->
+<style id="priya-fix3">
+/* 1. UPAR WALI PATTI - POORI DARK KAR DO */
+#memberPortal > div:first-child,
+.portal-top, header, div[class*="portal-top"], div[class*="member-top"]{
+  background:#4A1028!important;
+  background:linear-gradient(135deg,#4A1028,#7A1A3A)!important;
+  color:#fff!important;
+  padding:12px 14px!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+  position:fixed!important;
+  top:0!important;left:0!important;right:0!important;
+  z-index:1001!important;
+  min-height:64px!important;
+  box-shadow:0 4px 15px rgba(0,0,0,.25)!important;
+}
+
+/* 2. LOGO - SAHI JAGAH + SAHI SIZE */
+.portal-top img, header img, div[class*="portal-top"] img, #memberPortal img:first-child{
+  width:46px!important;
+  height:46px!important;
+  min-width:46px!important;
+  object-fit:contain!important;
+  background:#fff!important;
+  border-radius:12px!important;
+  padding:5px!important;
+  border:2px solid #C59A55!important;
+  display:block!important;
+}
+
+/* 3. LOGO KE SIDE WALA NAAM - WHITE + SAAF */
+.portal-top *, header *, div[class*="portal-top"] *{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  opacity:1!important;
+}
+.portal-top b, header b, .portal-top h1, header h1{
+  font-size:17px!important;
+  line-height:1.2!important;
+  display:block!important;
+}
+.portal-top small, header small{
+  font-size:11px!important;
+  color:#FFD9A0!important;
+  -webkit-text-fill-color:#FFD9A0!important;
+}
+
+/* 4. LOGO KE NEECHE WALA CONTENT NA DABE */
+#memberPortal{padding-top:74px!important}
+#memberPortal .portal-wrap{padding-top:16px!important}
+
+/* 5. HAMBURGER BUTTON - SAAF DIKHE */
+.portal-top button, header button{
+  background:#C59A55!important;
+  color:#4A1028!important;
+  border:none!important;
+  border-radius:10px!important;
+  width:42px!important;height:42px!important;
+  font-size:20px!important;
+  font-weight:900!important;
+}
+</style>
+<!-- ===== END FIX 3 ===== -->  
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
 
 </body></html>
