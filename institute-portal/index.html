@@ -2260,7 +2260,19 @@ body{background:radial-gradient(ellipse at 90% 0%,#f4dfe6 0,transparent 32%),lin
 <div id="toast" class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const sb=window.supabase.createClient('https://brlptuyehzdrduslnzeg.supabase.co','sb_publishable_qzyAVRpJJ69mHw9Y3PQ30w_LsIgWgg2');const $=id=>document.getElementById(id),today=()=>new Date().toISOString().slice(0,10),month=()=>today().slice(0,7),money=n=>'₹'+Number(n||0).toLocaleString('en-IN'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let role='admin',D={students:[],attendance:[],fees:[],studentTests:[],members:[],missions:[],targets:[],reports:[],memberTests:[],notices:[]},currentMember='',reviewId=null;
-function toast(x){$('toast').textContent=x;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2500)}function openModal(id){$(id).classList.add('show')}function closeModal(id){$(id).classList.remove('show')}document.querySelectorAll('.modalbg').forEach(x=>x.onclick=e=>{if(e.target===x)x.classList.remove('show')});
+
+async function debugStudyAuth() {
+    const { data, error } = await sb.auth.getUser();
+
+    console.log("STUDY AUTH DEBUG:", {
+        userId: data?.user?.id ?? null,
+        email: data?.user?.email ?? null,
+        currentMember: currentMember,
+        error: error?.message ?? null
+    });
+}
+
+debugStudyAuth();function toast(x){$('toast').textContent=x;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2500)}function openModal(id){$(id).classList.add('show')}function closeModal(id){$(id).classList.remove('show')}document.querySelectorAll('.modalbg').forEach(x=>x.onclick=e=>{if(e.target===x)x.classList.remove('show')});
 const loginRoleCopy={admin:{kicker:"THE CAPTAIN'S DESK",title:'Welcome, Captain.',subtitle:'Lead with integrity. Govern with responsibility. Inspire through action.',label:'Admin registered email',placeholder:'Enter registered email'},student:{kicker:'THE ACADEMIC JOURNEY',title:'Welcome, Scholar.',subtitle:'Every day of discipline builds a stronger tomorrow.',label:'Student ID',placeholder:'Enter Student ID'},member:{kicker:'THE RL-33 COMMUNITY',title:'Welcome, Member.',subtitle:'Your commitment matters. Your contribution makes us stronger.',label:'Member ID',placeholder:'Enter Member ID'}};
 function setLoginRole(nextRole){role=nextRole;document.querySelectorAll('[data-role]').forEach(x=>x.classList.toggle('active',x.dataset.role===role));const copy=loginRoleCopy[role];$('loginRoleKicker').textContent=copy.kicker;$('loginRoleTitle').textContent=copy.title;$('loginRoleSubtitle').textContent=copy.subtitle;$('loginLabel').textContent=copy.label;$('loginId').placeholder=copy.placeholder;$('loginMsg').textContent='';}
 document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>setLoginRole(b.dataset.role));
