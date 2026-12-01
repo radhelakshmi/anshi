@@ -4340,5 +4340,29 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
  #memberPortal .portal-top-brand small{font-size:8px!important;letter-spacing:.1em!important}
 }
 </style>
-
+<!-- ===== FLOWER FALL - KISI BHI WEBSITE ME CHALEGA 🌸 ===== -->
+<style>
+.priya-flower{
+  position:fixed;top:-30px;font-size:20px;
+  z-index:9999;pointer-events:none;
+  animation:flowerGirna 6s linear infinite;
+  opacity:.8;
+}
+@keyframes flowerGirna{
+  to{transform:translateY(110vh) rotate(120deg)}
+}
+</style>
+<script>
+for(let i=0;i<10;i++){
+  let f=document.createElement('span');
+  f.className='priya-flower';
+  f.textContent='🌸';
+  f.style.left=(Math.random()*95)+'%';
+  f.style.animationDelay=(Math.random()*5)+'s';
+  f.style.fontSize=(14+Math.random()*14)+'px';
+  document.body.appendChild(f);
+}
+</script>
+<!-- ===== END FLOWER ===== -->
+  
 </body></html>
