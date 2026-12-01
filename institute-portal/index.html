@@ -4409,4 +4409,58 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
 @media(prefers-reduced-motion:reduce){#memberPortal *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;}}
 
 </style>
+
+  <!-- ===== FLOWER FALL - KISI BHI WEBSITE ME CHALEGA 🌸 ===== -->
+<style>
+.priya-flower{
+  position:fixed;top:-30px;font-size:20px;
+  z-index:9999;pointer-events:none;
+  animation:flowerGirna 6s linear infinite;
+  opacity:.8;
+}
+@keyframes flowerGirna{
+  to{transform:translateY(110vh) rotate(120deg)}
+}
+</style>
+<script>
+for(let i=0;i<10;i++){
+  let f=document.createElement('span');
+  f.className='priya-flower';
+  f.textContent='🌸';
+  f.style.left=(Math.random()*95)+'%';
+  f.style.animationDelay=(Math.random()*5)+'s';
+  f.style.fontSize=(14+Math.random()*14)+'px';
+  document.body.appendChild(f);
+}
+</script>
+<!-- ===== END FLOWER ===== -->
+
+  <!-- ===== RL-33 TEXT VISIBILITY FIX - DARK BOX = WHITE TEXT 🤍 ===== -->
+<style>
+/* Jo bhi box dark maroon / dark hai, uske andar ka text white */
+div[style*="#4A1028"], div[style*="#3B0A1E"], div[style*="linear-gradient"],
+.hero, .banner, .header-card, .report-header, .progress-header{
+  color:#fff!important;
+}
+/* Un dark box ke andar ke saare heading, p, span, small sab white */
+div[style*="#4A1028"] *, div[style*="#3B0A1E"] *, div[style*="linear-gradient"] *,
+.hero *, .banner *, .header-card *, .report-header *, .progress-header *{
+  color:#fff!important;
+}
+/* Par button ko white mat karo, button golden hi rehne do */
+div[style*="linear-gradient"] button, .hero button, .banner button{
+  color:#4A1028!important;
+  background:#E9C46A!important;
+}
+/* RL-33 wala bada watermark thoda halka rakho taaki text dabey nahi */
+div[style*="RL-33"]{
+  opacity:.15!important;
+}
+/* Jo text bahut halka grey hai usko dark karo taaki white box me dikhe */
+p, span{
+  text-shadow:none!important;
+}
+</style>
+<!-- ===== END VISIBILITY FIX ===== -->
+  
 </body></html>
