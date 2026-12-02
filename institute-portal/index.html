@@ -1976,7 +1976,8 @@ html{scroll-behavior:smooth}body{background:#f7f3f2;color:var(--rl-ink);font-fam
 #targetModal .target-entry .field{width:100%}
 #targetModal #targetPlanSummary{padding:10px 12px;background:#f8edf0;border-radius:10px;color:#593246;font-weight:800}
 @media(max-width:650px){#targetModal .modal{max-height:94dvh}#targetModal .form{padding:14px}}
-</style>\n
+</style>
+
 <style id="rl33-personal-intelligence-styles">
 .rl33-pi{margin:18px 0;color:var(--ink,#3b2430)}
 .rl33-pi-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px;flex-wrap:wrap}
@@ -3147,7 +3148,8 @@ body{color:var(--rl33-text);background:#f3f6fa}
  <div class="rl33-pi-grid">
   <article class="rl33-pi-card"><h3>01 · Personal Goal & Countdown</h3><p>Define a meaningful personal milestone and track the time remaining to its target date.</p><div class="rl33-pi-field"><label for="rl33PiGoalTitle">Goal title</label><input id="rl33PiGoalTitle" type="text" maxlength="120" placeholder="Personal milestone"></div><div class="rl33-pi-field"><label for="rl33PiGoalDate">Target date</label><input id="rl33PiGoalDate" type="date"></div><div class="rl33-pi-meta"><span class="rl33-pi-pending">DATABASE INTEGRATION PENDING</span><span class="rl33-pi-muted">Countdown will appear after verified goal data is connected.</span></div><div class="rl33-pi-empty" id="rl33PiGoalCountdown">No saved goal is loaded. This panel is ready for the approved goal-countdown view.</div><button class="btn light" type="button" disabled aria-disabled="true" style="margin-top:10px">Save Goal · Pending verification</button></article>
   <article class="rl33-pi-card"><h3>02 · Daily Briefing & Reminders</h3><p>A concise daily direction panel for priorities, reminders and important mission dates.</p><div class="rl33-pi-list"><div class="rl33-pi-row"><b>Today's direction</b><span class="rl33-pi-muted">Awaiting briefing data</span></div><div class="rl33-pi-row"><b>Priority reminders</b><span class="rl33-pi-muted">Awaiting reminder data</span></div><div class="rl33-pi-row"><b>Mission deadlines</b><span class="rl33-pi-muted">Awaiting verified dates</span></div></div><div class="rl33-pi-meta"><span class="rl33-pi-pending">BRIEFING RPC PENDING VERIFICATION</span></div></article>
-  <article class="rl33-pi-card"><h3>03 · Progress & Improvement Board</h3><p>Present verified weekly progress, trends and improvement insights without manufacturing scores.</p><div class="rl33-pi-progress" role="progressbar" aria-label="Verified progress data not yet connected" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div><div class="rl33-pi-row"><b>Weekly progress</b><span class="rl33-pi-muted">Not loaded</span></div><div class="rl33-pi-row"><b>Improvement insight</b><span class="rl33-pi-muted">Not loaded</span></div><div class="rl33-pi-empty">Progress indicators will be populated from the approved weekly-progress view and progress-insights table after their exact output fields are verified.</div><div class="rl33-pi-meta"><span class="rl33-pi-pending">VIEW / COLUMN MAPPING PENDING</span></div></article>
+  <article class="rl33-pi-card"><h3>03 · Progress & Improvement Board</h3><p>Present verified weekly progress, trends and improvement insights without manufacturing scores.</p><div class="rl33-pi-progress" role="progressbar" aria-label="Verified progress data not yet connected" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+<div class="rl33-weekly-visual" id="rl33WeeklyVisual" aria-live="polite"><div class="rl33-weekly-placeholder"><b>Weekly activity</b><span>Weekly study activity will appear here after verified data loads.</span></div></div><div class="rl33-pi-row"><b>Weekly progress</b><span class="rl33-pi-muted">Not loaded</span></div><div class="rl33-pi-row"><b>Improvement insight</b><span class="rl33-pi-muted">Not loaded</span></div><div class="rl33-pi-empty">Progress indicators will be populated from the approved weekly-progress view and progress-insights table after their exact output fields are verified.</div><div class="rl33-pi-meta"><span class="rl33-pi-pending">VIEW / COLUMN MAPPING PENDING</span></div></article>
   <article class="rl33-pi-card"><h3>04 · Achievements & Milestones</h3><p>A chronological record of achievements earned through verified mission and academic activity.</p><div class="rl33-pi-empty">No achievement records are displayed until the exact achievement fields and eligibility rules are verified. Existing report-card records are unchanged.</div><div class="rl33-pi-meta"><span class="rl33-pi-pending">ACHIEVEMENT TABLE MAPPING PENDING</span></div></article>
   <article class="rl33-pi-card rl33-pi-wide"><h3>05 · Weekly Reflection & Review</h3><p>Use this space for a structured weekly reflection: progress made, lessons learned, obstacles and next week's focus.</p><div class="rl33-pi-grid"><div class="rl33-pi-field"><label for="rl33PiReviewWins">What went well?</label><textarea id="rl33PiReviewWins" rows="2" placeholder="Your reflection will be saved when the weekly-review contract is verified."></textarea></div><div class="rl33-pi-field"><label for="rl33PiReviewFocus">What needs improvement?</label><textarea id="rl33PiReviewFocus" rows="2" placeholder="Your next improvement focus"></textarea></div></div><div class="rl33-pi-meta"><span class="rl33-pi-pending">WEEKLY REVIEW SAVE PENDING VERIFICATION</span><span class="rl33-pi-muted">No data is submitted by this draft interface.</span></div><button class="btn light" type="button" disabled aria-disabled="true" style="margin-top:10px">Submit Weekly Review · Pending verification</button></article>
  </div>
@@ -5561,6 +5563,21 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
  }
  async function loadProgress(){const [w,i]=await Promise.all([sb.from('member_weekly_progress').select('member_id,week_start,reports_submitted,total_study_minutes,total_screen_minutes,total_targets_completed,average_report_score').eq('member_id',currentMember).order('week_start',{ascending:false}).limit(8),sb.from('member_progress_insights').select('id,insight_date,insight_type,priority,title,message,is_read').eq('member_id',currentMember).order('insight_date',{ascending:false}).order('created_at',{ascending:false}).limit(30)]);if(w.error)throw w.error;if(i.error)throw i.error;
   const card=panelByTitle($pi('memberPersonalIntelligence'),'03 · Progress');if(!card)return;let list=card.querySelector('.rl33-pi-empty');if(list)list.remove();const wrap=document.createElement('div');wrap.className='rl33-pi-list';const weekly=w.data||[],ins=i.data||[];wrap.innerHTML=(weekly.length?weekly.map(x=>`<div class="rl33-pi-row"><div><b>Week of ${dateLabel(x.week_start)}</b><div class="rl33-pi-muted">${Number(x.reports_submitted)||0} reports · ${Math.round(Number(x.total_study_minutes)||0)} study min · ${Number(x.total_targets_completed)||0} targets completed</div><div class="rl33-pi-muted">Screen ${Math.round(Number(x.total_screen_minutes)||0)} min · Average report score ${x.average_report_score??'—'}</div></div>${statusChip('WEEKLY')}</div>`).join(''):'<div class="rl33-pi-empty">No weekly progress records are available yet.</div>')+(ins.length?ins.map(x=>`<div class="rl33-pi-row"><div><b>${safePi(x.title)}</b><div class="rl33-pi-muted">${dateLabel(x.insight_date)} · ${safePi(x.insight_type)} · ${safePi(x.priority)}</div><div>${safePi(x.message)}</div></div>${statusChip(x.is_read?'Read':'New')}</div>`).join(''):'<div class="rl33-pi-empty">No improvement insights are recorded.</div>');card.appendChild(wrap);
+  const graph=card.querySelector('#rl33WeeklyVisual');
+  if(graph){
+   if(weekly.length){
+    const ordered=[...weekly].slice().reverse();
+    const maxMinutes=Math.max(1,...ordered.map(x=>Number(x.total_study_minutes)||0));
+    graph.innerHTML='<div class="rl33-weekly-chart-head"><b>Weekly study activity</b><span>Study minutes · verified records</span></div><div class="rl33-weekly-bars">'+ordered.map(x=>{
+     const mins=Math.max(0,Number(x.total_study_minutes)||0);
+     const height=Math.max(5,Math.round(mins/maxMinutes*100));
+     return `<div class="rl33-weekly-bar-item" title="${dateLabel(x.week_start)}: ${mins} study minutes"><div class="rl33-weekly-bar-track"><span class="rl33-weekly-bar-fill" style="height:${height}%"></span></div><b>${mins}</b><small>${dateLabel(x.week_start)}</small></div>`;
+    }).join('')+'</div>';
+   }else{
+    graph.innerHTML='<div class="rl33-weekly-placeholder"><b>No weekly activity yet</b><span>When approved weekly records are available, the study-activity graph will appear here.</span></div>';
+   }
+  }
+  const summaryRows=card.querySelectorAll(':scope > .rl33-pi-row');if(summaryRows[0]){const v=summaryRows[0].querySelector('span');if(v)v.textContent=weekly.length?`${weekly.length} weekly records loaded`:'No weekly records';}if(summaryRows[1]){const v=summaryRows[1].querySelector('span');if(v)v.textContent=ins.length?`${ins.length} improvement insights loaded`:'No improvement insights';}
   setPendingBadge(card,'CONNECTED · LIVE DATA');const bar=card.querySelector('[role="progressbar"]');if(bar){bar.removeAttribute('aria-valuenow');bar.setAttribute('aria-label','No percentage metric is defined by the weekly progress view')}
  }
  async function loadAchievements(){const {data,error}=await sb.from('member_achievements').select('id,member_id,achievement_title,achievement_description,achievement_type,achieved_on,source_reference,created_at').eq('member_id',currentMember).order('achieved_on',{ascending:false}).order('created_at',{ascending:false});if(error)throw error;const card=panelByTitle($pi('memberPersonalIntelligence'),'04 · Achievements');if(!card)return;setPendingBadge(card,'CONNECTED · LIVE ACHIEVEMENTS');const old=card.querySelector('.rl33-pi-empty');if(old)old.remove();let list=card.querySelector('#rl33PiAchievementList');if(!list){list=document.createElement('div');list.id='rl33PiAchievementList';list.className='rl33-pi-list';card.appendChild(list)}list.innerHTML=data?.length?data.map(x=>`<div class="rl33-pi-row"><div><b>${safePi(x.achievement_title)}</b><div class="rl33-pi-muted">${safePi(x.achievement_type)} · ${dateLabel(x.achieved_on)}</div>${x.achievement_description?`<div>${safePi(x.achievement_description)}</div>`:''}</div></div>`).join(''):'<div class="rl33-pi-empty">No achievements have been recorded yet.</div>'}
@@ -5574,7 +5591,7 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
  async function loadNotices(){const {data,error}=await sb.from('rl33_member_notice_board').select('id,member_id,notice_type,title,message,reference_date,reference_key,created_at,is_read').eq('member_id',currentMember).order('created_at',{ascending:false}).limit(50);if(error)throw error;const el=$pi('rl33PiNotices');if(!el)return;el.innerHTML=data?.length?data.map(x=>`<div class="rl33-pi-row"><div><b>${safePi(x.title)}</b><div>${safePi(x.message)}</div><div class="rl33-pi-muted">${safePi(x.notice_type)} · ${dateLabel(x.reference_date)}</div></div>${x.is_read?statusChip('Read'):`<button class="btn light" type="button" data-notice-read="${x.id}">Mark read</button>`}</div>`).join(''):'<div class="rl33-pi-empty">No system notices.</div>';el.querySelectorAll('[data-notice-read]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const {data,error}=await sb.rpc('rl33_mark_system_notice_read',{p_notice_id:Number(b.dataset.noticeRead)});if(error)throw error;if(data!==true)throw new Error('Notice read status was not confirmed.');await loadNotices()}catch(e){setMsg('rl33PiContactMsg',e.message,true)}finally{b.disabled=false}})}
  async function initMember(){if(!currentMember||role!=='member')return;addMemberCards();if(memberLoadedFor===currentMember)return;memberLoadedFor=currentMember;
   const tasks=[['Goals',loadGoals],['Briefing',loadBriefing],['Progress',loadProgress],['Achievements',loadAchievements],['Weekly reviews',loadWeeklyReviews],['Dashboard settings',loadSettings]];
-  for(const [name,fn] of tasks){try{await fn()}catch(e){console.error('RL-33 '+name,e);const card=panelByTitle($pi('memberPersonalIntelligence'),name==='Goals'?'01 · Personal Goal':name==='Briefing'?'02 · Daily Briefing':name==='Progress'?'03 · Progress':name==='Achievements'?'04 · Achievements':'05 · Weekly Reflection');if(card){const p=document.createElement('p');p.className='rl33-pi-pending';p.textContent=name+' unavailable: '+e.message;card.appendChild(p)}}}
+  for(const [name,fn] of tasks){try{await fn()}catch(e){console.error('RL-33 '+name,e);const card=panelByTitle($pi('memberPersonalIntelligence'),name==='Goals'?'01 · Personal Goal':name==='Briefing'?'02 · Daily Briefing':name==='Progress'?'03 · Progress':name==='Achievements'?'04 · Achievements':'05 · Weekly Reflection');if(card){if(name==='Progress'){const rows=card.querySelectorAll(':scope > .rl33-pi-row');rows.forEach(r=>{const v=r.querySelector('span');if(v)v.textContent='Unavailable — see error below'});setPendingBadge(card,'ERROR · DATA NOT LOADED')}const p=document.createElement('p');p.className='rl33-pi-pending';p.textContent=name+' unavailable: '+e.message;card.appendChild(p)}}}
   $pi('rl33PiSaveGoal').onclick=saveGoal;$pi('rl33PiSaveSettings').onclick=saveSettings;$pi('rl33PiSubmitReview').onclick=submitWeeklyReview;
  }
  function buildCaptain(){const root=$pi('rl33CaptainIntelligence');if(!root||root.dataset.liveBuilt==='1')return;root.dataset.liveBuilt='1';const cards=[...root.querySelectorAll('.rl33-pi-card')];
@@ -5738,6 +5755,190 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
 #memberPortal .rl-events-head p{color:#f8e7df!important;-webkit-text-fill-color:#f8e7df!important}
 #memberPortal #dailyMsg{display:block;min-height:22px;margin-top:10px;font-weight:700;color:#6a2946}
 @media(max-width:650px){#memberPortal .member-branch-head{padding:15px!important;min-height:88px!important;gap:10px!important}#memberPortal .member-branch-index{flex-basis:42px!important;width:42px!important;height:42px!important;font-size:18px!important}}
+</style>
+
+
+<style id="rl33-final-visibility-layout-polish">
+/* RL-33 final visibility, contrast and responsive layout layer */
+:root{
+ --rl33-polish-ink:#3b1422;
+ --rl33-polish-muted:#6f5660;
+ --rl33-polish-border:#ead8df;
+ --rl33-polish-soft:#fff8fa;
+ --rl33-polish-gold:#c9a36b;
+}
+
+/* Dark burgundy / maroon / rose banners: enforce readable light text. */
+:is(#memberPortal,#studentPortal,#adminApp) :is(
+ .rl-card-head,.rl-date-card-head,.rl-events-head,.member-branch-head,
+ .daily-target-heading,.report-banner,.section-banner,.hero-banner
+){
+ color:#fff!important;
+}
+:is(#memberPortal,#studentPortal,#adminApp) :is(
+ .rl-card-head,.rl-date-card-head,.rl-events-head,.member-branch-head,
+ .daily-target-heading,.report-banner,.section-banner,.hero-banner
+) :is(h1,h2,h3,h4,h5,p,span,b,strong,small,label,a,i,em){
+ color:rgba(255,255,255,.92)!important;
+ -webkit-text-fill-color:rgba(255,255,255,.92)!important;
+ opacity:1!important;
+}
+:is(#memberPortal,#studentPortal,#adminApp) :is(
+ .rl-card-head,.rl-date-card-head,.rl-events-head,.member-branch-head,
+ .daily-target-heading,.report-banner,.section-banner,.hero-banner
+) :is(h1,h2,h3,h4,b,strong){color:#fff!important;-webkit-text-fill-color:#fff!important}
+#memberPortal .rl33-pi-card :is(h3,p){color:#54243a}
+#memberPortal .rl33-pi-card .rl33-pi-muted{color:#765c68!important;-webkit-text-fill-color:#765c68!important;opacity:1!important}
+#memberPortal .rl33-pi-card .rl33-pi-pending{color:#7c3854!important;-webkit-text-fill-color:#7c3854!important;opacity:1!important}
+
+/* Login role tabs: selected and unselected states stay high contrast. */
+#loginGate .tabs{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:7px!important;padding:7px!important;border:1px solid #ead8df!important;
+ border-radius:14px!important;background:#f7edf1!important;
+}
+#loginGate .tabs button{
+ min-height:42px!important;padding:10px 8px!important;border:1px solid #e5d2da!important;
+ border-radius:10px!important;background:#fff!important;color:#3b1422!important;
+ -webkit-text-fill-color:#3b1422!important;opacity:1!important;font-weight:800!important;
+ box-shadow:none!important;transition:background .18s ease,border-color .18s ease,transform .18s ease!important;
+}
+#loginGate .tabs button.active,
+#loginGate .tabs button[aria-selected="true"]{
+ background:linear-gradient(110deg,#4b1832,#792b4b)!important;
+ border-color:#c9a36b!important;color:#fff!important;
+ -webkit-text-fill-color:#fff!important;box-shadow:0 5px 14px rgba(75,24,50,.2)!important;
+}
+#loginGate .tabs button:focus-visible{outline:3px solid rgba(201,163,107,.55)!important;outline-offset:2px!important}
+
+/* Homepage hero actions, including the Digital ID Card button. */
+#memberPortal .identity-actions{display:flex!important;flex-wrap:wrap!important;align-items:stretch!important;gap:10px!important}
+#memberPortal .identity-actions .identity-btn{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-height:44px!important;padding:11px 16px!important;line-height:1.35!important;
+ font-weight:800!important;text-decoration:none!important;opacity:1!important;
+ text-shadow:none!important;white-space:normal!important;
+}
+#memberPortal .identity-actions .outline-action{
+ background:#fff!important;color:#4b1832!important;-webkit-text-fill-color:#4b1832!important;
+ border:1px solid #d8b8c5!important;box-shadow:0 4px 12px rgba(75,24,50,.08)!important;
+}
+#memberPortal .identity-actions .outline-action :is(span,b,strong){color:#4b1832!important;-webkit-text-fill-color:#4b1832!important}
+#memberPortal .identity-actions .gold-action{
+ background:linear-gradient(110deg,#f5dfb5,#dfbd80)!important;color:#432033!important;
+ -webkit-text-fill-color:#432033!important;border:1px solid #c9a36b!important;
+}
+#memberPortal .identity-actions .identity-btn:hover,
+#memberPortal .identity-actions .identity-btn:focus-visible{filter:brightness(.97)!important;opacity:1!important}
+#memberPortal .identity-actions .identity-btn:focus-visible{outline:3px solid rgba(201,163,107,.55)!important;outline-offset:2px!important}
+
+/* Today's Targets: heading, assigned and optional slots. */
+#memberTargetsSection{min-width:0!important}
+#memberTargetsSection>h3{margin:0 0 13px!important;color:#54243a!important;font-size:clamp(18px,2vw,22px)!important;line-height:1.3!important}
+#memberTargetsSection #todayTargets{min-width:0!important}
+#memberTargetsSection .daily-target-panel{
+ padding:14px!important;border:1px solid #ead8df!important;border-radius:15px!important;
+ background:linear-gradient(145deg,#fff,#fff8fa)!important;box-shadow:0 6px 18px rgba(75,24,50,.06)!important;
+}
+#memberTargetsSection .daily-target-heading{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ flex-wrap:wrap!important;gap:8px!important;margin:0 0 12px!important;padding:0 0 10px!important;
+ border-bottom:1px solid #ead8df!important;background:transparent!important;color:#54243a!important;
+}
+#memberTargetsSection .daily-target-heading>b{color:#54243a!important;font-size:15px!important}
+#memberTargetsSection .daily-target-heading .badge{background:#f5e7ed!important;color:#6b2945!important;border:1px solid #e6cbd6!important}
+#memberTargetsSection .daily-target-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+#memberTargetsSection .daily-target-card{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ min-width:0!important;min-height:150px!important;padding:14px!important;gap:7px!important;
+ border:1px solid #e8d5dd!important;border-radius:13px!important;
+ background:#fff!important;box-shadow:0 3px 12px rgba(75,24,50,.045)!important;
+ overflow-wrap:anywhere!important;
+}
+#memberTargetsSection .daily-target-card.empty{background:#fbf5f7!important;border-style:dashed!important}
+#memberTargetsSection .daily-target-card .target-number{
+ display:grid!important;place-items:center!important;width:32px!important;height:32px!important;
+ border-radius:9px!important;background:#f3e4ea!important;color:#6b2945!important;
+ font-weight:900!important;font-size:13px!important;
+}
+#memberTargetsSection .daily-target-card>b{color:#54243a!important;font-size:14px!important;line-height:1.4!important}
+#memberTargetsSection .daily-target-card p{margin:0!important;color:#765c68!important;font-size:12px!important;line-height:1.55!important}
+#memberTargetsSection .daily-target-card .target-duration{margin-top:auto!important;color:#6f5660!important;font-weight:700!important}
+
+/* Tables, reports, lists and summary cards. */
+:is(#memberPortal,#studentPortal,#adminApp) :is(.card,.panel,.rl33-pi-card,.daily-target-card){
+ min-width:0;overflow-wrap:anywhere;
+}
+:is(#memberPortal,#studentPortal,#adminApp) :is(table th,table td){
+ padding:10px 12px!important;vertical-align:middle!important;line-height:1.45!important;
+}
+:is(#memberPortal,#studentPortal,#adminApp) :is(.rl33-pi-row,.report-row,.notice-card,.summary-box,.list-item){
+ padding:12px 14px!important;border:1px solid #ead8df!important;border-radius:11px!important;
+ margin:8px 0!important;background:#fff!important;line-height:1.5!important;
+}
+:is(#memberPortal,#studentPortal,#adminApp) :is(#memberDailyHistory,#memberTestHistory) p{
+ margin:8px 0!important;padding:11px 13px!important;border:1px solid #ead8df!important;
+ border-radius:11px!important;background:#fff!important;line-height:1.55!important;
+}
+:is(#memberPortal,#studentPortal,#adminApp) :is(.section-head,.member-progress-title){gap:10px!important;align-items:center!important}
+:is(#memberPortal,#studentPortal,#adminApp) :is(.card,.panel) :is(input,select,textarea){max-width:100%}
+
+/* Progress & Improvement Board: stable placeholder and weekly activity chart. */
+#memberPortal .rl33-pi-card:has(#rl33WeeklyVisual){overflow:hidden!important}
+#memberPortal #rl33WeeklyVisual{
+ display:block!important;min-height:116px!important;margin:12px 0!important;padding:13px!important;
+ border:1px solid #ead8df!important;border-radius:13px!important;
+ background:linear-gradient(145deg,#fff,#fbf4f7)!important;box-sizing:border-box!important;
+}
+#memberPortal .rl33-weekly-placeholder{
+ display:flex!important;flex-direction:column!important;justify-content:center!important;
+ gap:5px!important;min-height:86px!important;text-align:center!important;
+ color:#6f5660!important;font-size:12px!important;line-height:1.5!important;
+}
+#memberPortal .rl33-weekly-placeholder b{color:#54243a!important;font-size:13px!important}
+#memberPortal .rl33-weekly-chart-head{display:flex!important;justify-content:space-between!important;gap:8px!important;flex-wrap:wrap!important;margin-bottom:12px!important}
+#memberPortal .rl33-weekly-chart-head b{color:#54243a!important;font-size:13px!important}
+#memberPortal .rl33-weekly-chart-head span{color:#765c68!important;font-size:11px!important}
+#memberPortal .rl33-weekly-bars{
+ display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr))!important;
+ align-items:end!important;gap:8px!important;min-height:126px!important;
+}
+#memberPortal .rl33-weekly-bar-item{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:flex-end!important;gap:5px!important;min-width:0!important;height:126px!important;
+ color:#6f5660!important;font-size:10px!important;text-align:center!important;
+}
+#memberPortal .rl33-weekly-bar-track{
+ display:flex!important;align-items:flex-end!important;justify-content:center!important;
+ width:min(100%,28px)!important;height:82px!important;border-radius:7px!important;
+ background:#f0e3e9!important;overflow:hidden!important;
+}
+#memberPortal .rl33-weekly-bar-fill{
+ display:block!important;width:100%!important;min-height:4px!important;
+ border-radius:7px 7px 3px 3px!important;
+ background:linear-gradient(180deg,#bd7892,#6f2949)!important;
+}
+#memberPortal .rl33-weekly-bar-item>b{color:#54243a!important;font-size:10px!important}
+#memberPortal .rl33-weekly-bar-item small{
+ display:block!important;max-width:100%!important;overflow:hidden!important;
+ color:#765c68!important;font-size:9px!important;white-space:nowrap!important;text-overflow:ellipsis!important;
+}
+#memberPortal .rl33-pi-card .rl33-pi-progress{min-height:7px!important;border-radius:99px!important;overflow:hidden!important;background:#f0e3e9!important}
+#memberPortal .rl33-pi-card .rl33-pi-progress>span{display:block!important;min-height:7px!important;border-radius:99px!important}
+
+/* Remove accidental text nodes that contain the literal two-character escape. */
+@media(max-width:760px){
+ #memberTargetsSection .daily-target-grid{grid-template-columns:1fr!important}
+ #memberTargetsSection .daily-target-card{min-height:0!important}
+ #memberPortal .identity-actions .identity-btn{flex:1 1 100%!important}
+ #memberPortal .rl33-weekly-bars{gap:4px!important}
+ #memberPortal .rl33-weekly-bar-track{width:min(100%,22px)!important}
+ #memberPortal .rl33-weekly-bar-item small{font-size:8px!important}
+ :is(#memberPortal,#studentPortal,#adminApp) :is(table th,table td){padding:8px 9px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #loginGate .tabs button{transition:none!important}
+}
 </style>
 
 </body></html>
