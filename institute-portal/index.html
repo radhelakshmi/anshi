@@ -5941,4 +5941,345 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
 }
 </style>
 
+
+
+<!-- RL-33 UI ACCESSIBILITY + STRUCTURE PATCH · existing features and IDs retained -->
+<style id="rl33-ui-contrast-structure-patch">
+/* Shared layout safety */
+#memberPortal, #adminApp, #memberPortal *, #adminApp * { min-width:0; }
+#memberPortal img, #adminApp img { max-width:100%; }
+#memberPortal :is(.card,.member-profile-panel,.member-average-panel,.rl-date-card,.rl-events-card,.rl33-pi-card,.rl-report-kpi,.rl-study-card),
+#adminApp :is(.card,.stat,.kpi,.rl33-pi-card,.report-paper,.rl-report-kpi) {
+  border-radius:18px;
+  box-shadow:0 9px 26px rgba(49,20,37,.075);
+}
+#memberPortal :is(p,small,span,b,strong,div), #adminApp :is(p,small,span,b,strong,div) {
+  overflow-wrap:anywhere;
+}
+#memberPortal :is(table,.tablewrap), #adminApp :is(table,.tablewrap) {
+  max-width:100%;
+}
+#memberPortal .tablewrap, #adminApp .tablewrap { overflow-x:auto; }
+
+/* AREA 1 — Member Centre: rich burgundy banners with reliable white text */
+#memberPortal :is(.rl-report-hero,.member-notice-header,.notice-premium,.rl-centre-heading,
+  .rl-holiday-heading,.daily-target-heading,.rl-centre-banner,.member-branch-heading,
+  .rl-events-head,.member-average-heading,.study-progression-hero,.rl-study-hero,.study-hero) {
+  background:linear-gradient(115deg,#4B1224 0%,#5A1730 58%,#6D1B36 100%) !important;
+  border:1px solid #b98b58 !important;
+  color:#fff !important;
+  border-radius:17px !important;
+  box-shadow:0 12px 28px rgba(65,12,33,.18) !important;
+}
+#memberPortal :is(.rl-report-hero,.member-notice-header,.notice-premium,.rl-centre-heading,
+  .rl-holiday-heading,.daily-target-heading,.rl-centre-banner,.member-branch-heading,
+  .rl-events-head,.member-average-heading,.study-progression-hero,.rl-study-hero,.study-hero)
+  :is(h1,h2,h3,h4,p,small,strong,span,b,label,li,a,.muted,.eyebrow,.kicker,.overline) {
+  color:#fff !important;
+  opacity:1 !important;
+  text-shadow:0 1px 2px rgba(20,0,8,.25);
+}
+#memberPortal .rl-report-hero .rl-report-pill,
+#memberPortal .rl-events-head .rl-event-mark,
+#memberPortal .rl-event-mark,
+#memberPortal .rl-report-hero :is(.badge,.chip) {
+  background:linear-gradient(135deg,#f3d99c,#d8b66d) !important;
+  color:#2B141C !important;
+  border:1px solid #f8e8bd !important;
+  font-weight:900 !important;
+  opacity:1 !important;
+  text-shadow:none !important;
+}
+#memberPortal .rl-report-hero { background:linear-gradient(115deg,#4B1224,#6D1B36)!important; }
+#memberPortal .rl-report-hero .eyebrow { color:#f8e8c4!important; }
+#memberPortal .rl-report-hero .rl-report-pill { color:#2B141C!important; }
+#memberPortal .rl-events-head .rl-card-index,
+#memberPortal .rl-events-head .rl-event-mark { opacity:1!important; }
+
+/* Existing inline PERSONAL NOTICE BOARD banner */
+#memberPortal #memberTargetsSection + .card > div[style*="linear-gradient"] {
+  background:linear-gradient(115deg,#4B1224 0%,#5A1730 58%,#6D1B36 100%) !important;
+  border:1px solid #bd9862 !important;
+  box-shadow:0 9px 22px rgba(65,12,33,.18) !important;
+}
+#memberPortal #memberTargetsSection + .card > div[style*="linear-gradient"] :is(small,h3,div,span,b) {
+  color:#fff!important; opacity:1!important; text-shadow:0 1px 2px #21081255;
+}
+#memberPortal #memberTargetsSection + .card > div[style*="linear-gradient"] small {
+  color:#f5d99b!important; font-weight:900!important;
+}
+
+/* AREA 2 — Member Information: tinted detail cards and dark readable text */
+#memberPortal .member-profile-details-wrap {
+  background:#fffdfb!important;
+  border-radius:16px;
+}
+#memberPortal .member-detail-grid {
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:13px!important;
+}
+#memberPortal .member-detail-grid > .member-detail-item,
+#memberPortal .member-detail-grid > div {
+  min-width:0!important;
+  min-height:104px;
+  padding:16px 18px!important;
+  border:1px solid #eadde0!important;
+  border-left:4px solid #6D1B36!important;
+  border-radius:14px!important;
+  background:#FDF6F8!important;
+  box-shadow:0 5px 15px rgba(54,24,38,.045)!important;
+}
+#memberPortal .member-detail-grid > :nth-child(3n+2) {
+  background:#FBF8F1!important;
+  border-left-color:#9A6B1F!important;
+}
+#memberPortal .member-detail-grid > :nth-child(3n) {
+  background:#F5F8FC!important;
+  border-left-color:#2C4C7E!important;
+}
+#memberPortal .member-detail-grid :is(small,label,.detail-label) {
+  color:#4B4643!important;
+  font:700 10px/1.45 Inter,Arial,sans-serif!important;
+  letter-spacing:.09em!important;
+  opacity:1!important;
+}
+#memberPortal .member-detail-grid :is(b,strong,.detail-value) {
+  color:#18181B!important;
+  font:600 clamp(16px,1.35vw,20px)/1.35 Inter,Arial,sans-serif!important;
+  opacity:1!important;
+  overflow-wrap:anywhere!important;
+  white-space:normal!important;
+}
+#memberPortal .member-detail-grid p,
+#memberPortal .member-detail-grid div:not(.detail-label) {
+  color:#18181B;
+}
+
+/* AREA 3 — Admin progress report banners and official member profile */
+#adminApp .rl-report-hero,
+#page-memberreports .rl-report-hero,
+#adminApp .rl-profile-print-heading,
+#adminApp .rl-report-hero {
+  background:linear-gradient(115deg,#4B1224 0%,#5A1730 58%,#6D1B36 100%)!important;
+  border:1px solid #bd9862!important;
+  color:#fff!important;
+}
+#adminApp .rl-report-hero :is(h1,h2,h3,p,small,strong,span,b,.eyebrow,.rl-report-pill),
+#page-memberreports .rl-report-hero :is(h1,h2,h3,p,small,strong,span,b,.eyebrow,.rl-report-pill) {
+  color:#fff!important; opacity:1!important; text-shadow:0 1px 2px #21081255;
+}
+#adminApp .rl-report-hero .rl-report-pill,
+#page-memberreports .rl-report-hero .rl-report-pill {
+  background:#f3d99c!important;color:#2B141C!important;border-color:#f8e8bd!important;
+  text-shadow:none!important;font-weight:900!important;
+}
+#adminApp .top, #adminApp .top :is(b,strong,small,span,.muted) {
+  color:#382431!important; opacity:1!important;
+}
+#adminApp .rl-member-profile-print,
+#adminApp .rl-profile-print-grid {
+  color:#18181B!important;
+}
+#adminApp .rl-profile-print-grid > div {
+  background:#FDF6F8!important;
+  color:#18181B!important;
+  border:1px solid #eadde0!important;
+  border-left:4px solid #6D1B36!important;
+  border-radius:13px!important;
+  padding:14px 16px!important;
+  min-width:0!important;
+}
+#adminApp .rl-profile-print-grid > div:nth-child(3n+2) {
+  background:#FBF8F1!important;border-left-color:#9A6B1F!important;
+}
+#adminApp .rl-profile-print-grid > div:nth-child(3n) {
+  background:#F5F8FC!important;border-left-color:#2C4C7E!important;
+}
+#adminApp .rl-profile-print-grid :is(small,b,strong) {
+  color:#18181B!important;opacity:1!important;overflow-wrap:anywhere!important;
+}
+
+/* AREA 4 — daily report boxed layout */
+#memberPortal #memberReviewSection { padding:clamp(16px,2.5vw,26px)!important; }
+#memberPortal #dailyForm { display:grid; gap:14px; }
+#memberPortal #dailyForm .rl-daily-box {
+  display:grid;gap:12px;padding:17px 18px;
+  background:#fffdfb;border:1px solid #eadde0;border-radius:16px;
+  box-shadow:0 6px 18px rgba(54,24,38,.05);
+}
+#memberPortal #dailyForm .rl-daily-box > h4 {
+  margin:0;color:#4B1224;font:700 16px/1.35 Georgia,serif;
+  padding-bottom:9px;border-bottom:1px solid #eadde0;
+}
+#memberPortal #dailyForm .rl-daily-box :is(label,p,small) { color:#4B4643; }
+#memberPortal #dailyForm .rl-daily-box .field {
+  width:100%;min-width:0;background:#fff!important;color:#18181B!important;
+}
+#memberPortal #dailyForm .rl-daily-box .grid2 {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0!important;
+}
+#memberPortal #rlDailyTargetList {
+  display:grid;gap:12px;margin:0!important;padding:0!important;
+}
+#memberPortal #rlDailyTargetList > h4 {
+  margin:0!important;padding-bottom:9px;border-bottom:1px solid #eadde0;
+  color:#4B1224!important;font:700 16px Georgia,serif!important;
+}
+#memberPortal #rlDailyTargetRows { display:grid;gap:10px; }
+#memberPortal .rl-daily-target-item {
+  grid-template-columns:minmax(0,1fr) minmax(150px,.55fr);
+  background:#FBF8F1!important;border:1px solid #e8dcca!important;
+  border-left:4px solid #9A6B1F!important;border-radius:13px!important;
+  padding:14px!important;
+}
+#memberPortal .rl-daily-target-item b { color:#18181B!important; }
+#memberPortal .rl-daily-target-item small { color:#4B4643!important; }
+#memberPortal #rlDailySessionSummary {
+  margin:0!important;padding:0!important;background:transparent!important;border:0!important;
+}
+#memberPortal #rlDailySessionSummary table {
+  width:100%;border-collapse:collapse;background:#fff;border:1px solid #eadde0;
+  border-radius:12px;overflow:hidden;white-space:normal;
+}
+#memberPortal #rlDailySessionSummary th {
+  background:#4B1224!important;color:#fff!important;font-weight:800;
+  padding:11px 12px;text-align:left;
+}
+#memberPortal #rlDailySessionSummary td {
+  padding:11px 12px;border-bottom:1px solid #eee4e7;color:#18181B;
+}
+#memberPortal #rlDailySessionSummary strong { display:block;color:#4B1224!important;margin-bottom:8px; }
+#memberPortal #dailyForm > label { margin:0; }
+#memberPortal #dailyForm > button[type="submit"] { justify-self:start;margin-top:4px!important; }
+#memberPortal #memberReviewSection > #dailyMsg { margin:8px 0 16px!important; }
+#memberPortal #holidayDeclarationPanel { margin-top:24px!important; }
+#memberPortal .rl-holiday-divider { margin:20px 0!important; }
+#memberPortal .rl-holiday-heading {
+  padding:18px!important;border-radius:15px!important;
+  background:linear-gradient(115deg,#4B1224,#6D1B36)!important;color:#fff!important;
+}
+#memberPortal .rl-holiday-heading :is(h3,p,small,span,b) { color:#fff!important;opacity:1!important; }
+#memberPortal .rl-holiday-seal { background:#f3d99c!important;color:#2B141C!important; }
+
+/* AREA 5 — responsive and overflow polish */
+@media(max-width:900px) {
+  #memberPortal .member-detail-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+}
+@media(max-width:620px) {
+  #memberPortal .member-detail-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important; }
+  #memberPortal .member-detail-grid > :is(.member-detail-item,div) { padding:13px!important;min-height:95px; }
+  #memberPortal #dailyForm .rl-daily-box .grid2 { grid-template-columns:1fr; }
+  #memberPortal .rl-daily-target-item { grid-template-columns:1fr!important; }
+  #memberPortal #rlDailySessionSummary { overflow-x:auto; }
+  #memberPortal #rlDailySessionSummary table { min-width:0; }
+  #memberPortal :is(.rl-report-hero,.rl-events-head,.rl-holiday-heading) { padding:16px!important; }
+  #adminApp .rl-profile-print-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+}
+@media(max-width:380px) {
+  #memberPortal .member-detail-grid { grid-template-columns:1fr!important; }
+  #adminApp .rl-profile-print-grid { grid-template-columns:1fr!important; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #memberPortal *,#adminApp * { transition:none!important; }
+}
+</style>
+
+<script id="rl33-daily-report-layout-patch">
+(function(){
+  function makeBox(title, cls){
+    const box=document.createElement('section');
+    box.className='rl-daily-box '+cls;
+    const h=document.createElement('h4');h.textContent=title;box.appendChild(h);
+    return box;
+  }
+  function buildDailyBoxes(){
+    const form=document.getElementById('dailyForm');
+    if(!form || form.dataset.rlBoxesBuilt==='yes') return false;
+    const sourceGrid=form.querySelector('.grid2');
+    const targetHost=form.querySelector('#rlDailyTargetList');
+    if(!sourceGrid || !targetHost) return false;
+
+    const routine=makeBox('01 · Study & Routine Checks','rl-daily-routine-box');
+    const targets=makeBox('02 · Study Target Box','rl-daily-target-box');
+    const sessions=makeBox('03 · Automatic Study Session Summary','rl-daily-session-box');
+    const reflection=makeBox('04 · Responsibility & Daily Reflection','rl-daily-reflection-box');
+
+    const pick=(id)=>document.getElementById(id);
+    ['rRevision','rEnglish','rScreen'].forEach(id=>{
+      const el=pick(id); if(!el)return;
+      const wrapper=el.closest('.grid2 > div')||el.parentElement;
+      if(wrapper && form.contains(wrapper)) routine.appendChild(wrapper);
+    });
+    const hiddenBucket=document.createElement('div');
+    hiddenBucket.className='rl-daily-hidden-fields';
+    hiddenBucket.hidden=true;
+    ['rTargetsDone','rStudy','rS1','rS2','rS3'].forEach(id=>{
+      const el=pick(id); if(!el)return;
+      const wrapper=el.closest('.grid2 > div')||el.closest('.grid3 > label')||el.parentElement;
+      if(wrapper && form.contains(wrapper)) hiddenBucket.appendChild(wrapper);
+    });
+    targets.appendChild(targetHost);
+
+    const summary=targetHost.querySelector('#rlDailySessionSummary');
+    if(summary) sessions.appendChild(summary);
+    const rows=targetHost.querySelector('#rlDailyTargetRows');
+    if(rows) targets.appendChild(rows);
+    const targetTitle=targetHost.querySelector('h4');
+    if(targetTitle) targetTitle.remove();
+    const targetIntro=targetHost.querySelector('p');
+    if(targetIntro) targets.appendChild(targetIntro);
+    targetHost.appendChild(hiddenBucket);
+
+    ['rBetter'].forEach(id=>{
+      const el=pick(id);if(!el)return;
+      const wrapper=el.closest('.grid2 > div')||el.parentElement;
+      if(wrapper && form.contains(wrapper)) reflection.appendChild(wrapper);
+    });
+    const noteLabel=[...form.children].find(x=>x.tagName==='LABEL' && /Better work.*responsibility note/i.test(x.textContent));
+    const note=pick('rBetterNote');
+    const reflectionLabel=[...form.children].find(x=>x.tagName==='LABEL' && /Daily reflection/i.test(x.textContent));
+    const reflectionField=pick('rReflection');
+    [noteLabel,note,reflectionLabel,reflectionField].forEach(node=>{if(node && form.contains(node))reflection.appendChild(node);});
+
+    form.insertBefore(routine,form.firstChild);
+    form.insertBefore(targets,routine.nextSibling);
+    form.insertBefore(sessions,targets.nextSibling);
+    form.insertBefore(reflection,sessions.nextSibling);
+    if(sourceGrid && sourceGrid.querySelectorAll(':scope > div').length===0) sourceGrid.remove();
+    form.dataset.rlBoxesBuilt='yes';
+    return true;
+  }
+  function tableSummary(){
+    const box=document.getElementById('rlDailySessionSummary');
+    if(!box || box.querySelector('table'))return;
+    const raw=box.textContent||'';
+    const vals={
+      started:(raw.match(/Sessions started:\s*(\d+)/i)||[])[1],
+      completed:(raw.match(/Qualified\s*\/\s*completed:\s*(\d+)/i)||[])[1],
+      incomplete:(raw.match(/Incomplete:\s*(\d+)/i)||[])[1],
+      active:(raw.match(/Active:\s*(\d+)/i)||[])[1]
+    };
+    if(!Object.values(vals).some(v=>v!==undefined))return;
+    const title=document.createElement('strong');title.textContent='Automatic Study Session Summary';
+    const table=document.createElement('table');
+    table.innerHTML='<thead><tr><th>Sessions started</th><th>Qualified / completed</th><th>Incomplete</th><th>Active</th></tr></thead><tbody><tr><td>'+ (vals.started??'0') +'</td><td>'+(vals.completed??'0')+'</td><td>'+(vals.incomplete??'0')+'</td><td>'+(vals.active??'0')+'</td></tr></tbody>';
+    const note=document.createElement('small');note.textContent='Only timer records are counted. No manual session-count entry is required.';
+    box.replaceChildren(title,table,note);
+  }
+  function run(){
+    buildDailyBoxes();
+    tableSummary();
+    const summary=document.getElementById('rlDailySessionSummary');
+    if(summary && !summary.dataset.rlObserver){
+      summary.dataset.rlObserver='yes';
+      new MutationObserver(()=>tableSummary()).observe(summary,{childList:true,subtree:true,characterData:true});
+    }
+  }
+  let tries=0;
+  const timer=setInterval(()=>{run();tries++;if(document.getElementById('dailyForm')?.dataset.rlBoxesBuilt==='yes'||tries>80)clearInterval(timer);},250);
+  document.addEventListener('DOMContentLoaded',run);
+  window.addEventListener('load',run);
+})();
+</script>
+
 </body></html>
