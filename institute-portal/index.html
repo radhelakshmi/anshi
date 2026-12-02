@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102b4e">
+<meta name="theme-color" content="#102B4E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -2634,6 +2634,259 @@ tbody tr:nth-child(even) td,table tbody tr:nth-child(even) td{
 }
 
 </style>
+<style id="rl33-royal-premium-final">
+/* RL-33 ROYAL PREMIUM — consolidated final visual system (visual layer only) */
+:root{
+  --rl33-navy:#102B4E;--rl33-deep:#091D36;--rl33-blue:#24568A;
+  --rl33-white:#FFFFFF;--rl33-bg:#F3F6FA;--rl33-pink:#E9A4B7;--rl33-pink-soft:#FCEAF0;
+  --rl33-orange:#E87532;--rl33-orange-soft:#FFF0E5;--rl33-red:#C63F45;--rl33-red-soft:#FFF0F0;
+  --rl33-green:#21845B;--rl33-green-soft:#EAF7F0;--rl33-gold:#D6AE62;
+  --rl33-ink:#1D2D42;--rl33-muted:#58697D;--rl33-line:#DCE4ED;
+  --rl33-shadow:0 12px 30px rgba(16,43,78,.075);--rl33-radius:18px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:var(--rl33-bg);color:var(--rl33-ink);font-family:Manrope,"DM Sans",Inter,system-ui,sans-serif;line-height:1.55}
+button,input,select,textarea{font-family:inherit}
+img{max-width:100%}
+:where(#adminApp,#memberPortal,#studentPortal) :where(h1,h2,h3,h4){color:var(--rl33-navy);line-height:1.25;letter-spacing:-.015em;overflow-wrap:anywhere}
+:where(#adminApp,#memberPortal,#studentPortal) :where(p,li,label,td,dd){color:var(--rl33-ink)}
+:where(#adminApp,#memberPortal,#studentPortal) :where(.muted,.subtle,.description,.help-text){color:var(--rl33-muted)}
+:where(#adminApp,#memberPortal,#studentPortal) :where(.card,.stat,.kpi,.panel,.report-panel,.member-section,.member-profile-panel,.member-average-panel){background:var(--rl33-white);border:1px solid var(--rl33-line);border-radius:var(--rl33-radius);box-shadow:var(--rl33-shadow);color:var(--rl33-ink)}
+:where(#adminApp,#memberPortal,#studentPortal) :where(.card,.stat,.kpi){min-width:0}
+:where(#adminApp,#memberPortal,#studentPortal) :where(.card h2,.card h3,.stat h2,.stat h3,.kpi h2,.kpi h3){color:var(--rl33-navy)}
+/* Login: light premium surface, navy identity, restrained orange/gold */
+#loginGate.login{background:radial-gradient(circle at 8% 8%,rgba(233,164,183,.22),transparent 28%),radial-gradient(circle at 92% 90%,rgba(232,117,50,.12),transparent 27%),linear-gradient(135deg,#F3F6FA 0%,#FFF 55%,#FCEAF0 100%);padding:clamp(14px,3vw,30px);overflow:auto}
+#loginGate .login-card{width:min(100%,570px);max-height:calc(100dvh - 28px);overflow:auto;background:#fff;border:1px solid rgba(214,174,98,.75);border-radius:26px;padding:clamp(18px,3vw,32px);box-shadow:0 24px 70px rgba(9,29,54,.14),inset 0 0 0 4px #fff}
+#loginGate .login-brand{gap:14px;align-items:center}
+#loginGate .login-brand img{width:66px;height:66px;object-fit:contain;border-radius:50%;border:2px solid var(--rl33-gold);background:#fff;padding:3px;box-shadow:0 3px 12px rgba(16,43,78,.1)}
+#loginGate .login-brand h1,#loginGate .login-brand h1 span{color:var(--rl33-navy)!important;-webkit-text-fill-color:var(--rl33-navy)!important;font-family:Cinzel,Georgia,serif;font-weight:800;letter-spacing:.035em}
+#loginGate .login-brand-subtitle,#loginGate .login-role-kicker{color:#58697D!important;-webkit-text-fill-color:#58697D!important}
+#loginGate .login-role-welcome h2,#loginGate #loginRoleTitle{color:var(--rl33-navy)!important;-webkit-text-fill-color:var(--rl33-navy)!important}
+#loginGate .tabs{background:#F3F6FA;border:1px solid var(--rl33-line);border-radius:14px;padding:5px;gap:5px}
+#loginGate .tabs button{color:#43566E;background:transparent;border:1px solid transparent;border-radius:10px;min-height:44px}
+#loginGate .tabs button.active{background:#fff;color:var(--rl33-navy);border-color:var(--rl33-gold);box-shadow:0 3px 12px rgba(16,43,78,.09)}
+#loginGate :where(label,.form label){color:var(--rl33-navy);font-weight:800}
+#loginGate :where(input,select,textarea,.field){background:#fff;color:var(--rl33-ink);border:1px solid #C9D4E1;border-radius:11px;min-height:45px}
+#loginGate :where(input,select,textarea,.field)::placeholder{color:#718096;opacity:1}
+#loginGate :where(input,select,textarea,.field):focus{outline:0;border-color:var(--rl33-orange);box-shadow:0 0 0 3px rgba(232,117,50,.16)}
+#loginGate .btn.primary,#loginGate button.primary,#loginGate button[type=submit]{background:linear-gradient(110deg,var(--rl33-navy),var(--rl33-blue));color:#fff;border:1px solid var(--rl33-orange);box-shadow:0 7px 18px rgba(16,43,78,.16);min-height:46px}
+#loginGate a{color:var(--rl33-blue);text-decoration-thickness:1px;text-underline-offset:3px}
+#loginGate .login-footer,#loginGate footer{color:#64748B}
+/* Admin command centre */
+#adminApp{background:var(--rl33-bg);color:var(--rl33-ink)}
+#adminApp .side{background:linear-gradient(180deg,var(--rl33-deep),var(--rl33-navy));color:#fff;border-right:1px solid rgba(214,174,98,.55);box-shadow:8px 0 26px rgba(9,29,54,.12)}
+#adminApp .side-brand{border-bottom:1px solid rgba(255,255,255,.16)}
+#adminApp .side-brand :where(b,strong,small,span){color:#fff}
+#adminApp .side-brand small{color:#F4DDAF}
+#adminApp .nav button{color:#E6EDF5;background:transparent;border:1px solid transparent;border-radius:11px;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+#adminApp .nav button:hover{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.18);transform:translateX(2px)}
+#adminApp .nav button.active{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(214,174,98,.7);box-shadow:inset 4px 0 var(--rl33-orange)}
+#adminApp .top{background:#fff;border-bottom:1px solid var(--rl33-line);box-shadow:0 4px 16px rgba(16,43,78,.05)}
+#adminApp .top :where(h1,h2,strong,b,#pageTitle){color:var(--rl33-navy)}
+#adminApp .content{max-width:1680px;padding:clamp(16px,2.2vw,34px)}
+#adminApp .hero,#adminApp .hero.goldhero,#adminApp .rl-page-hero{background:linear-gradient(115deg,var(--rl33-deep),var(--rl33-navy) 58%,var(--rl33-blue))!important;color:#fff!important;border:1px solid rgba(214,174,98,.8);box-shadow:0 16px 34px rgba(16,43,78,.13)}
+#adminApp :where(.hero,.rl-page-hero) :where(h1,h2,h3,h4,p,small,strong,span,b){color:#fff!important;-webkit-text-fill-color:#fff}
+#adminApp :where(.hero,.rl-page-hero) :where(.muted,.eyebrow,.kicker){color:#F7DDAA!important}
+#adminApp .stat,#adminApp .card,#adminApp .kpi{background:#fff;color:var(--rl33-ink);border:1px solid var(--rl33-line);border-radius:16px;box-shadow:var(--rl33-shadow)}
+#adminApp .stat:nth-child(4n+1),#adminApp .kpi:nth-child(4n+1){border-top:4px solid var(--rl33-blue)}
+#adminApp .stat:nth-child(4n+2),#adminApp .kpi:nth-child(4n+2){border-top:4px solid var(--rl33-pink)}
+#adminApp .stat:nth-child(4n+3),#adminApp .kpi:nth-child(4n+3){border-top:4px solid var(--rl33-orange)}
+#adminApp .stat:nth-child(4n),#adminApp .kpi:nth-child(4n){border-top:4px solid var(--rl33-green)}
+/* Member and student workspace identity */
+#memberPortal,#studentPortal{background:linear-gradient(180deg,#F3F6FA 0%,#F8FAFD 62%,#FCEAF0 160%);color:var(--rl33-ink)}
+#memberPortal .portal-top,#studentPortal .portal-top{background:linear-gradient(100deg,var(--rl33-deep),var(--rl33-navy) 62%,var(--rl33-blue))!important;color:#fff;border-bottom:2px solid var(--rl33-gold);box-shadow:0 8px 24px rgba(9,29,54,.14)}
+#memberPortal .portal-top :where(b,strong,small,span),#studentPortal .portal-top :where(b,strong,small,span){color:#fff}
+#memberPortal .portal-top :where(small),#studentPortal .portal-top :where(small){color:#F6DDAE}
+#memberPortal .portal-top .btn.light,#studentPortal .portal-top .btn.light{background:#fff;color:var(--rl33-navy);border:1px solid var(--rl33-gold)}
+#memberPortal .portal-wrap,#studentPortal .portal-wrap{width:100%;max-width:1440px;margin-inline:auto;padding:clamp(14px,2.5vw,32px)}
+/* Coloured identity banners: always white text on dark backgrounds */
+#memberPortal :is(.portal-identity,.member-identity,.mission,.mission-card,.member-notice-header,.notice-premium,.rl-study-hero,.study-progression-hero,.study-hero,.rl-report-hero,.rl-page-hero,.rl-centre-heading,.member-profile-heading,.member-average-heading,.rl-holiday-heading,.daily-target-heading),
+#studentPortal :is(.hero,.mission,.rl-page-hero),#adminApp :is(.hero,.rl-page-hero){color:#fff}
+#memberPortal :is(.portal-identity,.member-identity,.mission,.mission-card,.member-notice-header,.notice-premium,.rl-study-hero,.study-progression-hero,.study-hero,.rl-report-hero,.rl-page-hero,.rl-centre-heading,.member-profile-heading,.member-average-heading,.rl-holiday-heading,.daily-target-heading) :is(h1,h2,h3,h4,p,small,strong,span,b,label),
+#studentPortal :is(.hero,.mission,.rl-page-hero) :is(h1,h2,h3,h4,p,small,strong,span,b),#adminApp :is(.hero,.rl-page-hero) :is(h1,h2,h3,h4,p,small,strong,span,b){color:#fff!important;-webkit-text-fill-color:#fff;text-shadow:none}
+#memberPortal :is(.portal-identity,.member-identity,.mission,.mission-card,.member-notice-header,.notice-premium,.rl-study-hero,.study-progression-hero,.study-hero,.rl-report-hero,.rl-page-hero,.rl-centre-heading,.member-profile-heading,.member-average-heading,.rl-holiday-heading,.daily-target-heading) :is(.anniversary-kicker,.identity-overline,.identity-subtitle,.member-eyebrow,.member-section-kicker),
+#adminApp :is(.hero,.rl-page-hero) :is(.anniversary-kicker,.identity-overline,.identity-subtitle){color:#F7DDAA!important;-webkit-text-fill-color:#F7DDAA}
+/* Main page headings and content panels */
+#memberPortal :is(.member-section,.member-profile-panel,.member-average-panel,.report-panel,.rl-study-panel,.member-progress-card),#studentPortal :is(.card,.stat,.kpi,.panel){background:#fff;color:var(--rl33-ink);border:1px solid var(--rl33-line);border-radius:17px;box-shadow:var(--rl33-shadow)}
+#memberPortal :is(.member-section,.member-profile-panel,.member-average-panel,.report-panel,.rl-study-panel,.member-progress-card) :is(h1,h2,h3,h4){color:var(--rl33-navy)}
+#memberPortal :is(.member-section,.member-profile-panel,.member-average-panel,.report-panel,.rl-study-panel,.member-progress-card) :is(p,small,span,label,li){color:var(--rl33-muted)}
+#memberPortal .member-profile-heading{background:linear-gradient(110deg,var(--rl33-deep),var(--rl33-navy) 65%,#3D648B)!important;border:1px solid var(--rl33-gold);border-radius:20px;box-shadow:var(--rl33-shadow)}
+#memberPortal .member-profile-heading :is(h1,h2,h3,p,small,strong,span){color:#fff!important;-webkit-text-fill-color:#fff}
+#memberPortal .member-profile-title h1,#memberPortal #memName{font-family:Cinzel,Georgia,serif;font-size:clamp(25px,3vw,38px);font-weight:800;letter-spacing:.025em}
+#memberPortal .member-eyebrow,#memberPortal .member-heading-meta{color:#F7DDAA!important;-webkit-text-fill-color:#F7DDAA}
+#memberPortal .member-profile-avatar{border-color:#fff;background:#fff;box-shadow:0 0 0 2px var(--rl33-gold),0 8px 20px rgba(9,29,54,.16)}
+/* Mission cards get coordinated accents, not a monochrome wall */
+#memberPortal #memberMissionsSection .mission-card{background:#fff;color:var(--rl33-ink);border:1px solid var(--rl33-line);border-top:4px solid var(--rl33-pink);border-radius:17px;box-shadow:var(--rl33-shadow)}
+#memberPortal #memberMissionsSection .mission-card h2,#memberPortal #memberMissionsSection .mission-card h3{color:var(--rl33-navy)!important}
+#memberPortal #memberMissionsSection .mission-card p,#memberPortal #memberMissionsSection .mission-card .meta{color:var(--rl33-muted)!important}
+#memberPortal #memberMissionsSection .mission-card:nth-child(3n+2){border-top-color:var(--rl33-gold)}
+#memberPortal #memberMissionsSection .mission-card:nth-child(3n){border-top-color:var(--rl33-blue)}
+/* Tables: high-contrast headings and mobile-safe scrolling */
+:where(#adminApp,#memberPortal,#studentPortal) :where(.tablewrap,.table-wrap,.table-responsive,.table-scroll){max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;border-radius:12px}
+:where(#adminApp,#memberPortal,#studentPortal) table{width:100%;border-collapse:separate;border-spacing:0;min-width:620px;background:#fff;color:var(--rl33-ink)}
+:where(#adminApp,#memberPortal,#studentPortal) table th{background:var(--rl33-navy)!important;color:#fff!important;font-weight:800;letter-spacing:.055em;border-color:#294968;padding:13px 14px;white-space:nowrap}
+:where(#adminApp,#memberPortal,#studentPortal) table td{background:#fff;color:var(--rl33-ink);border-bottom:1px solid #E7ECF2;padding:12px 14px;vertical-align:middle}
+:where(#adminApp,#memberPortal,#studentPortal) table tbody tr:nth-child(even) td{background:#F5F7FA;color:var(--rl33-ink)}
+:where(#adminApp,#memberPortal,#studentPortal) table tbody tr:hover td{background:#FFF5EF}
+/* Forms and controls */
+:where(#adminApp,#memberPortal,#studentPortal) :where(input,select,textarea,.field){max-width:100%;min-width:0;background:#fff;color:var(--rl33-ink);border:1px solid #C9D4E1;border-radius:10px;accent-color:var(--rl33-blue)}
+:where(#adminApp,#memberPortal,#studentPortal) :where(input,select,textarea,.field)::placeholder{color:#718096;opacity:1}
+:where(#adminApp,#memberPortal,#studentPortal) :where(input,select,textarea,.field):focus{outline:0;border-color:var(--rl33-orange);box-shadow:0 0 0 3px rgba(232,117,50,.15)}
+:where(#adminApp,#memberPortal,#studentPortal) label{color:var(--rl33-navy);font-weight:750}
+:where(#adminApp,#memberPortal,#studentPortal) .form label{color:#344B65}
+/* Buttons and status semantics */
+:where(#adminApp,#memberPortal,#studentPortal) .btn.primary,:where(#adminApp,#memberPortal,#studentPortal) button.primary{background:linear-gradient(110deg,var(--rl33-navy),var(--rl33-blue));color:#fff;border:1px solid var(--rl33-orange);box-shadow:0 5px 14px rgba(16,43,78,.12)}
+:where(#adminApp,#memberPortal,#studentPortal) .btn.gold,:where(#adminApp,#memberPortal,#studentPortal) button.gold{background:linear-gradient(110deg,#B87925,var(--rl33-orange));color:#fff;border:1px solid #D66A2D}
+:where(#adminApp,#memberPortal,#studentPortal) .btn.light,:where(#adminApp,#memberPortal,#studentPortal) button.light{background:#fff;color:var(--rl33-navy);border:1px solid #C9D4E1}
+:where(#adminApp,#memberPortal,#studentPortal) .btn.danger,:where(#adminApp,#memberPortal,#studentPortal) .badge.bad,:where(#adminApp,#memberPortal,#studentPortal) .bad{background:var(--rl33-red-soft);color:#9F2930;border:1px solid #F2C8CA}
+:where(#adminApp,#memberPortal,#studentPortal) .badge.ok,:where(#adminApp,#memberPortal,#studentPortal) .ok{background:var(--rl33-green-soft);color:#176844;border:1px solid #C6E8D4}
+:where(#adminApp,#memberPortal,#studentPortal) .badge.warn,:where(#adminApp,#memberPortal,#studentPortal) .warn{background:var(--rl33-orange-soft);color:#91420F;border:1px solid #F4D0B7}
+:where(#adminApp,#memberPortal,#studentPortal) :where(button,a,input,select,textarea):focus-visible{outline:3px solid rgba(232,117,50,.55);outline-offset:2px}
+:where(#adminApp,#memberPortal,#studentPortal) button{min-height:38px;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+:where(#adminApp,#memberPortal,#studentPortal) button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+/* Drawer navigation */
+#memberPortal .portal-drawer,#studentPortal .portal-drawer{background:var(--rl33-deep);color:#fff;border:1px solid rgba(214,174,98,.5);box-shadow:0 20px 55px rgba(9,29,54,.28)}
+#memberPortal .portal-drawer :where(a,button,strong,small),#studentPortal .portal-drawer :where(a,button,strong,small){color:#fff}
+#memberPortal .portal-drawer a:hover,#studentPortal .portal-drawer a:hover{background:rgba(255,255,255,.12);border-color:var(--rl33-gold)}
+/* Floating quick-access should not cover content or primary controls */
+#memberPortal .quick-access,#studentPortal .quick-access{bottom:max(16px,env(safe-area-inset-bottom));right:16px;z-index:40;max-width:calc(100vw - 32px)}
+/* Responsive layouts */
+@media(max-width:900px){
+ #adminApp.shell{display:flex;flex-direction:column}
+ #adminApp .side{position:relative;inset:auto;width:100%;max-height:none;padding:12px;z-index:4}
+ #adminApp .side-brand{padding:6px 8px 12px}
+ #adminApp .nav{display:flex;gap:7px;overflow-x:auto;padding:5px 2px 8px;margin-top:10px;scrollbar-width:thin}
+ #adminApp .nav button{flex:0 0 auto;white-space:nowrap;min-height:42px}
+ #adminApp .main{margin-left:0;width:100%;min-width:0}
+ #adminApp .top{position:sticky;top:0;z-index:5;padding:0 16px}
+ #adminApp .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #adminApp .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ #loginGate.login{place-items:start center}
+ #loginGate .login-card{max-height:none;margin:auto 0}
+ #memberPortal .portal-top,#studentPortal .portal-top{min-height:68px;padding:10px 13px;gap:10px;flex-wrap:wrap}
+ #memberPortal .portal-top-brand img,#studentPortal .portal-top-brand img{width:46px;height:46px;flex-basis:46px}
+ #memberPortal .member-top-identity{padding:5px 8px}
+ #memberPortal .member-top-identity strong{font-size:11px}
+ #memberPortal .member-top-identity span{font-size:8px}
+ #memberPortal .portal-wrap,#studentPortal .portal-wrap{padding:13px}
+ #memberPortal .member-detail-grid,#memberPortal .member-progress-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #memberPortal .member-profile-heading{align-items:flex-start;flex-wrap:wrap;padding:18px}
+ #memberPortal .member-profile-person{flex-wrap:wrap;gap:12px}
+ #memberPortal .member-profile-avatar-wrap{flex-basis:84px;width:84px;height:84px}
+ #memberPortal .member-profile-avatar{width:78px;height:78px}
+ #adminApp .content{padding:14px}
+ #adminApp .workspace{grid-template-columns:1fr}
+ #adminApp .grid2,#adminApp .grid3{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+ #adminApp .stats{grid-template-columns:1fr 1fr;gap:9px}
+ #adminApp .stat{padding:13px}
+ #adminApp .stat b{font-size:22px}
+ #memberPortal .member-detail-grid,#memberPortal .member-progress-grid{grid-template-columns:1fr}
+ #memberPortal .rl-study-grid,#memberPortal .member-routine-kpis{grid-template-columns:1fr 1fr}
+ #memberPortal .section-head{align-items:flex-start;flex-wrap:wrap}
+ #memberPortal .portal-top-actions,#studentPortal .portal-top-actions{gap:6px}
+ #memberPortal .portal-top-actions .btn,#studentPortal .portal-top-actions .btn{padding:8px 10px}
+ #loginGate .login-brand img{width:54px;height:54px}
+ #loginGate .tabs button{padding:9px 5px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+</style>
+<!-- RL-33 FINAL TEXT VISIBILITY AUDIT -->
+<style id="rl33-final-text-visibility-audit">
+/* RL-33 FINAL TEXT VISIBILITY & CONTRAST AUDIT — visual-only, preserves application logic */
+:root{
+  --rl33-text:#172b45;--rl33-muted:#52647a;--rl33-heading:#102b4e;
+  --rl33-border:#d8e1ec;--rl33-orange:#b94f12;--rl33-gold:#8a6425;
+}
+html{color-scheme:light}
+body{color:var(--rl33-text);background:#f3f6fa}
+/* Consistent readable defaults on light content surfaces */
+#adminApp,#studentPortal,#memberPortal{color:var(--rl33-text)}
+#adminApp :is(h1,h2,h3,h4,h5,h6),
+#studentPortal :is(h1,h2,h3,h4,h5,h6),
+#memberPortal :is(h1,h2,h3,h4,h5,h6){color:var(--rl33-heading);-webkit-text-fill-color:currentColor;opacity:1;line-height:1.28}
+#adminApp :is(p,li,label,small,.muted,.hint,.sub),
+#studentPortal :is(p,li,label,small,.muted,.hint,.sub),
+#memberPortal :is(p,li,label,small,.muted,.hint,.sub){opacity:1}
+#adminApp :is(.card,.stat,.kpi,.panel,.box),
+#studentPortal :is(.card,.stat,.kpi,.panel,.box),
+#memberPortal :is(.card,.stat,.kpi,.panel,.box){color:#26384d}
+/* All major dark/coloured banner surfaces: white text, including nested labels. */
+#adminApp .hero,
+#adminApp .rl-page-hero,
+#memberPortal :is(.portal-identity,.member-identity,.member-profile-heading,.mission,.mission-card,.member-notice-header,.notice-premium,.rl-study-hero,.study-progression-hero,.study-hero,.rl-report-hero,.rl-page-hero,.rl-centre-heading,.member-profile-heading,.member-average-heading,.rl-holiday-heading,.daily-target-heading,.rl-centre-banner,.member-branch-heading),
+#studentPortal :is(.portal-identity,.student-identity,.hero,.rl-page-hero,.student-hero){color:#fff!important}
+#adminApp .hero :is(h1,h2,h3,h4,h5,p,small,strong,span,label,li,a),
+#adminApp .rl-page-hero :is(h1,h2,h3,h4,h5,p,small,strong,span,label,li,a),
+#memberPortal :is(.portal-identity,.member-identity,.member-profile-heading,.mission,.mission-card,.member-notice-header,.notice-premium,.rl-study-hero,.study-progression-hero,.study-hero,.rl-report-hero,.rl-page-hero,.rl-centre-heading,.member-average-heading,.rl-holiday-heading,.daily-target-heading,.rl-centre-banner,.member-branch-heading) :is(h1,h2,h3,h4,h5,p,small,strong,span,label,li,a),
+#studentPortal :is(.portal-identity,.student-identity,.hero,.rl-page-hero,.student-hero) :is(h1,h2,h3,h4,h5,p,small,strong,span,label,li,a){color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;text-shadow:none}
+/* Gold over dark banners only; keep it bright enough to read. */
+#memberPortal :is(.portal-identity,.member-identity,.member-profile-heading,.mission,.mission-card,.member-notice-header,.notice-premium,.rl-study-hero,.study-progression-hero,.study-hero,.rl-report-hero,.rl-page-hero,.rl-centre-heading,.member-average-heading,.rl-holiday-heading,.daily-target-heading) :is(.eyebrow,.kicker,.overline,.identity-subtitle,.identity-overline),
+#studentPortal :is(.portal-identity,.student-identity,.hero) :is(.eyebrow,.kicker,.overline){color:#ffe3a6!important;-webkit-text-fill-color:#ffe3a6!important;opacity:1!important}
+/* Light cards and branch headers: dark readable text, even if inherited from a banner rule. */
+#memberPortal :is(.member-section,.member-card,.member-profile-panel,.member-progress-card,.member-detail-item,.member-average-content,.rl33-pi,.rl33-p2-card,.rl33-p2-notice,.rl33-p2-alert,.rl-date-card,.rl-event-card,.rl-events-card,.member-daily-history-card,.member-mini-metrics,.member-contact-card),
+#studentPortal :is(.card,.pad,.stats>div,.portal-contact),
+#adminApp :is(.card,.stat,.kpi,.panel,.form,.table-wrap){background-color:#fff;color:#26384d}
+#memberPortal :is(.member-section,.member-card,.member-profile-panel,.member-progress-card,.member-detail-item,.member-average-content,.rl33-pi,.rl33-p2-card,.rl33-p2-notice,.rl33-p2-alert,.rl-date-card,.rl-event-card,.rl-events-card,.member-daily-history-card,.member-mini-metrics,.member-contact-card) :is(h1,h2,h3,h4,h5,strong,b){color:#173452!important;-webkit-text-fill-color:#173452!important;opacity:1!important}
+#memberPortal :is(.member-section,.member-card,.member-profile-panel,.member-progress-card,.member-detail-item,.member-average-content,.rl33-pi,.rl33-p2-card,.rl33-p2-notice,.rl33-p2-alert,.rl-date-card,.rl-event-card,.rl-events-card,.member-daily-history-card,.member-mini-metrics,.member-contact-card) :is(p,small,label,li,span,td,th){opacity:1}
+/* Section headers that are light/ivory must never inherit white text. */
+#memberPortal .member-branch-head{background:#fff!important;color:#173452!important;border:1px solid #dbe3ed!important}
+#memberPortal .member-branch-head :is(h1,h2,h3,h4,strong,b){color:#173452!important;-webkit-text-fill-color:#173452!important}
+#memberPortal .member-branch-head :is(p,small,span,label){color:#52647a!important;-webkit-text-fill-color:#52647a!important}
+/* Navigation and identity strips */
+#adminApp .side,#adminApp .side :is(a,button,span,b,strong,small),
+#studentPortal .portal-drawer,#studentPortal .portal-drawer :is(a,button,span,b,strong,small),
+#memberPortal .portal-drawer,#memberPortal .portal-drawer :is(a,button,span,b,strong,small){color:#f8fbff}
+#adminApp .nav button.active{color:#fff!important}
+/* Tables: consistent high contrast for all three dashboards */
+:is(#adminApp,#studentPortal,#memberPortal) table{color:#26384d;border-collapse:separate;border-spacing:0}
+:is(#adminApp,#studentPortal,#memberPortal) table thead th,
+:is(#adminApp,#studentPortal,#memberPortal) table tr:first-child th{background:#102b4e!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:800;opacity:1}
+:is(#adminApp,#studentPortal,#memberPortal) table tbody td{color:#26384d!important;-webkit-text-fill-color:#26384d!important;background:#fff}
+:is(#adminApp,#studentPortal,#memberPortal) table tbody tr:nth-child(even) td{background:#f2f5f9}
+/* Forms: labels, entered values, placeholders, select menus and focus states */
+:is(#adminApp,#studentPortal,#memberPortal,#loginGate) :is(input,select,textarea){background:#fff!important;color:#172b45!important;-webkit-text-fill-color:#172b45!important;border-color:#cbd6e3}
+:is(#adminApp,#studentPortal,#memberPortal,#loginGate) :is(input,select,textarea)::placeholder{color:#68788b!important;-webkit-text-fill-color:#68788b!important;opacity:1}
+:is(#adminApp,#studentPortal,#memberPortal,#loginGate) :is(label,.field-label){color:#26384d!important;opacity:1}
+:is(#adminApp,#studentPortal,#memberPortal,#loginGate) :is(input,select,textarea):focus{border-color:#e87532!important;box-shadow:0 0 0 3px #e8753226!important;outline:none}
+/* Buttons: explicit readable text across variants and states */
+:is(#adminApp,#studentPortal,#memberPortal,#loginGate) button{opacity:1}
+:is(#adminApp,#studentPortal,#memberPortal) :is(button,.btn).primary,
+:is(#adminApp,#studentPortal,#memberPortal) :is(button,.btn).gold,
+#loginGate :is(button,.btn){color:#fff!important;-webkit-text-fill-color:#fff!important}
+:is(#adminApp,#studentPortal,#memberPortal) :is(button,.btn).light,
+:is(#adminApp,#studentPortal,#memberPortal) :is(button,.btn).secondary{color:#173452!important;-webkit-text-fill-color:#173452!important}
+:is(#adminApp,#studentPortal,#memberPortal) button:disabled{opacity:.62;cursor:not-allowed}
+/* Status chips and alert cards */
+:is(#adminApp,#studentPortal,#memberPortal) :is(.success,.completed,.resolved,.status-success){background:#eaf7f0;color:#176342!important;-webkit-text-fill-color:#176342!important}
+:is(#adminApp,#studentPortal,#memberPortal) :is(.warning,.pending,.open,.status-pending){background:#fff0e5;color:#8a430e!important;-webkit-text-fill-color:#8a430e!important}
+:is(#adminApp,#studentPortal,#memberPortal) :is(.error,.danger,.urgent,.status-error){background:#fff0f0;color:#a32932!important;-webkit-text-fill-color:#a32932!important}
+/* Login screen: white card on light canvas; explicit readable type. */
+#loginGate.login{background:linear-gradient(135deg,#f3f6fa 0%,#fff7f4 52%,#fceaf0 100%)!important;color:#172b45!important}
+#loginGate .login-card{background:#fff!important;color:#172b45!important;border:1px solid #d6bd87!important;box-shadow:0 22px 60px rgba(16,43,78,.13)!important}
+#loginGate .login-card :is(h1,h2,h3,h4,strong,b){color:#102b4e!important;-webkit-text-fill-color:#102b4e!important;opacity:1!important}
+#loginGate .login-card :is(p,small,span,label,a){color:#52647a!important;-webkit-text-fill-color:#52647a!important;opacity:1!important}
+#loginGate .login-card :is(.login-role-kicker,.login-role-title){color:#102b4e!important}
+#loginGate .login-card .btn.primary,#loginGate .login-card button[type=submit]{background:linear-gradient(110deg,#102b4e,#24568a)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid #d6ae62!important}
+#loginGate .login-card .role-tab.active,#loginGate .login-card [aria-selected=true]{background:#fff!important;color:#102b4e!important;border-color:#d6ae62!important}
+/* Ensure icon glyphs inherit the visible foreground and never disappear. */
+:is(#adminApp,#studentPortal,#memberPortal,#loginGate) svg{opacity:1}
+/* Layout safety for narrow screens; no horizontal page-level overflow. */
+:is(#adminApp,#studentPortal,#memberPortal) :is(.table-wrap,.table-responsive,.table-scroll){max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+:is(#adminApp,#studentPortal,#memberPortal) :is(.card,.panel,.section,.member-branch){min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){
+ #loginGate.login{padding:18px 12px!important}
+ #loginGate .login-card{width:min(100%,560px)!important;padding:clamp(16px,4vw,26px)!important}
+ #memberPortal .portal-top,#studentPortal .portal-top{grid-template-columns:minmax(0,1fr) auto!important;gap:10px!important}
+ #memberPortal .member-top-identity,#studentPortal .member-top-identity{grid-column:1/-1;grid-row:2;border:0;padding:4px 0}
+ :is(#adminApp,#studentPortal,#memberPortal) table{min-width:620px}
+}
+
+</style>
 </head><body>
 <div id="loginGate" class="login"><div class="login-card">
 <div class="rl-login-art" role="img" aria-label="Princess illustration in a soft rose floral setting"><span class="rl-login-art-tag">WELCOME TO THE RL-33 WORLD</span></div>
@@ -2874,7 +3127,7 @@ tbody tr:nth-child(even) td,table tbody tr:nth-child(even) td{
 </div>
 <aside class="portal-drawer" id="memberDrawer" aria-label="Member navigation">
   <div class="drawer-heading"><small>RL-33 · SECOND ANNIVERSARY 2026</small><b>Member Navigation</b><button type="button" class="drawer-close" data-close-drawer="memberDrawer" aria-label="Close navigation">×</button></div>
-  <a href="#memberOverview" data-drawer-link="memberDrawer">Overview</a><a href="#memberPersonalIntelligence" data-drawer-link="memberDrawer">Personal Command Centre</a><a href="#memberRecord" data-drawer-link="memberDrawer">Official Member Record</a><a href="#memberMissionsSection" data-drawer-link="memberDrawer">Active Missions</a><a href="#memberPerformance" data-drawer-link="memberDrawer">Performance</a><a href="#memberTargetsSection" data-drawer-link="memberDrawer">Today's Targets</a><a href="#memberReviewSection" data-drawer-link="memberDrawer">Daily Review</a><a href="#memberExamCentre" data-drawer-link="memberDrawer">Examination & Event Centre</a><a href="#memberReportsSection" data-drawer-link="memberDrawer">Progress Reports</a><a href="#memberContact" data-drawer-link="memberDrawer">Contact RL-33</a>
+  <a href="#memberOverview" data-drawer-link="memberDrawer">Overview</a><a href="#memberPersonalIntelligence" data-drawer-link="memberDrawer">Personal Command Centre</a><a href="#memberRecord" data-drawer-link="memberDrawer">Official Member Record</a><a href="#memberMissionsSection" data-drawer-link="memberDrawer">Active Missions</a><a href="#memberAveragePanel" data-drawer-link="memberDrawer">Performance</a><a href="#memberTargetsSection" data-drawer-link="memberDrawer">Today's Targets</a><a href="#memberReviewSection" data-drawer-link="memberDrawer">Daily Review</a><a href="#memberExamCentre" data-drawer-link="memberDrawer">Examination & Event Centre</a><a href="#memberReportsSection" data-drawer-link="memberDrawer">Progress Reports</a><a href="#memberContact" data-drawer-link="memberDrawer">Contact RL-33</a>
 </aside>
 <button class="portal-drawer-backdrop" type="button" data-close-drawer="memberDrawer" aria-label="Close member navigation"></button>
 <div class="portal-wrap">
