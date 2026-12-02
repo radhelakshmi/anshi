@@ -4819,6 +4819,18 @@ tbody tr:hover{background:#fffaf7}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* Accessibility and heading contrast corrections for member examination and events cards */
+#memberExamCentre .rl-date-card-head{background:linear-gradient(110deg,#42142b 0%,#711b3b 68%,#9a536a 100%)!important;color:#fff!important}
+#memberExamCentre .rl-date-card-head h3,#memberExamCentre .rl-events-head h3{color:#fffdf7!important;text-shadow:0 1px 2px rgba(0,0,0,.18)!important;font-weight:700!important}
+#memberExamCentre .rl-date-card-head p,#memberExamCentre .rl-events-head p{color:#fff0f2!important}
+#memberExamCentre .rl-date-card-head .rl-card-index,#memberExamCentre .rl-events-head .rl-card-index{color:#ffe3a6!important;background:rgba(255,255,255,.12)!important;padding:3px 6px;border-radius:4px}
+#memberExamCentre .rl-events-head{background:linear-gradient(110deg,#123d33 0%,#1d5a49 65%,#28745c 100%)!important}
+#memberExamCentre .rl-date-card-head .rl-date-icon,#memberExamCentre .rl-date-card-head .rl-date-stamp,#memberExamCentre .rl-events-head .rl-event-mark{color:#4b1935!important}
+#rlStudyHub .rl-target-state{display:block;margin-top:7px;font-size:12px;font-weight:800}
+#rlStudyHub .rl-target-state.done{color:#18734e}
+#rlStudyHub .rl-target-state.running{color:#8a5b12}
+
 </style>
 
 <script>
@@ -4831,16 +4843,19 @@ tbody tr:hover{background:#fffaf7}
  function ensureHub(){let portal=memberPortal();if(!portal||$('rlStudyHub'))return;let anchor=$('memberTargetsSection')?.parentElement||portal;let hub=document.createElement('section');hub.id='rlStudyHub';hub.innerHTML=`<div class="rl-study-hero"><h2>Study Progression Centre</h2><p>Live sessions, automatic daily totals, and Captain-verified records. Study duration is calculated from session timestamps.</p></div><div class="rl-study-grid"><div class="rl-study-kpi"><small>Today's Study</small><strong id="rlTodayTotal">00:00:00</strong><span>Completed + current session</span></div><div class="rl-study-kpi"><small>Sessions</small><strong id="rlTodayCount">0</strong><span>Recorded today</span></div><div class="rl-study-kpi"><small>Report Status</small><strong id="rlReportStatus">—</strong><span>Captain approval workflow</span></div><div class="rl-study-kpi"><small>Official Total</small><strong id="rlApprovedTotal">—</strong><span>Approved study records</span></div></div><div class="rl-study-panel"><h3>Active Study Timer</h3><div id="rlTimerState" class="rl-study-status">No active session</div><div class="rl-timer-display" id="rlTimer">00:00:00</div><div class="rl-timer-sub" id="rlTimerTarget">Choose a target below to begin.</div><div class="rl-timer-controls"><button id="rlPauseBtn" class="btn light" disabled>Pause</button><button id="rlResumeBtn" class="btn primary" disabled>Resume</button><button id="rlEndBtn" class="btn gold" disabled>End Session</button></div></div><div class="rl-study-panel"><h3>Today's Session Log</h3><div id="rlSessionList" class="rl-session-list"><p class="muted">Loading sessions…</p></div></div><div class="rl-study-note">Report rule: sessions remain pending until your daily report is submitted and the Captain approves it. Screen Time remains manually entered.</div>`;
  anchor.insertBefore(hub,anchor.firstChild); document.querySelectorAll('#todayTargets .daily-target-card').forEach((card,i)=>{let target=D.targets?.filter(x=>x.target_date===today())[i];if(target){let btn=document.createElement('button');btn.className='rl-target-start';btn.textContent='Start Study Session';btn.onclick=()=>startSession(target);card.appendChild(btn)}});
  }
- async function loadSessions(){if(!currentMember)return;let {data,error}=await sb.from(SESSION_TABLE).select('*').eq('member_id',currentMember).eq('session_date',today()).order('started_at',{ascending:true});if(error){if($('rlSessionList'))$('rlSessionList').innerHTML='<p class="muted">Study sessions need the database migration. See the supplied SQL setup file.</p>';return}todaySessions=data||[];active=todaySessions.find(x=>['active','paused'].includes(x.status))||null;render();}
- function render(){if(!$('rlStudyHub'))return;let total=todaySessions.filter(x=>x.status!=='cancelled').reduce((a,x)=>a+elapsed(x),0);$('rlTodayTotal').textContent=fmt(total);$('rlTodayCount').textContent=todaySessions.filter(x=>x.status!=='cancelled').length;let report=D.reports?.find(x=>x.report_date===today());$('rlReportStatus').textContent=report?.status||'Not submitted';$('rlApprovedTotal').textContent=fmt(todaySessions.filter(x=>x.approval_status==='Approved').reduce((a,x)=>a+elapsed(x),0));$('rlTimer').textContent=fmt(elapsed(active));$('rlTimerTarget').textContent=active?`${active.target_title||'Study Session'} · ${active.status==='paused'?'Paused':'Timer running'}`:'Choose a target below to begin.';$('rlTimerState').textContent=active?(active.status==='paused'?'Session Paused':'Session Active'):'No active session';$('rlTimerState').className='rl-study-status '+(active?'pending':'');$('rlPauseBtn').disabled=!active||active.status!=='active';$('rlResumeBtn').disabled=!active||active.status!=='paused';$('rlEndBtn').disabled=!active;
+ const targetLimitSeconds=(row)=>Math.max(0,Number(row?.planned_minutes||0)*60);
+ async function autoCompleteIfLimitReached(row){if(!row||row.status!=='active')return row;const limit=targetLimitSeconds(row);if(!limit||elapsed(row)<limit)return row;const exactEnd=new Date(new Date(row.started_at).getTime()+(Number(row.paused_seconds||0)+limit)*1000).toISOString();const {data,error}=await sb.from(SESSION_TABLE).update({status:'completed',ended_at:exactEnd}).eq('id',row.id).eq('status','active').select().maybeSingle();if(error){console.warn('Automatic study target completion failed:',error);return row;}return data||{...row,status:'completed',ended_at:exactEnd};}
+ async function loadSessions(){if(!currentMember)return;let {data,error}=await sb.from(SESSION_TABLE).select('*').eq('member_id',currentMember).eq('session_date',today()).order('started_at',{ascending:true});if(error){if($('rlSessionList'))$('rlSessionList').innerHTML='<p class="muted">Study sessions need the database migration. See the supplied SQL setup file.</p>';return}todaySessions=data||[];let running=todaySessions.find(x=>x.status==='active');if(running){const finished=await autoCompleteIfLimitReached(running);if(finished!==running)todaySessions=todaySessions.map(x=>x.id===running.id?finished:x);}active=todaySessions.find(x=>['active','paused'].includes(x.status))||null;render();}
+ function render(){if(!$('rlStudyHub'))return;let total=todaySessions.filter(x=>x.status!=='cancelled').reduce((a,x)=>a+elapsed(x),0);$('rlTodayTotal').textContent=fmt(total);$('rlTodayCount').textContent=todaySessions.filter(x=>x.status!=='cancelled').length;let report=D.reports?.find(x=>x.report_date===today());$('rlReportStatus').textContent=report?.status||'Not submitted';$('rlApprovedTotal').textContent=fmt(todaySessions.filter(x=>x.approval_status==='Approved').reduce((a,x)=>a+elapsed(x),0));$('rlTimer').textContent=fmt(active?Math.min(elapsed(active),targetLimitSeconds(active)):0);$('rlTimerTarget').textContent=active?`${active.target_title||'Study Session'} · ${active.status==='paused'?'Paused':'Timer running'}`:'Choose a target below to begin.';$('rlTimerState').textContent=active?(active.status==='paused'?'Session Paused':'Session Active'):'No active session';$('rlTimerState').className='rl-study-status '+(active?'pending':'');$('rlPauseBtn').disabled=!active||active.status!=='active';$('rlResumeBtn').disabled=!active||active.status!=='paused';$('rlEndBtn').disabled=!active;
  $('rlSessionList').innerHTML=todaySessions.filter(x=>x.status!=='cancelled').map(x=>`<div class="rl-session-row"><div><b>${esc(x.target_title||'Independent Study')}</b><small>${new Date(x.started_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}${x.ended_at?' – '+new Date(x.ended_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):' · In progress'} · ${esc(x.status)}</small></div><div class="rl-session-time">${fmt(elapsed(x))} <span class="rl-study-status ${x.approval_status==='Approved'?'approved':'pending'}">${esc(x.approval_status||'Pending')}</span></div></div>`).join('')||'<p class="muted">No sessions recorded today. Start from one of your assigned targets.</p>';
+ document.querySelectorAll('#todayTargets .daily-target-card').forEach((card,i)=>{const target=D.targets?.filter(x=>x.target_date===today())[i];if(!target)return;let row=todaySessions.find(x=>String(x.target_id)===String(target.id));let btn=card.querySelector('.rl-target-start');let state=card.querySelector('.rl-target-state');if(!state){state=document.createElement('span');state.className='rl-target-state';card.appendChild(state);}if(row){if(btn)btn.remove();let qualified=row.status==='completed';state.className='rl-target-state '+(qualified?'done':'running');state.textContent=qualified?'✓ Session Completed · 1 session counted':row.status==='incomplete'?'Session Incomplete · No restart allowed':row.status==='paused'?'Session Paused':'Session In Progress';}else{state.textContent='Not Started';state.className='rl-target-state';if(!btn){btn=document.createElement('button');btn.className='rl-target-start';btn.textContent='Start Study Session';btn.onclick=()=>startSession(target);card.appendChild(btn);}}});
  }
- async function startSession(target){if(active)return alert('Please pause or end your current session first.');let report=D.reports?.find(x=>x.report_date===today()&&x.status!=='Returned');if(report)return alert('A daily report has already been submitted for today. Study sessions are locked until Captain review.');let row={member_id:currentMember,target_id:String(target.id),target_title:target.title,session_date:today(),started_at:new Date().toISOString(),status:'active',paused_seconds:0,approval_status:'Pending'};let {data,error}=await sb.from(SESSION_TABLE).insert(row).select().single();if(error){alert('Could not start session: '+error.message+'\nPlease apply the SQL migration first.');return}active=data;todaySessions.push(data);render();}
+ async function startSession(target){if(active)return alert('Please pause or end your current session first.');if(todaySessions.some(x=>String(x.target_id)===String(target.id)))return alert('This target already has its one allowed study session. Please move to the next target.');let report=D.reports?.find(x=>x.report_date===today()&&x.status!=='Returned');if(report)return alert('A daily report has already been submitted for today. Study sessions are locked until Captain review.');const planned=Math.max(0,Number(target.planned_minutes||0));if(!planned)return alert('This target has no valid planned duration. Please ask the Captain to set its duration before starting.');let row={member_id:currentMember,target_id:String(target.id),target_title:target.title,planned_minutes:planned,session_date:today(),started_at:new Date().toISOString(),status:'active',paused_seconds:0,approval_status:'Pending'};let {data,error}=await sb.from(SESSION_TABLE).insert(row).select().single();if(error){alert('Could not start session: '+error.message+'\nPlease apply the SQL migration first.');return}active=data;todaySessions.push(data);render();}
  async function pauseSession(){if(!active)return;let now=new Date().toISOString();let {data,error}=await sb.from(SESSION_TABLE).update({status:'paused',pause_started_at:now}).eq('id',active.id).select().single();if(error)return alert(error.message);active=data;todaySessions=todaySessions.map(x=>x.id===data.id?data:x);render();}
  async function resumeSession(){if(!active)return;let paused=Math.max(0,Math.floor((Date.now()-new Date(active.pause_started_at).getTime())/1000));let {data,error}=await sb.from(SESSION_TABLE).update({status:'active',paused_seconds:Number(active.paused_seconds||0)+paused,pause_started_at:null}).eq('id',active.id).select().single();if(error)return alert(error.message);active=data;todaySessions=todaySessions.map(x=>x.id===data.id?data:x);render();}
- async function endSession(){if(!active)return;let pausedExtra=active.status==='paused'?Math.max(0,Math.floor((Date.now()-new Date(active.pause_started_at).getTime())/1000)):0;let patch={status:'completed',ended_at:new Date().toISOString(),paused_seconds:Number(active.paused_seconds||0)+pausedExtra};let {data,error}=await sb.from(SESSION_TABLE).update(patch).eq('id',active.id).select().single();if(error)return alert(error.message);active=null;todaySessions=todaySessions.map(x=>x.id===data.id?data:x);render();}
- async function syncStudyReport(){let {data,error}=await sb.from(SESSION_TABLE).select('*').eq('member_id',currentMember).eq('session_date',today()).in('status',['completed','active','paused']);if(error)throw error;if((data||[]).some(x=>['active','paused'].includes(x.status)))throw new Error('End or resume and complete your active session before submitting the report.');let minutes=Math.round((data||[]).filter(x=>x.status==='completed').reduce((sum,x)=>sum+elapsed(x),0)/60);$('rStudy').value=(minutes/60).toFixed(2);$('rS1').checked=(data||[]).length>=1;$('rS2').checked=(data||[]).length>=2;$('rS3').checked=(data||[]).length>=3;return minutes;}
- function setup(){ensureHub();$('rlPauseBtn')?.addEventListener('click',pauseSession);$('rlResumeBtn')?.addEventListener('click',resumeSession);$('rlEndBtn')?.addEventListener('click',endSession);loadSessions();if(tick)clearInterval(tick);tick=setInterval(()=>{if(active)render()},1000);}
+ async function endSession(){if(!active)return;let pausedExtra=active.status==='paused'?Math.max(0,Math.floor((Date.now()-new Date(active.pause_started_at).getTime())/1000)):0;let used=elapsed(active);let threshold=Math.ceil(targetLimitSeconds(active)*0.8);let qualifies=threshold>0&&used>=threshold;let patch={status:qualifies?'completed':'incomplete',ended_at:new Date().toISOString(),paused_seconds:Number(active.paused_seconds||0)+pausedExtra};let {data,error}=await sb.from(SESSION_TABLE).update(patch).eq('id',active.id).select().single();if(error)return alert(error.message);active=null;todaySessions=todaySessions.map(x=>x.id===data.id?data:x);render();}
+ async function syncStudyReport(){let {data,error}=await sb.from(SESSION_TABLE).select('*').eq('member_id',currentMember).eq('session_date',today()).in('status',['completed','active','paused']);if(error)throw error;if((data||[]).some(x=>['active','paused'].includes(x.status)))throw new Error('End or resume and complete your active session before submitting the report.');let minutes=Math.round((data||[]).filter(x=>x.status==='completed'&&elapsed(x)>=Math.ceil(targetLimitSeconds(x)*0.8)).reduce((sum,x)=>sum+elapsed(x),0)/60);$('rStudy').value=(minutes/60).toFixed(2);const qualified=(data||[]).filter(x=>x.status==='completed'&&elapsed(x)>=Math.ceil(targetLimitSeconds(x)*0.8)).length;$('rS1').checked=qualified>=1;$('rS2').checked=qualified>=2;$('rS3').checked=qualified>=3;return minutes;}
+ function setup(){ensureHub();$('rlPauseBtn')?.addEventListener('click',pauseSession);$('rlResumeBtn')?.addEventListener('click',resumeSession);$('rlEndBtn')?.addEventListener('click',endSession);loadSessions();if(tick)clearInterval(tick);tick=setInterval(async()=>{if(!active)return;if(active.status==='active'){const previous=active;const finished=await autoCompleteIfLimitReached(previous);if(finished!==previous){active=null;todaySessions=todaySessions.map(x=>x.id===finished.id?finished:x);render();return;}}render()},1000);}
  const oldLoadMember=loadMember;loadMember=async function(id){await oldLoadMember(id);try{setup()}catch(err){console.warn('Study module:',err)}};
  const oldSubmit=$('dailyForm').onsubmit;$('dailyForm').onsubmit=async function(e){e.preventDefault();try{await syncStudyReport();}catch(err){return $('dailyMsg').textContent='Study-session records unavailable. Please apply the migration SQL first.'}let studyHours=Number($('rStudy').value||0),done=Number($('rTargetsDone').value),row={member_id:currentMember,report_date:today(),session_1:$('rS1').checked,session_2:$('rS2').checked,session_3:$('rS3').checked,revision_done:$('rRevision').value==='true',english_practice:$('rEnglish').value==='true',study_minutes:Math.round(studyHours*60),screen_minutes:Math.round(Number($('rScreen').value)*60),targets_completed:done,target_status:done===3?'Completed':done>0?'Partial':'Not completed',better_work:$('rBetter').value==='true',better_work_note:$('rBetterNote').value.trim(),reflection:$('rReflection').value,status:'Submitted'},existing=D.reports.find(x=>x.report_date===today()&&x.status==='Returned'),q=existing?sb.from('member_daily_reports').update(row).eq('id',existing.id).eq('status','Returned'):sb.from('member_daily_reports').insert(row),res=await q;if(res.error)return $('dailyMsg').textContent='Could not submit: '+res.error.message;let sessionUpdate=await sb.from(SESSION_TABLE).update({approval_status:'Pending',report_submitted_at:new Date().toISOString()}).eq('member_id',currentMember).eq('session_date',today()).in('status',['completed','active','paused']);if(sessionUpdate.error)return $('dailyMsg').textContent='Report submitted, but session link update failed: '+sessionUpdate.error.message;$('dailyMsg').textContent='Submitted to Captain for review. Your timer-derived total is '+studyHours.toFixed(2)+' hours.';await loadMember(currentMember);};
  const oldOpenReview=openReview;openReview=function(id){oldOpenReview(id);let r=D.reports.find(x=>x.id===id);if(!r||String(r.target_status||'').toLowerCase()==='holiday')return;sb.from(SESSION_TABLE).select('*').eq('member_id',r.member_id).eq('session_date',r.report_date).order('started_at').then(({data,error})=>{if(error)return;let box=$('reviewBody');let rows=(data||[]).map(x=>`<tr><td>${esc(x.target_title||'Study')}</td><td>${new Date(x.started_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</td><td>${x.ended_at?new Date(x.ended_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'Open'}</td><td>${fmt(elapsed(x))}</td><td>${esc(x.status)}</td></tr>`).join('');box.insertAdjacentHTML('beforeend',`<hr><h3>Timer Session Verification</h3><div style="overflow:auto"><table><thead><tr><th>Target</th><th>Start</th><th>End</th><th>Duration</th><th>Status</th></tr></thead><tbody>${rows||'<tr><td colspan=5>No session rows</td></tr>'}</tbody></table></div>`)});};
@@ -5585,6 +5600,103 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
  const originalLoadMember=loadMember;loadMember=async function(id){await originalLoadMember(id);try{memberLoadedFor='';await initMember()}catch(e){console.error('RL-33 Personal Intelligence member integration:',e)}};
  const originalLoadAdmin=loadAdmin;loadAdmin=async function(){await originalLoadAdmin();try{await initCaptain()}catch(e){console.error('RL-33 Captain Intelligence integration:',e);const el=$pi('rl33CaptainRegister');if(el)el.textContent='Integration error: '+e.message}};
  // Existing member navigation and all existing timer/report code remain in place.
+})();
+</script>
+
+
+<style>
+.rl-daily-target-list{display:grid;gap:10px;margin:14px 0}
+.rl-daily-target-item{border:1px solid #ead9df;border-radius:14px;padding:13px;background:#fffaf9;display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.55fr);gap:10px;align-items:center}
+.rl-daily-target-item b{display:block;color:#57203f}.rl-daily-target-item small{color:#8b7882}
+.rl-daily-target-item select,.rl-daily-target-item textarea{width:100%;min-width:0}
+.rl-daily-target-item textarea{grid-column:1/-1;min-height:54px}
+.rl-target-report-summary{padding:13px;border-radius:13px;background:#fbf1f3;border:1px solid #ead9df;margin:12px 0}
+.rl-target-report-summary strong{color:#6c234b}
+.rl-member-pending-targets{border:1px solid #d9c28f;background:#fff9eb;border-left:5px solid #b58a48;border-radius:14px;padding:15px;margin:14px 0;color:#543c24}
+.rl-member-pending-targets h3{margin:0 0 8px;color:#674a26}.rl-member-pending-targets li{margin:5px 0}
+@media(max-width:600px){.rl-daily-target-item{grid-template-columns:1fr}.rl-daily-target-item textarea{grid-column:auto}}
+</style>
+<script>
+/* RL-33 target-wise daily report + Captain verification + member notice */
+(()=>{
+ const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const targetRows=()=> (D.targets||[]).filter(x=>x.target_date===today()).slice(0,3);
+ function mountTargetReport(){
+  const form=$('dailyForm');if(!form||$('rlDailyTargetList'))return;
+  ['rS1','rS2','rS3','rTargetsDone','rStudy'].forEach(id=>{const el=$(id);if(el){const wrap=el.closest('label')||el.parentElement;if(wrap)wrap.style.display='none';}});
+  const screen=$('rScreen')?.closest('div');
+  const host=document.createElement('div');host.id='rlDailyTargetList';host.className='rl-daily-target-list';
+  host.innerHTML='<h4 style="margin:8px 0 0;color:#57203f">Target-wise Daily Completion</h4><p class="muted" style="margin:0">Select the actual result for every assigned target. Session counts and study time are calculated automatically.</p><div id="rlDailyTargetRows"></div><div id="rlDailySessionSummary" class="rl-target-report-summary"></div>';
+  if(screen?.parentElement)screen.parentElement.insertBefore(host,screen);else form.insertBefore(host,form.firstChild);
+  renderTargetInputs();
+ }
+ function renderTargetInputs(){
+  const host=$('rlDailyTargetRows');if(!host)return;
+  const targets=targetRows();
+  host.innerHTML=targets.length?targets.map((t,i)=>`<div class="rl-daily-target-item" data-target-id="${esc(t.id)}"><div><b>0${i+1}. ${esc(t.title)}</b><small>${esc(t.details||'')} · Planned ${Number(t.planned_minutes||0)} minutes</small></div><select class="field rl-target-result" aria-label="Target completion status"><option value="pending">Not completed / Pending</option><option value="completed">Completed</option></select><textarea class="field rl-target-reason" maxlength="500" placeholder="Reason / what remains (optional)"></textarea></div>`).join(''):'<p class="muted">No targets assigned for today.</p>';
+  renderSessionSummary();
+ }
+ function renderSessionSummary(){
+  const box=$('rlDailySessionSummary');if(!box)return;
+  const rows=window.rl33TodaySessions||[];
+  const completed=rows.filter(x=>x.status==='completed').length,incomplete=rows.filter(x=>x.status==='incomplete').length,active=rows.filter(x=>['active','paused'].includes(x.status)).length;
+  box.innerHTML=`<strong>Automatic Study Session Summary</strong><br>Sessions started: ${rows.length} · Qualified / completed: ${completed} · Incomplete: ${incomplete} · Active: ${active}<br><small>Only timer records are counted. No manual session-count entry is required.</small>`;
+ }
+ function collectTargets(){
+  return [...document.querySelectorAll('#rlDailyTargetRows .rl-daily-target-item')].map(el=>({target_id:el.dataset.targetId,title:el.querySelector('b')?.textContent?.replace(/^\d+\.\s*/,'' )||'Target',status:el.querySelector('.rl-target-result')?.value||'pending',reason:el.querySelector('.rl-target-reason')?.value?.trim()||''}));
+ }
+ function sessionSummary(rows){
+  const all=rows||[];return {sessions_started:all.length,sessions_completed:all.filter(x=>x.status==='completed').length,sessions_incomplete:all.filter(x=>x.status==='incomplete').length,study_minutes:Math.round(all.filter(x=>x.status==='completed').reduce((a,x)=>a+(Number(x.elapsed_seconds)||0),0)/60)};
+ }
+ function renderMemberPending(report){
+  const portal=$('memberPortal');if(!portal)return;
+  let box=$('rlMemberTargetNotice');if(!box){box=document.createElement('section');box.id='rlMemberTargetNotice';box.className='rl-member-pending-targets';const anchor=$('memberEvents')||$('memberReviewSection');if(anchor)anchor.parentElement.insertBefore(box,anchor);}
+  const list=Array.isArray(report?.target_details)?report.target_details:[];
+  if(report?.status!=='Approved'||!list.length){box.style.display='none';return;}
+  const pending=list.filter(x=>x.status!=='completed');
+  box.style.display='block';box.innerHTML=`<h3>Official Notice Board · Captain's Target Review · ${esc(report.report_date)}</h3><p>Your daily report has been approved. Follow the target-wise status below.</p><ul>${list.map(x=>`<li><b>${esc(x.title)}</b> — ${x.status==='completed'?'Completed':'Pending · '+esc(x.reason||'Please complete this target')}</li>`).join('')}</ul>${pending.length?'<b>Action required:</b> Complete the pending targets and discuss the carry-forward plan with the Captain.':'<b>All assigned targets were marked completed.</b>'}`;
+ }
+ const originalLoadMember=loadMember;
+ loadMember=async function(id){await originalLoadMember(id);mountTargetReport();renderTargetInputs();let approved=(D.reports||[]).filter(x=>x.report_date===today()&&x.status==='Approved').sort((a,b)=>String(b.approved_at||'').localeCompare(String(a.approved_at||'')))[0];renderMemberPending(approved);};
+ const originalDailySubmit=$('dailyForm').onsubmit;
+ $('dailyForm').onsubmit=async function(e){
+  e.preventDefault();
+  const msg=$('dailyMsg');try{
+   const targets=collectTargets();
+   if(!targets.length)throw new Error('No assigned targets found for today.');
+   const existing=(D.reports||[]).find(x=>x.report_date===today()&&x.status==='Returned');
+   const {data:sessions,error:sessionError}=await sb.from('member_study_sessions').select('*').eq('member_id',currentMember).eq('session_date',today()).order('started_at');
+   if(sessionError)throw new Error('Could not load timer records: '+sessionError.message);
+   if((sessions||[]).some(x=>['active','paused'].includes(x.status)))throw new Error('Please end the active study session before submitting the Daily Report.');
+   const elapsedSecs=x=>{let start=new Date(x.started_at).getTime(),end=x.ended_at?new Date(x.ended_at).getTime():Date.now();return Math.max(0,Math.floor((end-start)/1000)-Number(x.paused_seconds||0));};
+   const qualified=(sessions||[]).filter(x=>x.status==='completed'&&Number(x.planned_minutes)>0&&elapsedSecs(x)>=Math.ceil(Number(x.planned_minutes)*60*.8));
+   const minutes=Math.round(qualified.reduce((a,x)=>a+elapsedSecs(x),0)/60);
+   const summary={sessions_started:(sessions||[]).length,sessions_completed:qualified.length,sessions_incomplete:(sessions||[]).filter(x=>x.status==='incomplete').length,study_minutes:minutes};
+   const completedTargets=targets.filter(x=>x.status==='completed').length;
+   const row={member_id:currentMember,report_date:today(),session_1:qualified.length>=1,session_2:qualified.length>=2,session_3:qualified.length>=3,revision_done:$('rRevision').value==='true',english_practice:$('rEnglish').value==='true',study_minutes:minutes,screen_minutes:Math.round(Number($('rScreen').value||0)*60),targets_completed:completedTargets,target_status:completedTargets===targets.length?'Completed':completedTargets?'Partial':'Not completed',target_details:targets,better_work:$('rBetter').value==='true',better_work_note:$('rBetterNote').value.trim(),reflection:$('rReflection').value,status:'Submitted'};
+   const query=existing?sb.from('member_daily_reports').update(row).eq('id',existing.id).eq('status','Returned'):sb.from('member_daily_reports').insert(row);
+   const saved=await query;if(saved.error)throw new Error(saved.error.message);
+   const sync=await sb.from('member_study_sessions').update({approval_status:'Pending',report_submitted_at:new Date().toISOString()}).eq('member_id',currentMember).eq('session_date',today()).in('status',['completed','incomplete']);
+   if(sync.error)throw new Error('Report saved, but session link update failed: '+sync.error.message);
+   msg.textContent=`Submitted for Captain review. ${summary.sessions_started} sessions recorded; ${summary.sessions_completed} qualified; ${summary.sessions_incomplete} incomplete.`;
+   await loadMember(currentMember);
+  }catch(err){msg.textContent='Could not submit: '+err.message;}
+ };
+ const originalOpenReview=openReview;
+ openReview=function(id){
+  originalOpenReview(id);const r=(D.reports||[]).find(x=>x.id===id);if(!r)return;
+  const details=Array.isArray(r.target_details)?r.target_details:[];
+  const host=$('reviewBody');if(details.length){host.insertAdjacentHTML('beforeend',`<hr><h3>Target-wise Completion Verification</h3><div class="tablewrap"><table><thead><tr><th>Target</th><th>Member Status</th><th>Reason / Pending Work</th></tr></thead><tbody>${details.map(x=>`<tr><td>${esc(x.title)}</td><td><span class="badge ${x.status==='completed'?'ok':'warn'}">${x.status==='completed'?'Completed':'Pending'}</span></td><td>${esc(x.reason||'—')}</td></tr>`).join('')}</tbody></table></div>`);}
+ };
+ const originalDecision=reviewDecision;
+ reviewDecision=async function(status){
+  const r=(D.reports||[]).find(x=>x.id===reviewId);await originalDecision(status);
+  if(r&&status==='Approved'&&Array.isArray(r.target_details)){
+   const pending=r.target_details.filter(x=>x.status!=='completed');
+   if(pending.length)toast('Captain approval saved. Pending target reminders will appear in this member’s Notice Board when the portal refreshes.');
+  }
+ };
+ document.addEventListener('DOMContentLoaded',()=>{mountTargetReport();renderTargetInputs();});
 })();
 </script>
 
