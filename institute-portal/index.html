@@ -1976,7 +1976,36 @@ html{scroll-behavior:smooth}body{background:#f7f3f2;color:var(--rl-ink);font-fam
 #targetModal .target-entry .field{width:100%}
 #targetModal #targetPlanSummary{padding:10px 12px;background:#f8edf0;border-radius:10px;color:#593246;font-weight:800}
 @media(max-width:650px){#targetModal .modal{max-height:94dvh}#targetModal .form{padding:14px}}
-</style>\n</head><body>
+</style>\n
+<style id="rl33-personal-intelligence-styles">
+.rl33-pi{margin:18px 0;color:var(--ink,#3b2430)}
+.rl33-pi-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.rl33-pi-kicker{font-size:10px;letter-spacing:.16em;font-weight:900;color:#a64d70}
+.rl33-pi-head h2{margin:5px 0;color:#54243a;font-size:clamp(20px,2.5vw,27px)}
+.rl33-pi-head p{margin:4px 0;color:#765c68;font-size:13px;max-width:720px}
+.rl33-pi-chip{display:inline-flex;align-items:center;border:1px solid #e7cbd6;background:#fff7fa;color:#8d3d5d;border-radius:999px;padding:6px 10px;font-size:10px;font-weight:900;letter-spacing:.07em;white-space:nowrap}
+.rl33-pi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rl33-pi-card{background:linear-gradient(145deg,#fff,#fff8fa);border:1px solid #ecd7df;border-top:3px solid #b45c7d;border-radius:16px;padding:16px;box-shadow:0 7px 22px #59223a0b;min-width:0}
+.rl33-pi-card h3{margin:0 0 7px;color:#57283d;font-size:16px}
+.rl33-pi-card p{margin:5px 0;color:#735b66;font-size:12px;line-height:1.55}
+.rl33-pi-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.rl33-pi-muted{font-size:11px;color:#8b737d}
+.rl33-pi-field{display:grid;gap:5px;margin-top:9px}
+.rl33-pi-field label{font-size:11px;font-weight:800;color:#654052}
+.rl33-pi-field input,.rl33-pi-field textarea,.rl33-pi-field select{width:100%;border:1px solid #e3cbd4;border-radius:9px;padding:10px;background:#fff;color:#432d38;font:inherit;font-size:13px;min-width:0}
+.rl33-pi-progress{height:9px;border-radius:99px;background:#f1e5e9;overflow:hidden;margin:10px 0 5px}
+.rl33-pi-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#b45c7d,#d7a0b4);border-radius:99px}
+.rl33-pi-empty{border:1px dashed #dfc3ce;background:#fffafd;border-radius:11px;padding:12px;color:#806875;font-size:12px;line-height:1.5;margin-top:10px}
+.rl33-pi-list{display:grid;gap:8px;margin-top:10px}
+.rl33-pi-row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #f0e4e9;padding:8px 0;font-size:12px}
+.rl33-pi-row:last-child{border-bottom:0}
+.rl33-pi-pending{font-size:10px;font-weight:900;letter-spacing:.05em;color:#865a24;background:#fff5e5;border:1px solid #efdbb8;border-radius:999px;padding:5px 8px;white-space:nowrap}
+.rl33-pi-wide{grid-column:1/-1}
+.rl33-pi-admin{margin:18px 0 22px}
+@media(max-width:760px){.rl33-pi-grid{grid-template-columns:1fr}.rl33-pi-card{padding:14px}.rl33-pi-wide{grid-column:auto}.rl33-pi-head{display:block}.rl33-pi-head>.rl33-pi-chip{margin-top:8px}}
+</style>
+
+</head><body>
 <div id="loginGate" class="login"><div class="login-card">
 <div class="rl-login-art" role="img" aria-label="Princess illustration in a soft rose floral setting"><span class="rl-login-art-tag">WELCOME TO THE RL-33 WORLD</span></div>
   <header class="login-brand">
@@ -2031,7 +2060,21 @@ html{scroll-behavior:smooth}body{background:#f7f3f2;color:var(--rl-ink);font-fam
 <button class="quick-tile gold-tile" onclick="showPage('notices')"><span class="tile-icon">NB</span><b>Notice Board</b><small>Publish announcements</small></button>
 <button class="quick-tile pink-tile" onclick="showPage('memberreports')"><span class="tile-icon">RP</span><b>Progress Reports</b><small>Weekly & monthly</small></button>
 <button class="quick-tile navy-tile" onclick="showPage('institute')"><span class="tile-icon">IN</span><b>Institute Overview</b><small>Academic summary</small></button>
+<button class="quick-tile pink-tile" onclick="document.getElementById('rl33CaptainIntelligence').scrollIntoView({behavior:'smooth',block:'start'})"><span class="tile-icon">PI</span><b>Personal Intelligence</b><small>Goals & weekly reviews</small></button>
 </div>
+
+<section class="rl33-pi rl33-pi-admin" id="rl33CaptainIntelligence" aria-labelledby="rl33CaptainPiTitle">
+ <div class="rl33-pi-head"><div><span class="rl33-pi-kicker">RL-33 · CENTRAL INTELLIGENCE</span><h2 id="rl33CaptainPiTitle">Captain's Intelligence & Review Desk</h2><p>A single overview for member goals, weekly progress, generated briefings and review decisions. Existing member records, daily reviews and accountability alerts remain unchanged.</p></div><span class="rl33-pi-chip">CAPTAIN / ADMIN WORKSPACE</span></div>
+ <div class="rl33-pi-grid">
+  <article class="rl33-pi-card"><h3>Member Goal Oversight</h3><p>Review active personal milestones and upcoming goal dates.</p><div class="rl33-pi-empty">The goal-countdown view is not yet mapped to verified output columns. No member goal data is fabricated or queried here.</div><span class="rl33-pi-pending">VIEW MAPPING PENDING</span></article>
+  <article class="rl33-pi-card"><h3>Weekly Progress Review</h3><p>Compare verified member progress and identify records requiring a human review.</p><div class="rl33-pi-empty">Weekly progress and captain-accountability view fields require verification before this panel can display member-level figures.</div><span class="rl33-pi-pending">VIEW MAPPING PENDING</span></article>
+  <article class="rl33-pi-card"><h3>Daily Briefing Generation</h3><p>Generate a member-specific briefing using the approved database function when its exact arguments and return shape are confirmed.</p><div class="rl33-pi-empty">Briefing generation controls are intentionally not activated until the RPC signature is verified. No guessed RPC call is made.</div><span class="rl33-pi-pending">RPC SIGNATURE PENDING</span></article>
+  <article class="rl33-pi-card"><h3>Weekly Review & Achievements</h3><p>Review submitted reflections and verified achievements across the RL-33 membership.</p><div class="rl33-pi-empty">Review and achievement panels are ready for integration; their exact table columns, status values and update contract are pending verification.</div><span class="rl33-pi-pending">TABLE MAPPING PENDING</span></article>
+  <article class="rl33-pi-card rl33-pi-wide"><h3>Existing Accountability Workflow</h3><p>The Phase 2 Accountability Alert Centre remains available through the existing navigation and its controlled previous-day check. Open it to review actual database-generated alerts.</p><div class="rl33-pi-meta"><button class="btn gold" type="button" onclick="showPage('accountability')">Open Accountability Alert Centre ↗</button><span class="rl33-pi-muted">No changes to alert generation or status management.</span></div></article>
+  <article class="rl33-pi-card rl33-pi-wide"><h3>Integration Verification Register</h3><p>The following Personal Intelligence interfaces are represented in this HTML. Their database reads, writes and RPC actions remain deliberately inactive until exact columns, argument names, return shapes and permissions are verified.</p><details><summary style="cursor:pointer;color:#7f3b58;font-weight:800">Show pending Supabase interfaces</summary><div class="rl33-pi-list"><div class="rl33-pi-row"><b>Goals & settings</b><span class="rl33-pi-muted">member_personal_goals · member_dashboard_settings · member_goal_countdown · rl33_complete_personal_goal</span></div><div class="rl33-pi-row"><b>Briefings & reminders</b><span class="rl33-pi-muted">rl_generate_member_briefing · rl_admin_generate_member_briefing</span></div><div class="rl33-pi-row"><b>Progress & accountability</b><span class="rl33-pi-muted">member_progress_insights · member_weekly_progress · rl33_captain_accountability</span></div><div class="rl33-pi-row"><b>Achievements & reviews</b><span class="rl33-pi-muted">member_achievements · member_weekly_reviews · rl33_review_accountability_alert</span></div><div class="rl33-pi-row"><b>Member notice presentation</b><span class="rl33-pi-muted">rl33_member_notice_board · rl33_mark_system_notice_read</span></div></div></details></article>
+ </div>
+</section>
+
 <section class="portal-contact rl33-contact-unified" aria-label="Official RL-33 contact">
   <div class="section-head"><div><small>RL-33 · OFFICIAL CONTACT</small><h2>Stay connected with the RL-33 mission.</h2><p class="muted">For institute admissions, member records, mission support and official enquiries.</p></div></div>
   <div class="portal-contact-grid">
@@ -2201,7 +2244,7 @@ html{scroll-behavior:smooth}body{background:#f7f3f2;color:var(--rl-ink);font-fam
 </div>
 <aside class="portal-drawer" id="memberDrawer" aria-label="Member navigation">
   <div class="drawer-heading"><small>RL-33 · SECOND ANNIVERSARY 2026</small><b>Member Navigation</b><button type="button" class="drawer-close" data-close-drawer="memberDrawer" aria-label="Close navigation">×</button></div>
-  <a href="#memberOverview" data-drawer-link="memberDrawer">Overview</a><a href="#memberRecord" data-drawer-link="memberDrawer">Official Member Record</a><a href="#memberMissionsSection" data-drawer-link="memberDrawer">Active Missions</a><a href="#memberPerformance" data-drawer-link="memberDrawer">Performance</a><a href="#memberTargetsSection" data-drawer-link="memberDrawer">Today's Targets</a><a href="#memberReviewSection" data-drawer-link="memberDrawer">Daily Review</a><a href="#memberExamCentre" data-drawer-link="memberDrawer">Examination & Event Centre</a><a href="#memberReportsSection" data-drawer-link="memberDrawer">Progress Reports</a><a href="#memberContact" data-drawer-link="memberDrawer">Contact RL-33</a>
+  <a href="#memberOverview" data-drawer-link="memberDrawer">Overview</a><a href="#memberPersonalIntelligence" data-drawer-link="memberDrawer">Personal Command Centre</a><a href="#memberRecord" data-drawer-link="memberDrawer">Official Member Record</a><a href="#memberMissionsSection" data-drawer-link="memberDrawer">Active Missions</a><a href="#memberPerformance" data-drawer-link="memberDrawer">Performance</a><a href="#memberTargetsSection" data-drawer-link="memberDrawer">Today's Targets</a><a href="#memberReviewSection" data-drawer-link="memberDrawer">Daily Review</a><a href="#memberExamCentre" data-drawer-link="memberDrawer">Examination & Event Centre</a><a href="#memberReportsSection" data-drawer-link="memberDrawer">Progress Reports</a><a href="#memberContact" data-drawer-link="memberDrawer">Contact RL-33</a>
 </aside>
 <button class="portal-drawer-backdrop" type="button" data-close-drawer="memberDrawer" aria-label="Close member navigation"></button>
 <div class="portal-wrap">
@@ -2215,6 +2258,18 @@ html{scroll-behavior:smooth}body{background:#f7f3f2;color:var(--rl-ink);font-fam
   <p class="identity-description">Your official member record, active missions, daily execution and progress reports.</p>
   <div class="identity-actions"><a class="identity-btn gold-action" href="#memberMissions">Explore My Missions ↓</a><a class="identity-btn outline-action" href="#memberReportsSection">Progress Reports ↓</a><button class="identity-btn gold-action member-card-launch" type="button" onclick="openMemberCard()">My Digital ID Card ↗</button></div>
 </section>
+
+<section class="rl33-pi" id="memberPersonalIntelligence" aria-labelledby="memberPiTitle">
+ <div class="rl33-pi-head"><div><span class="rl33-pi-kicker">RL-33 · PERSONAL INTELLIGENCE</span><h2 id="memberPiTitle">Personal Command Centre</h2><p>A focused workspace for goals, daily direction, progress insights and weekly reflection. Existing approved reports and mission records remain the source of truth.</p></div><span class="rl33-pi-chip">MEMBER INTELLIGENCE SUITE</span></div>
+ <div class="rl33-pi-grid">
+  <article class="rl33-pi-card"><h3>01 · Personal Goal & Countdown</h3><p>Define a meaningful personal milestone and track the time remaining to its target date.</p><div class="rl33-pi-field"><label for="rl33PiGoalTitle">Goal title</label><input id="rl33PiGoalTitle" type="text" maxlength="120" placeholder="Personal milestone"></div><div class="rl33-pi-field"><label for="rl33PiGoalDate">Target date</label><input id="rl33PiGoalDate" type="date"></div><div class="rl33-pi-meta"><span class="rl33-pi-pending">DATABASE INTEGRATION PENDING</span><span class="rl33-pi-muted">Countdown will appear after verified goal data is connected.</span></div><div class="rl33-pi-empty" id="rl33PiGoalCountdown">No saved goal is loaded. This panel is ready for the approved goal-countdown view.</div><button class="btn light" type="button" disabled aria-disabled="true" style="margin-top:10px">Save Goal · Pending verification</button></article>
+  <article class="rl33-pi-card"><h3>02 · Daily Briefing & Reminders</h3><p>A concise daily direction panel for priorities, reminders and important mission dates.</p><div class="rl33-pi-list"><div class="rl33-pi-row"><b>Today's direction</b><span class="rl33-pi-muted">Awaiting briefing data</span></div><div class="rl33-pi-row"><b>Priority reminders</b><span class="rl33-pi-muted">Awaiting reminder data</span></div><div class="rl33-pi-row"><b>Mission deadlines</b><span class="rl33-pi-muted">Awaiting verified dates</span></div></div><div class="rl33-pi-meta"><span class="rl33-pi-pending">BRIEFING RPC PENDING VERIFICATION</span></div></article>
+  <article class="rl33-pi-card"><h3>03 · Progress & Improvement Board</h3><p>Present verified weekly progress, trends and improvement insights without manufacturing scores.</p><div class="rl33-pi-progress" role="progressbar" aria-label="Verified progress data not yet connected" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div><div class="rl33-pi-row"><b>Weekly progress</b><span class="rl33-pi-muted">Not loaded</span></div><div class="rl33-pi-row"><b>Improvement insight</b><span class="rl33-pi-muted">Not loaded</span></div><div class="rl33-pi-empty">Progress indicators will be populated from the approved weekly-progress view and progress-insights table after their exact output fields are verified.</div><div class="rl33-pi-meta"><span class="rl33-pi-pending">VIEW / COLUMN MAPPING PENDING</span></div></article>
+  <article class="rl33-pi-card"><h3>04 · Achievements & Milestones</h3><p>A chronological record of achievements earned through verified mission and academic activity.</p><div class="rl33-pi-empty">No achievement records are displayed until the exact achievement fields and eligibility rules are verified. Existing report-card records are unchanged.</div><div class="rl33-pi-meta"><span class="rl33-pi-pending">ACHIEVEMENT TABLE MAPPING PENDING</span></div></article>
+  <article class="rl33-pi-card rl33-pi-wide"><h3>05 · Weekly Reflection & Review</h3><p>Use this space for a structured weekly reflection: progress made, lessons learned, obstacles and next week's focus.</p><div class="rl33-pi-grid"><div class="rl33-pi-field"><label for="rl33PiReviewWins">What went well?</label><textarea id="rl33PiReviewWins" rows="2" placeholder="Your reflection will be saved when the weekly-review contract is verified."></textarea></div><div class="rl33-pi-field"><label for="rl33PiReviewFocus">What needs improvement?</label><textarea id="rl33PiReviewFocus" rows="2" placeholder="Your next improvement focus"></textarea></div></div><div class="rl33-pi-meta"><span class="rl33-pi-pending">WEEKLY REVIEW SAVE PENDING VERIFICATION</span><span class="rl33-pi-muted">No data is submitted by this draft interface.</span></div><button class="btn light" type="button" disabled aria-disabled="true" style="margin-top:10px">Submit Weekly Review · Pending verification</button></article>
+ </div>
+</section>
+
 <section class="member-profile-panel" id="memberRecord"><div class="member-profile-heading"><div class="member-profile-person"><div class="member-profile-avatar-wrap"><img id="memberProfilePhoto" src="" alt="Member profile photo" class="member-profile-avatar"><span class="member-profile-seal">RL-33</span></div><div class="member-profile-title"><small class="member-eyebrow">OFFICIAL MEMBER RECORD</small><h1 id="memName">Member</h1><div id="memRole" class="member-role-line"></div><div class="member-heading-meta"><span>MEMBER PROFILE</span><i></i><span>ESTABLISHED 2024</span></div></div></div><button class="btn gold member-profile-id-button" onclick="openMemberCard()">View Digital ID Card ↗</button></div><div class="member-profile-details-wrap"><div class="member-profile-section-title"><span>01</span><div><b>Member Information</b><small>Official identity and personal mission details</small></div></div><div class="member-detail-grid" id="memberProfileDetails"></div></div></section>
 <section id="memberExamCentre" class="rl-member-centre rl-member-centre-premium">
   <div class="rl-centre-heading">
@@ -2324,7 +2379,7 @@ html{scroll-behavior:smooth}body{background:#f7f3f2;color:var(--rl-ink);font-fam
 <div id="reviewModal" class="modalbg"><div class="modal"><div class="modalhead"><h2>Review Daily Report</h2><button class="btn light" onclick="closeModal('reviewModal')">✕</button></div><div class="form" id="reviewBody"></div><div class="form"><label>Admin Remark</label><textarea id="reviewRemark" class="field"></textarea><label>Final Score / 10</label><input id="reviewScore" type="number" min="0" max="10" step="0.5" class="field"></div><div class="modalfoot"><button class="btn danger" onclick="reviewDecision('Returned')">Return for correction</button><button class="btn gold" onclick="reviewDecision('Approved')">Approve & Lock</button></div></div></div>
 <div id="toast" class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const sb=window.supabase.createClient('https://brlptuyehzdrduslnzeg.supabase.co','sb_publishable_qzyAVRpJJ69mHw9Y3PQ30w_LsIgWgg2');const $=id=>document.getElementById(id),today=()=>new Date().toISOString().slice(0,10),month=()=>today().slice(0,7),money=n=>'₹'+Number(n||0).toLocaleString('en-IN'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let role='admin',D={students:[],attendance:[],fees:[],studentTests:[],members:[],missions:[],targets:[],reports:[],memberTests:[],notices:[]},currentMember='',reviewId=null;
+const sb=window.supabase.createClient('https://brlptuyehzdrduslnzeg.supabase.co','sb_publishable_qzyAVRpJJ69mHw9Y3PQ30w_LsIgWgg2');const $=id=>document.getElementById(id),today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)},month=()=>today().slice(0,7),money=n=>'₹'+Number(n||0).toLocaleString('en-IN'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let role='admin',D={students:[],attendance:[],fees:[],studentTests:[],members:[],missions:[],targets:[],reports:[],memberTests:[],notices:[]},currentMember='',reviewId=null;
 
 async function debugStudyAuth() {
     const { data, error } = await sb.auth.getUser();
@@ -4400,7 +4455,7 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
 @media(max-width:650px){.rl33-p2-grid{grid-template-columns:1fr}.rl33-p2-card{padding:15px}.rl33-p2-actions .btn{flex:1 1 100%}}
 @media print{.rl33-p2-card{box-shadow:none}}
 </style>
-<script id="rl33-accountability-phase2">
+<script id="rl33-accountability-phase2-script">
 (()=> {
  'use strict';
  const $p=id=>document.getElementById(id);
