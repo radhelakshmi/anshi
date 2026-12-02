@@ -2005,6 +2005,106 @@ html{scroll-behavior:smooth}body{background:#f7f3f2;color:var(--rl-ink);font-fam
 @media(max-width:760px){.rl33-pi-grid{grid-template-columns:1fr}.rl33-pi-card{padding:14px}.rl33-pi-wide{grid-column:auto}.rl33-pi-head{display:block}.rl33-pi-head>.rl33-pi-chip{margin-top:8px}}
 </style>
 
+
+<style id="rl33-final-dashboard-visual-system">
+/* RL-33 Royal Dashboard UI finish — visual-only overrides; existing IDs and workflows remain intact. */
+:root{--rl-navy:#102747;--rl-navy-2:#183b68;--rl-blue:#3d6fa6;--rl-pink:#b94f79;--rl-rose:#f8eaf0;--rl-red:#a83249;--rl-red-soft:#fff0f1;--rl-gold:#c8a35f;--rl-ivory:#fffdf9;--rl-line:#e6dce2;--rl-ink:#26364b}
+/* Shared legibility and control consistency */
+#adminApp,#memberPortal{color:var(--rl-ink)}
+#adminApp h1,#adminApp h2,#adminApp h3,#memberPortal h1,#memberPortal h2,#memberPortal h3{line-height:1.25;overflow-wrap:anywhere}
+#adminApp button,#memberPortal button,#adminApp a,#memberPortal a{ -webkit-tap-highlight-color:transparent }
+#adminApp :focus-visible,#memberPortal :focus-visible{outline:3px solid #d4ad66!important;outline-offset:3px!important}
+#adminApp input,#adminApp select,#adminApp textarea,#memberPortal input,#memberPortal select,#memberPortal textarea{max-width:100%;min-width:0}
+/* ADMIN: navy / white / blue / restrained gold */
+#adminApp .side{background:linear-gradient(180deg,#0b1d38 0%,#102b50 58%,#173c69 100%);border-right:1px solid #c8a35f55;box-shadow:8px 0 26px #0b1d3818}
+#adminApp .side-brand{border-bottom:1px solid #d8e5f422}
+#adminApp .nav button{color:#d7e2f0;border:1px solid transparent;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+#adminApp .nav button:hover{background:#ffffff12;border-color:#ffffff20;transform:translateX(2px)}
+#adminApp .nav button.active{background:linear-gradient(100deg,#244d7d,#32669b);color:#fff;border-color:#d2b16c;box-shadow:inset 3px 0 #d2b16c}
+#adminApp .top{background:#fffdf9;border-bottom:1px solid #dce4ee;box-shadow:0 4px 18px #1027470b;gap:14px}
+#adminApp .top-identity img{border:2px solid #d4b56f;border-radius:50%;padding:2px;background:#fff}
+#adminApp .top-identity #pageTitle{color:#102747;font-weight:800}
+#adminApp .admin-top-identity{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;min-width:0}
+#adminApp .admin-top-identity strong{font-size:11px;letter-spacing:.14em;color:#234d79}
+#adminApp .admin-top-identity span{font-size:9px;letter-spacing:.1em;color:#73839a}
+#adminApp .content{max-width:1600px;padding:clamp(16px,2.2vw,32px)}
+#adminApp .hero{background:linear-gradient(115deg,#102747,#1b4d80 72%,#3d6fa6)!important;border:1px solid #c8a35f;color:#fff;box-shadow:0 16px 35px #10274718}
+#adminApp .hero.goldhero{background:linear-gradient(115deg,#102747,#1b4d80 72%,#9b773c)!important}
+#adminApp .stat,#adminApp .card,#adminApp .kpi{background:#fff;border:1px solid #dce4ee;box-shadow:0 8px 24px #1027470a;border-radius:16px}
+#adminApp .stat:nth-child(4n+1),#adminApp .kpi:nth-child(4n+1){border-top:3px solid #3d6fa6}
+#adminApp .stat:nth-child(4n+2),#adminApp .kpi:nth-child(4n+2){border-top:3px solid #b94f79}
+#adminApp .stat:nth-child(4n+3),#adminApp .kpi:nth-child(4n+3){border-top:3px solid #a83249}
+#adminApp .stat:nth-child(4n),#adminApp .kpi:nth-child(4n){border-top:3px solid #c8a35f}
+#adminApp .btn.primary{background:linear-gradient(110deg,#173b68,#32699e);color:#fff;border:1px solid #c8a35f}
+#adminApp .btn.light{background:#fff;color:#173b68;border:1px solid #cbd7e5}
+#adminApp .table-wrap,#adminApp .table-responsive{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* MEMBER: ivory canvas, distinct blue / pink / red / green modules */
+#memberPortal{background:linear-gradient(180deg,#f7f8fc 0%,#fff8fa 52%,#f8f5f3 100%)}
+#memberPortal .portal-top{position:sticky;top:0;z-index:50;min-height:82px;padding:12px clamp(14px,2.5vw,32px);display:grid;grid-template-columns:minmax(180px,1fr) minmax(220px,1.2fr) auto;gap:16px;align-items:center;background:linear-gradient(100deg,#102747 0%,#173b67 58%,#315d89 100%)!important;border-bottom:2px solid #c8a35f;box-shadow:0 8px 25px #10274722}
+#memberPortal .portal-top:before{display:none}
+#memberPortal .portal-top-brand{display:flex;align-items:center;gap:12px;min-width:0}
+#memberPortal .portal-top-brand img{width:54px;height:54px;flex:0 0 54px;border:2px solid #d9bd7c;border-radius:50%;background:#fffaf2;padding:2px;object-fit:contain;box-shadow:0 0 0 4px #ffffff12}
+#memberPortal .portal-top-brand b{font:700 21px Georgia,serif;color:#fff;letter-spacing:.04em}
+#memberPortal .portal-top-brand small{display:block;color:#f1dba9;font-size:9px;font-weight:800;letter-spacing:.14em;margin-top:3px}
+#memberPortal .member-top-identity{justify-self:center;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;text-align:center;padding:8px 18px;border-left:1px solid #ffffff2a;border-right:1px solid #ffffff2a}
+#memberPortal .member-top-identity strong{color:#fff;font-size:13px;letter-spacing:.08em;max-width:100%;overflow-wrap:anywhere}
+#memberPortal .member-top-identity span{color:#f2dcae;font-size:9px;letter-spacing:.09em;line-height:1.4}
+#memberPortal .portal-top-actions{display:flex;align-items:center;gap:9px;justify-content:flex-end}
+#memberPortal .portal-top-actions .btn.light{background:#fff;color:#173454;border:1px solid #e4d4bd;border-radius:12px;font-weight:800;padding:10px 17px}
+#memberPortal .drawer-toggle{background:#244c78!important;color:#fff!important;border:1px solid #d4b46e!important;border-radius:13px;min-width:48px;min-height:48px}
+#memberPortal .portal-wrap{max-width:1540px;padding:clamp(14px,2.5vw,34px);gap:22px}
+#memberPortal .portal-identity.member-identity{background:linear-gradient(120deg,#102747 0%,#244e7a 62%,#b34f78 100%)!important;color:#fff!important;border:1px solid #c8a35f!important;box-shadow:0 16px 36px #10274720!important}
+#memberPortal .member-identity h1,#memberPortal .member-identity h1 span,#memberPortal .member-identity .identity-welcome,#memberPortal .member-identity .identity-description{color:#fff!important}
+#memberPortal .member-identity .identity-subtitle,#memberPortal .member-identity .identity-overline{color:#f4dca9!important}
+#memberPortal .member-profile-panel,#memberPortal .member-section,#memberPortal .member-card,#memberPortal .report-panel{border-radius:20px;border:1px solid #e2dce5;box-shadow:0 10px 28px #1a34520c}
+/* Personal Command Centre: six/seven distinct coloured cards with readable contrast */
+#memberPortal .rl33-pi{background:#fff;border:1px solid #e1dce8;border-radius:24px;padding:clamp(16px,2.2vw,28px);box-shadow:0 14px 34px #243a5a0c}
+#memberPortal .rl33-pi-head{align-items:center;padding:0 0 16px;border-bottom:1px solid #e8e2e8}
+#memberPortal .rl33-pi-kicker{color:#a83258!important;letter-spacing:.17em}
+#memberPortal .rl33-pi-head h2{color:#102747!important;font-size:clamp(23px,2.5vw,31px)}
+#memberPortal .rl33-pi-head p{color:#586a80!important;max-width:850px;font-size:13px}
+#memberPortal .rl33-pi-chip{background:#edf3fa;color:#234f7b;border-color:#cbd9e8}
+#memberPortal .rl33-pi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+#memberPortal .rl33-pi-card{background:#fff;border:1px solid #e0e5ed;border-top:5px solid #3d6fa6;border-radius:18px;padding:clamp(16px,1.8vw,22px);box-shadow:0 9px 24px #152f4b0b;min-width:0;display:flex;flex-direction:column;gap:7px}
+#memberPortal .rl33-pi-card:nth-child(4n+1){border-top-color:#3d6fa6;background:linear-gradient(150deg,#fff,#f3f7fc)}
+#memberPortal .rl33-pi-card:nth-child(4n+2){border-top-color:#b94f79;background:linear-gradient(150deg,#fff,#fff3f7)}
+#memberPortal .rl33-pi-card:nth-child(4n+3){border-top-color:#a83249;background:linear-gradient(150deg,#fff,#fff3f2)}
+#memberPortal .rl33-pi-card:nth-child(4n){border-top-color:#477b68;background:linear-gradient(150deg,#fff,#f1f8f3)}
+#memberPortal .rl33-pi-card h3{color:#183653!important;font-size:16px;margin:0 0 4px}
+#memberPortal .rl33-pi-card p{color:#586a7c!important;font-size:12px;line-height:1.65}
+#memberPortal .rl33-pi-card .rl33-pi-muted{color:#66778b!important}
+#memberPortal .rl33-pi-card .rl33-pi-field label{color:#314c69!important}
+#memberPortal .rl33-pi-card input,#memberPortal .rl33-pi-card textarea,#memberPortal .rl33-pi-card select{background:#fff!important;color:#1d3148!important;border:1px solid #ccd7e4!important;border-radius:11px;min-height:42px}
+#memberPortal .rl33-pi-card button{border-radius:11px;min-height:40px}
+#memberPortal .rl33-pi-card .rl33-pi-empty{background:#fff;border:1px dashed #cbd7e4;border-radius:12px;color:#52677e;padding:12px}
+#memberPortal .rl33-pi-card .rl33-pi-pending{background:#fff4e6;color:#87591e;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:800}
+#memberPortal .rl33-pi-card .rl33-pi-progress{background:#e8edf4}
+#memberPortal .rl33-pi-card .rl33-pi-progress span{background:linear-gradient(90deg,#3d6fa6,#b94f79)}
+#memberPortal .rl33-pi-wide{grid-column:1/-1}
+/* Section headings and banners: force high contrast on all coloured section headers */
+#memberPortal .member-section-heading,#memberPortal .section-head{color:#173454}
+#memberPortal .member-section-heading h2,#memberPortal .section-head h2{color:#173454}
+#memberPortal .mission{background:linear-gradient(115deg,#102747,#1e4f7c 70%,#a83258)!important;color:#fff!important;border:1px solid #c8a35f}
+#memberPortal .mission h2,#memberPortal .mission h3,#memberPortal .mission p,#memberPortal .mission small{color:#fff!important}
+#memberPortal .member-notice-header,#memberPortal .notice-premium{background:linear-gradient(110deg,#173b67,#2b6682)!important;color:#fff!important}
+#memberPortal .member-notice-header h2,#memberPortal .notice-premium h2,#memberPortal .member-notice-header p,#memberPortal .notice-premium p{color:#fff!important}
+#memberPortal .study-progression-hero,#memberPortal .study-hero{background:linear-gradient(110deg,#102747,#244f7a 65%,#a83258)!important;color:#fff!important}
+#memberPortal .study-progression-hero h2,#memberPortal .study-progression-hero p,#memberPortal .study-hero h2,#memberPortal .study-hero p{color:#fff!important}
+/* Data tables and long forms */
+#memberPortal .table-wrap,#memberPortal .table-responsive,#memberPortal .rl33-table-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#memberPortal table{width:100%;border-collapse:separate;border-spacing:0}
+#memberPortal th{background:#173b67;color:#fff!important}
+#memberPortal td{color:#31445a}
+#memberPortal .portal-drawer{background:linear-gradient(180deg,#102747,#1c416b)!important;color:#fff}
+#memberPortal .portal-drawer a{color:#edf3fa!important;border-bottom:1px solid #ffffff18}
+#memberPortal .portal-drawer a:hover{background:#ffffff16;color:#f4dca9!important}
+/* Floating quick-access controls must not cover the last card or mobile controls */
+#memberPortal .quick-access,#memberPortal .quick-access-btn{box-shadow:0 8px 24px #10274730;max-width:calc(100vw - 24px)}
+#memberPortal{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+@media(max-width:900px){#adminApp .admin-top-identity{display:none}#adminApp .content{padding:18px}#memberPortal .portal-top{grid-template-columns:minmax(0,1fr) auto;gap:10px}#memberPortal .member-top-identity{grid-column:1/-1;grid-row:2;justify-self:stretch;border:0;border-top:1px solid #ffffff26;padding:8px 4px 2px}#memberPortal .portal-top-brand{grid-column:1;grid-row:1}#memberPortal .portal-top-actions{grid-column:2;grid-row:1}#memberPortal .rl33-pi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#adminApp .side{z-index:60}#adminApp .top{padding:0 13px;height:62px}#adminApp .content{padding:13px}#adminApp .stats,#adminApp .workspace{grid-template-columns:1fr}#memberPortal .portal-top{padding:10px 13px;min-height:0}#memberPortal .portal-top-brand img{width:44px;height:44px;flex-basis:44px}#memberPortal .portal-top-brand b{font-size:18px}#memberPortal .portal-top-brand small{font-size:8px}#memberPortal .portal-top-actions .btn.light{padding:9px 11px;font-size:12px}#memberPortal .drawer-toggle{min-width:43px;min-height:43px}#memberPortal .member-top-identity strong{font-size:12px}#memberPortal .member-top-identity span{font-size:8px}#memberPortal .portal-wrap{padding:12px;gap:15px}#memberPortal .rl33-pi{padding:15px;border-radius:18px}#memberPortal .rl33-pi-grid{grid-template-columns:1fr;gap:12px}#memberPortal .rl33-pi-wide{grid-column:auto}#memberPortal .rl33-pi-card{padding:15px}#memberPortal .identity-actions{display:grid;grid-template-columns:1fr;gap:9px}#memberPortal .identity-actions>*{width:100%;justify-content:center}#memberPortal .member-profile-panel{padding:15px!important}}
+@media(prefers-reduced-motion:reduce){#adminApp *,#memberPortal *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
 </head><body>
 <div id="loginGate" class="login"><div class="login-card">
 <div class="rl-login-art" role="img" aria-label="Princess illustration in a soft rose floral setting"><span class="rl-login-art-tag">WELCOME TO THE RL-33 WORLD</span></div>
@@ -2029,7 +2129,7 @@ html{scroll-behavior:smooth}body{background:#f7f3f2;color:var(--rl-ink);font-fam
 <button data-page="cbsebranch">CBSE Board Schedule</button>
 <button data-page="schoolbranch">School Examination</button>
 <button data-page="rlexambranch">RL-33 Examination Branch</button>
-<button data-page="eventbranch">RL-33 Event Branch</button></div></aside><div class="admin-drawer-backdrop" id="adminDrawerBackdrop" onclick="setAdminDrawer(false)"></div><main class="main"><header class="top"><div class="top-identity"><img src="logo.png" alt="RL-33"><div><b id="pageTitle">Central Dashboard</b><div class="muted" style="font-size:11px">WELCOME, ADMINISTRATOR · SECOND ANNIVERSARY 2026</div></div></div><div class="top-actions"><button class="btn light" onclick="signOut()">Sign out</button><button class="drawer-toggle" id="adminDrawerToggle" aria-label="Open navigation" aria-expanded="false">☰</button></div></header><div class="content">
+<button data-page="eventbranch">RL-33 Event Branch</button></div></aside><div class="admin-drawer-backdrop" id="adminDrawerBackdrop" onclick="setAdminDrawer(false)"></div><main class="main"><header class="top"><div class="top-identity"><img src="logo.png" alt="RL-33"><div><b id="pageTitle">Central Dashboard</b><div class="muted" style="font-size:11px">WELCOME, ADMINISTRATOR · SECOND ANNIVERSARY 2026</div></div></div><div class="admin-top-identity"><strong>RL-33 CENTRAL CONTROL</strong><span>ADMINISTRATION · SECURE WORKSPACE</span></div><div class="top-actions"><button class="btn light" onclick="signOut()">Sign out</button><button class="drawer-toggle" id="adminDrawerToggle" aria-label="Open navigation" aria-expanded="false">☰</button></div></header><div class="content">
 <section id="page-home" class="page active">
 <section class="portal-identity admin-identity">
   <div class="anniversary-kicker">15 NOVEMBER 2024 — 15 NOVEMBER 2026 · SECOND ANNIVERSARY</div>
@@ -2240,6 +2340,7 @@ html{scroll-behavior:smooth}body{background:#f7f3f2;color:var(--rl-ink);font-fam
 <div id="memberPortal" class="member-shell hidden">
 <div class="portal-top premium-portal-top">
   <div class="portal-top-brand"><img src="logo.png" alt="RL-33"><div><b>RL-33</b><small>MEMBER MISSION CENTRE</small></div></div>
+  <div class="member-top-identity" aria-live="polite"><strong id="memberHeaderName">MEMBER WORKSPACE</strong><span id="memberHeaderMeta">MEMBER ID · DESIGNATION</span></div>
   <div class="portal-top-actions"><button class="btn light" onclick="signOut()">Sign out</button><button class="drawer-toggle portal-drawer-toggle" data-drawer="memberDrawer" aria-label="Open navigation" aria-expanded="false">☰</button></div>
 </div>
 <aside class="portal-drawer" id="memberDrawer" aria-label="Member navigation">
@@ -2820,7 +2921,7 @@ function printMemberProgress(){
   window.print();
   setTimeout(cleanup,5000);
 }
-async function loadMember(id){currentMember=id;let [m,mi,ta,r,t,n]=await Promise.all([sb.from('members').select('*').eq('id',id).single(),sb.from('member_missions').select('*').eq('member_id',id).order('start_date',{ascending:false}),sb.from('member_targets').select('*').eq('member_id',id).order('target_date'),sb.from('member_daily_reports').select('*').eq('member_id',id).order('report_date',{ascending:false}),sb.from('member_tests').select('*').eq('member_id',id).order('test_date',{ascending:false}),sb.from('member_notices').select('*').order('created_at',{ascending:false})]);if([m,mi,ta,r,t,n].some(x=>x.error))throw new Error([m,mi,ta,r,t,n].find(x=>x.error).error.message);let mem=m.data,mis=mi.data||[],targets=ta.data||[],reports=r.data||[],tests=t.data||[],notices=n.data||[],approved=reports.filter(x=>x.status==='Approved');D.members=[mem];let pr=await sb.from('profiles').select('user_id,role,member_id');D.profiles=pr.error?[]:(pr.data||[]);D.missions=mis;D.targets=targets;D.reports=reports;D.memberTests=tests;let p=progressStats(id,'all',reports);const memberPhotoUrl=String(mem.photo_url||'').trim();const memberPhoto=$('memberProfilePhoto');memberPhoto.onerror=()=>{memberPhoto.style.display='none';};memberPhoto.onload=()=>{memberPhoto.style.display='block';};memberPhoto.src=memberPhotoUrl;memberPhoto.style.display=memberPhotoUrl?'block':'none';$('memName').textContent=mem.full_name;if($('memberWelcomeName'))$('memberWelcomeName').textContent=mem.full_name;
+async function loadMember(id){currentMember=id;let [m,mi,ta,r,t,n]=await Promise.all([sb.from('members').select('*').eq('id',id).single(),sb.from('member_missions').select('*').eq('member_id',id).order('start_date',{ascending:false}),sb.from('member_targets').select('*').eq('member_id',id).order('target_date'),sb.from('member_daily_reports').select('*').eq('member_id',id).order('report_date',{ascending:false}),sb.from('member_tests').select('*').eq('member_id',id).order('test_date',{ascending:false}),sb.from('member_notices').select('*').order('created_at',{ascending:false})]);if([m,mi,ta,r,t,n].some(x=>x.error))throw new Error([m,mi,ta,r,t,n].find(x=>x.error).error.message);let mem=m.data,mis=mi.data||[],targets=ta.data||[],reports=r.data||[],tests=t.data||[],notices=n.data||[],approved=reports.filter(x=>x.status==='Approved');D.members=[mem];let pr=await sb.from('profiles').select('user_id,role,member_id');D.profiles=pr.error?[]:(pr.data||[]);D.missions=mis;D.targets=targets;D.reports=reports;D.memberTests=tests;let p=progressStats(id,'all',reports);const memberPhotoUrl=String(mem.photo_url||'').trim();const memberPhoto=$('memberProfilePhoto');memberPhoto.onerror=()=>{memberPhoto.style.display='none';};memberPhoto.onload=()=>{memberPhoto.style.display='block';};memberPhoto.src=memberPhotoUrl;memberPhoto.style.display=memberPhotoUrl?'block':'none';$('memName').textContent=mem.full_name;if($('memberWelcomeName'))$('memberWelcomeName').textContent=mem.full_name;if($('memberHeaderName'))$('memberHeaderName').textContent=mem.full_name;if($('memberHeaderMeta'))$('memberHeaderMeta').textContent=`${mem.id} · ${mem.position||'Member'}${mem.designation?' · '+mem.designation:''}`;
 if($('examMemberName')&&$('memberWelcomeName'))$('examMemberName').textContent=$('memberWelcomeName').textContent;if($('memberNoticeIdentity'))$('memberNoticeIdentity').textContent=`${mem.full_name} · ID: ${mem.id}`;$('memRole').textContent=`${mem.position} • ${mem.designation||''}`;$('memberProfileDetails').innerHTML=[
  ['MEMBER ID',mem.id],['POSITION',mem.position],['DESIGNATION',mem.designation||'—'],['JOINED',mem.joining_date||'—'],
  ['AIM',mem.aim||'Not recorded'],['SESSION',mem.session||'Not recorded'],['INSPIRED BY',mem.inspired_by||'Not recorded'],['DEVOTEE OF',mem.devotee_of||'Not recorded'],['DREAM',mem.dream||'Not recorded'],['WHY / PURPOSE',mem.why||'Not recorded'],['RESPONSIBILITY',mem.responsibility||'—']
