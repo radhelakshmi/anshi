@@ -2105,6 +2105,112 @@ html{scroll-behavior:smooth}body{background:#f7f3f2;color:var(--rl-ink);font-fam
 @media(max-width:620px){#adminApp .side{z-index:60}#adminApp .top{padding:0 13px;height:62px}#adminApp .content{padding:13px}#adminApp .stats,#adminApp .workspace{grid-template-columns:1fr}#memberPortal .portal-top{padding:10px 13px;min-height:0}#memberPortal .portal-top-brand img{width:44px;height:44px;flex-basis:44px}#memberPortal .portal-top-brand b{font-size:18px}#memberPortal .portal-top-brand small{font-size:8px}#memberPortal .portal-top-actions .btn.light{padding:9px 11px;font-size:12px}#memberPortal .drawer-toggle{min-width:43px;min-height:43px}#memberPortal .member-top-identity strong{font-size:12px}#memberPortal .member-top-identity span{font-size:8px}#memberPortal .portal-wrap{padding:12px;gap:15px}#memberPortal .rl33-pi{padding:15px;border-radius:18px}#memberPortal .rl33-pi-grid{grid-template-columns:1fr;gap:12px}#memberPortal .rl33-pi-wide{grid-column:auto}#memberPortal .rl33-pi-card{padding:15px}#memberPortal .identity-actions{display:grid;grid-template-columns:1fr;gap:9px}#memberPortal .identity-actions>*{width:100%;justify-content:center}#memberPortal .member-profile-panel{padding:15px!important}}
 @media(prefers-reduced-motion:reduce){#adminApp *,#memberPortal *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
+
+<style id="rl33-contrast-and-layout-final-fix">
+/* FINAL LEGIBILITY PASS: white type on burgundy/rose/navy coloured banners */
+#memberPortal .portal-identity,
+#memberPortal .member-identity,
+#memberPortal .mission,
+#memberPortal .mission-card,
+#memberPortal .member-notice-header,
+#memberPortal .notice-premium,
+#memberPortal .rl-study-hero,
+#memberPortal .study-progression-hero,
+#memberPortal .study-hero,
+#memberPortal .rl-report-hero,
+#memberPortal .rl-page-hero,
+#memberPortal .rl-centre-heading,
+#memberPortal .member-profile-heading,
+#memberPortal .member-average-heading,
+#memberPortal .rl-holiday-heading,
+#memberPortal .daily-target-heading,
+#adminApp .hero,
+#adminApp .rl-page-hero {
+  color:#fff!important;
+}
+#memberPortal .portal-identity :is(h1,h2,h3,h4,p,small,strong,span),
+#memberPortal .member-identity :is(h1,h2,h3,h4,p,small,strong,span),
+#memberPortal .mission :is(h1,h2,h3,h4,p,small,strong,span),
+#memberPortal .mission-card :is(h1,h2,h3,h4,p,small,strong,span),
+#memberPortal .member-notice-header :is(h1,h2,h3,h4,p,small,strong,span),
+#memberPortal .notice-premium :is(h1,h2,h3,h4,p,small,strong,span),
+#memberPortal .rl-study-hero :is(h1,h2,h3,h4,p,small,strong,span),
+#memberPortal .study-progression-hero :is(h1,h2,h3,h4,p,small,strong,span),
+#memberPortal .study-hero :is(h1,h2,h3,h4,p,small,strong,span),
+#memberPortal .rl-report-hero :is(h1,h2,h3,h4,p,small,strong,span),
+#memberPortal .rl-page-hero :is(h1,h2,h3,h4,p,small,strong,span),
+#memberPortal .rl-centre-heading :is(h1,h2,h3,h4,p,small,strong,span),
+#memberPortal .member-profile-heading :is(h1,h2,h3,h4,p,small,strong,span),
+#memberPortal .member-average-heading :is(h1,h2,h3,h4,p,small,strong,span),
+#memberPortal .rl-holiday-heading :is(h1,h2,h3,h4,p,small,strong,span),
+#adminApp .hero :is(h1,h2,h3,h4,p,small,strong,span),
+#adminApp .rl-page-hero :is(h1,h2,h3,h4,p,small,strong,span) {
+  color:#fff!important;
+  text-shadow:0 1px 2px #1a102033;
+}
+/* Kicker text stays warm gold for hierarchy, while main headings remain white */
+#memberPortal :is(.portal-identity,.member-identity,.mission,.mission-card,.member-notice-header,.notice-premium,.rl-study-hero,.study-progression-hero,.study-hero,.rl-report-hero,.rl-page-hero,.rl-centre-heading,.member-profile-heading,.member-average-heading,.rl-holiday-heading) :is(.anniversary-kicker,.identity-overline,.identity-subtitle,.member-eyebrow,.member-section-kicker),
+#adminApp .hero :is(.anniversary-kicker,.identity-overline,.identity-subtitle) {color:#f4dca9!important}
+/* Avoid forcing white text on the light content panels inside a banner */
+#memberPortal .notice-premium .notice-message,
+#memberPortal .notice-premium .notice-title,
+#memberPortal .member-profile-heading .member-profile-details-wrap,
+#memberPortal .member-average-content,
+#memberPortal .rl-study-hero .rl-study-kpi,
+#memberPortal .rl-report-hero button {color:inherit}
+/* Strong, consistent typography and spacing across both workspaces */
+#memberPortal .member-section,
+#memberPortal .member-profile-panel,
+#memberPortal .member-average-panel,
+#memberPortal #rlStudyHub,
+#memberPortal .report-panel,
+#adminApp .page>.card,
+#adminApp .page>.stats,
+#adminApp .page>.workspace {margin-bottom:18px}
+#memberPortal :is(.member-profile-panel,.member-average-panel,.member-section,.report-panel,.rl-study-panel,.rl-study-kpi),
+#adminApp :is(.card,.stat,.kpi) {border-radius:16px;}
+#memberPortal :is(.member-profile-section-title,.member-progress-title,.section-head,.member-average-heading) {gap:12px;}
+#memberPortal :is(.member-profile-section-title,.member-progress-title) h2,
+#memberPortal :is(.member-profile-section-title,.member-progress-title) b {color:#173454}
+#memberPortal :is(.member-profile-section-title,.member-progress-title) small {color:#617187}
+#memberPortal :is(.member-detail-grid,.member-progress-grid,.member-routine-kpis) {gap:12px}
+#memberPortal :is(.member-detail-item,.member-routine-kpi,.member-progress-card,.daily-target-card) {min-width:0;overflow-wrap:anywhere}
+#memberPortal :is(.muted,.member-section p,.member-profile-panel p) {line-height:1.55}
+#memberPortal button,#adminApp button {font-weight:650}
+#memberPortal :is(input,select,textarea),#adminApp :is(input,select,textarea) {font-size:14px;line-height:1.45}
+@media(max-width:760px){
+ #memberPortal :is(.member-detail-grid,.member-progress-grid) {grid-template-columns:1fr!important}
+ #memberPortal :is(.rl-study-grid,.member-routine-kpis) {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #memberPortal :is(.rl-report-hero,.rl-page-hero,.rl-study-hero,.member-profile-heading,.member-average-heading) {gap:12px;}
+ #memberPortal :is(.rl-report-hero h1,.rl-page-hero h1,.rl-study-hero h2) {font-size:clamp(20px,5vw,28px)}
+}
+@media(max-width:480px){
+ #memberPortal :is(.rl-study-grid,.member-routine-kpis) {grid-template-columns:1fr!important}
+ #memberPortal .member-profile-heading {align-items:flex-start;flex-direction:column}
+ #memberPortal .member-profile-id-button {width:100%}
+}
+</style>
+
+
+
+<style id="rl33-final-architecture-layout">
+/* Final member branch hierarchy and responsive layout */
+#memberPortal .member-branch{min-width:0}
+#memberPortal #member-command-branch .rl33-pi{margin:0!important}
+#memberPortal #member-command-branch .rl33-pi-head{margin-bottom:18px}
+#memberPortal #member-command-branch .rl33-pi-grid{align-items:stretch}
+#memberPortal #member-command-branch .rl33-pi-card{min-width:0}
+#memberPortal #member-reportcard-branch .member-progress-grid{margin-top:0}
+#memberPortal .member-branch-head h2{color:#54182f!important}
+#memberPortal .member-branch-head p{color:#705d68!important}
+#adminApp .nav .nav-group-label{color:#f1d69f!important}
+@media(max-width:650px){
+ #memberPortal .member-branch{gap:12px;margin-bottom:16px}
+ #memberPortal .member-branch-head{align-items:flex-start;padding-bottom:10px}
+ #memberPortal .member-branch-index{width:36px;height:36px;border-radius:11px}
+ #memberPortal #member-command-branch .rl33-pi-grid{grid-template-columns:1fr!important}
+}
+</style>
 </head><body>
 <div id="loginGate" class="login"><div class="login-card">
 <div class="rl-login-art" role="img" aria-label="Princess illustration in a soft rose floral setting"><span class="rl-login-art-tag">WELCOME TO THE RL-33 WORLD</span></div>
@@ -4267,12 +4373,12 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
 (function(){
   function el(tag,cls,id){const n=document.createElement(tag);if(cls)n.className=cls;if(id)n.id=id;return n;}
   function branch(id,num,title,desc){
-    const s=el('section','member-branch',id);
-    const h=el('div','member-branch-head');
-    const left=el('div','');const k=el('small','');k.textContent='RL-33 · MEMBER WORKSPACE · BRANCH '+num;
-    const t=el('h2','');t.textContent=title;const p=el('p','');p.textContent=desc;
-    left.append(k,t,p);const ix=el('div','member-branch-index');ix.textContent=num;
-    h.append(left,ix);s.append(h);return s;
+    const section=el('section','member-branch',id);
+    const head=el('div','member-branch-head');
+    const left=el('div','');const kicker=el('small','');kicker.textContent='RL-33 · MEMBER WORKSPACE · BRANCH '+num;
+    const heading=el('h2','');heading.textContent=title;const para=el('p','');para.textContent=desc;
+    left.append(kicker,heading,para);const index=el('div','member-branch-index');index.textContent=num;
+    head.append(left,index);section.append(head);return section;
   }
   function organiseMember(){
     const portal=document.getElementById('memberPortal');
@@ -4280,61 +4386,68 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
     if(!wrap||wrap.dataset.organised==='yes')return;
     const get=id=>document.getElementById(id);
     const home=branch('member-home-branch','01','Homepage','Your personal welcome, mission snapshot and quick access to every member service.');
-    const personal=branch('member-personal-branch','02','Personal Branch','Your official member identity, personal details and digital ID card.');
-    const mission=branch('member-mission-branch','03','Mission Branch','Active missions, academic and character progress, and today’s assigned targets.');
-    const exam=branch('member-examination-branch','04','Examination Branch','Your personalised board, school and RL-33 examination schedules and date sheets.');
-    const events=branch('member-events-branch','05','RL-33 Events & Notices','Official announcements, event details, dates and member notices.');
-    const daily=branch('member-dailyreports-branch','06','Daily Target & Study Execution','Assigned targets, planned duration, study timer, session history and daily report submission.');
-    const reports=branch('member-reportcard-branch','07','Report Card & Progress','Academic progress, character and routine progress, performance graphs and approved reports.');
-    const contact=branch('member-contact-branch','08','Official Contact','Official RL-33 support and communication details.');
+    const personal=branch('member-personal-branch','02','Personal Information','Your official member identity, personal details and digital ID card.');
+    const mission=branch('member-mission-branch','03','Mission Centre','Active missions, academic and character progress, and today’s assigned targets.');
+    const exam=branch('member-examination-branch','04','Academic Centre & Date Sheet','Your personalised board, school and RL-33 examination schedules and date sheets.');
+    const events=branch('member-events-branch','05','Events & Notices','Official announcements, event details, dates and member notices.');
+    const daily=branch('member-dailyreports-branch','06','Study Progression','Assigned targets, planned duration, study timer, session history and daily report submission.');
+    const intelligence=branch('member-command-branch','07','Personal Command Centre','Personal goals, daily briefing, progress insights, achievements, weekly reflection and dashboard preferences.');
+    const reports=branch('member-reportcard-branch','08','Progress Report','Academic progress, character and routine progress, performance graphs and approved reports.');
+    const contact=branch('member-contact-branch','09','Official Contact','Official RL-33 support and communication details.');
 
     const overview=get('memberOverview'),record=get('memberRecord'),examCentre=get('memberExamCentre');
     const average=get('memberAveragePanel'),missions=get('memberMissionsSection'),targets=get('memberTargetsSection');
     const review=get('memberReviewSection'),memberReports=get('memberReportsSection'),contactCard=get('memberContact');
-    const eventsCard=get('memberEvents');
+    const eventsCard=get('memberEvents'),pi=get('memberPersonalIntelligence');
     const progressGrid=wrap.querySelector('.member-progress-grid');
     const targetGrid=targets&&targets.closest('.grid2');
-    const notices=get('memberNotices');
-    const noticeCard=notices&&notices.closest('.card');
+    const notices=get('memberNotices'),noticeCard=notices&&notices.closest('.card');
     const recentGrid=wrap.querySelector(':scope > .grid2:last-of-type');
 
     if(overview)home.append(overview);
     if(record)personal.append(record);
     if(missions)mission.append(missions);
-    if(progressGrid)reports.append(progressGrid);
-    if(targets)daily.append(targets);
-    if(targetGrid&&targetGrid!==recentGrid){targetGrid.remove();}
-    if(examCentre){const examTitle=examCentre.querySelector('.rl-centre-heading h2');const examDesc=examCentre.querySelector('.rl-centre-heading p');if(examTitle)examTitle.textContent='Examination Centre';if(examDesc)examDesc.textContent='Personalised board, school and RL-33 examination schedules, countdowns and date sheets.';exam.append(examCentre);}
+    if(examCentre){
+      const examTitle=examCentre.querySelector('.rl-centre-heading h2');
+      const examDesc=examCentre.querySelector('.rl-centre-heading p');
+      if(examTitle)examTitle.textContent='Academic & Examination Centre';
+      if(examDesc)examDesc.textContent='Personalised board, school and RL-33 examination schedules, countdowns and date sheets.';
+      exam.append(examCentre);
+    }
     if(eventsCard)events.append(eventsCard);
     if(noticeCard)events.append(noticeCard);
-    if(average)reports.append(average);
-    if(memberReports)reports.append(memberReports);
+    if(targets)daily.append(targets);
+    if(targetGrid&&targetGrid!==recentGrid)targetGrid.remove();
     if(review)daily.append(review);
     if(recentGrid){
       recentGrid.classList.add('member-daily-history-grid');
-      const cards=recentGrid.querySelectorAll(':scope > .card');
-      cards.forEach(c=>c.classList.add('member-daily-history-card'));
+      recentGrid.querySelectorAll(':scope > .card').forEach(c=>c.classList.add('member-daily-history-card'));
       daily.append(recentGrid);
     }
+    if(pi)intelligence.append(pi);
+    if(progressGrid)reports.append(progressGrid);
+    if(average)reports.append(average);
+    if(memberReports)reports.append(memberReports);
     if(contactCard)contact.append(contactCard);
 
-    [home,personal,mission,exam,events,daily,reports,contact].forEach(b=>wrap.append(b));
+    [home,personal,mission,exam,events,daily,intelligence,reports,contact].forEach(b=>wrap.append(b));
     wrap.dataset.organised='yes';
 
-    const drawer=document.getElementById('memberDrawer');
+    const drawer=get('memberDrawer');
     if(drawer){
-      const linkMap=[
+      const links=[
         ['#member-home-branch','01 · Homepage'],
-        ['#member-personal-branch','02 · Personal Branch'],
-        ['#member-mission-branch','03 · Mission Branch'],
-        ['#member-examination-branch','04 · Examination Branch'],
-        ['#member-events-branch','05 · RL-33 Events & Notices'],
-        ['#member-dailyreports-branch','06 · Daily Target & Study Execution'],
-        ['#member-reportcard-branch','07 · Report Card & Progress'],
-        ['#member-contact-branch','08 · Official Contact']
+        ['#member-personal-branch','02 · Personal Information'],
+        ['#member-mission-branch','03 · Mission Centre'],
+        ['#member-examination-branch','04 · Academic Centre & Date Sheet'],
+        ['#member-events-branch','05 · Events & Notices'],
+        ['#member-dailyreports-branch','06 · Study Progression'],
+        ['#member-command-branch','07 · Personal Command Centre'],
+        ['#member-reportcard-branch','08 · Progress Report'],
+        ['#member-contact-branch','09 · Official Contact']
       ];
       drawer.querySelectorAll('a[data-drawer-link="memberDrawer"]').forEach(a=>a.remove());
-      linkMap.forEach(([href,label])=>{const a=document.createElement('a');a.href=href;a.textContent=label;a.setAttribute('data-drawer-link','memberDrawer');drawer.append(a);});
+      links.forEach(([href,label])=>{const a=document.createElement('a');a.href=href;a.textContent=label;a.setAttribute('data-drawer-link','memberDrawer');drawer.append(a);});
     }
   }
   function organiseAdminNav(){
@@ -4343,33 +4456,23 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
     const buttons={};nav.querySelectorAll('button[data-page]').forEach(b=>buttons[b.dataset.page]=b);
     const groups=[
       ['MAIN WORKSPACE',['home']],
-      ['MEMBER MANAGEMENT',['members','missions']],
-      ['EXAMINATION CENTRE',['cbsebranch','schoolbranch','rlexambranch','membertests']],
+      ['MEMBER & MISSION MANAGEMENT',['members','missions']],
+      ['ACADEMIC & EXAMINATION CENTRE',['cbsebranch','schoolbranch','rlexambranch','membertests','studenttests']],
       ['EVENTS & NOTICES',['eventbranch','notices']],
-      ['REPORTING & PROGRESS',['memberreports','studentreports','reviews']],
-      ['INSTITUTE MANAGEMENT',['institute','students','attendance','fees','studenttests']]
+      ['REPORTS, REVIEWS & ACCOUNTABILITY',['memberreports','studentreports','reviews','accountability']],
+      ['INSTITUTE MANAGEMENT',['institute','students','attendance','fees']]
     ];
     nav.innerHTML='';
-    groups.forEach((g,i)=>{
-      if(i){const hr=document.createElement('hr');nav.append(hr);}
-      const label=document.createElement('span');label.className='nav-group-label';label.textContent=g[0];nav.append(label);
-      g[1].forEach(key=>{if(buttons[key])nav.append(buttons[key]);});
+    groups.forEach((group,i)=>{
+      if(i)nav.append(document.createElement('hr'));
+      const label=document.createElement('span');label.className='nav-group-label';label.textContent=group[0];nav.append(label);
+      group[1].forEach(key=>{if(buttons[key])nav.append(buttons[key]);});
     });
     nav.dataset.organised='yes';
   }
   function setMulticolourGraphs(){
-    document.querySelectorAll('.rl-report-chart .rl-chart-row').forEach((row,i)=>{
-      const fill=row.querySelector('.rl-chart-fill');if(!fill)return;
-      const palettes=[
-        'linear-gradient(90deg,#6877c8,#a6afea)',
-        'linear-gradient(90deg,#2f907a,#8ad0b2)',
-        'linear-gradient(90deg,#c35f86,#edb4c9)',
-        'linear-gradient(90deg,#bf8b35,#e9ca7a)',
-        'linear-gradient(90deg,#4387b7,#9bd1e9)',
-        'linear-gradient(90deg,#986ab3,#d1a9e2)'
-      ];
-      fill.style.background=palettes[i%palettes.length];
-    });
+    const palettes=['linear-gradient(90deg,#6877c8,#a6afea)','linear-gradient(90deg,#2f907a,#8ad0b2)','linear-gradient(90deg,#c35f86,#edb4c9)','linear-gradient(90deg,#bf8b35,#e9ca7a)','linear-gradient(90deg,#4387b7,#9bd1e9)','linear-gradient(90deg,#986ab3,#d1a9e2)'];
+    document.querySelectorAll('.rl-report-chart .rl-chart-row').forEach((row,i)=>{const fill=row.querySelector('.rl-chart-fill');if(fill)fill.style.background=palettes[i%palettes.length];});
   }
   function run(){
     organiseMember();organiseAdminNav();setMulticolourGraphs();
@@ -4381,12 +4484,12 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
         drawer.classList.remove('open');
         document.querySelectorAll('[data-drawer="memberDrawer"]').forEach(x=>x.setAttribute('aria-expanded','false'));
         const target=document.querySelector(a.getAttribute('href'));
-        if(target){setTimeout(()=>target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}),30);}
+        if(target)setTimeout(()=>target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}),30);
       });
     }
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
-  const observer=new MutationObserver(()=>{if(document.getElementById('memberPortal')&&!document.getElementById('memberPortal').classList.contains('hidden'))run();});
+  const observer=new MutationObserver(()=>{const portal=document.getElementById('memberPortal');if(portal&&!portal.classList.contains('hidden'))run();});
   observer.observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['class']});
   window.addEventListener('load',run);
 })();
