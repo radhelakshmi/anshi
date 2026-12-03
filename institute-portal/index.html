@@ -2919,6 +2919,164 @@ body{color:var(--rl33-text);background:#f3f6fa}
 #memberPortal .member-mini-metrics b,#memberPortal .member-mini-metrics strong{font-variant-numeric:tabular-nums!important;font-feature-settings:"tnum" 1!important}
 @media(max-width:620px){#memberPortal .rl-daily-report-hero{align-items:flex-start!important;flex-direction:column!important;padding:16px!important}#memberPortal .rl-daily-report-status{align-self:flex-start!important}#memberPortal .rl-events-head{gap:10px!important}#memberPortal #memberExamCentre .rl-events-head .rl-event-mark{min-width:62px!important;padding:7px 8px!important;font-size:10px!important}}
 </style>
+\n<style id="rl33-final-priority-visual-fix">
+/* RL-33 FINAL PRIORITY OVERRIDES — appended after all existing CSS */
+
+/* 1) Average Performance maroon score box: every text node forced white */
+html body #memberPortal #memberAveragePanel .member-average-score,
+html body #memberPortal #memberAveragePanel .member-average-score * {
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  opacity:1!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.22)!important;
+}
+html body #memberPortal #memberAveragePanel .member-average-score {
+  background:linear-gradient(145deg,#48182d 0%,#6b2449 70%,#93613f 100%)!important;
+  border:1px solid #d7b66f!important;
+}
+/* Keep the same white treatment on other known dark member banners only. */
+html body #memberPortal :is(.member-average-score,.rl-daily-report-hero,.daily-target-heading,.member-notice-header,.notice-premium,.rl-study-hero,.study-progression-hero,.study-hero,.rl-report-hero,.rl-page-hero,.rl-centre-banner,.member-branch-heading) :is(h1,h2,h3,h4,h5,p,small,strong,span,b,label,li,a,div) {
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+html body #memberPortal :is(.member-average-score,.rl-daily-report-hero,.daily-target-heading,.member-notice-header,.notice-premium,.rl-study-hero,.study-progression-hero,.study-hero,.rl-report-hero,.rl-page-hero,.rl-centre-banner,.member-branch-heading) :is(.eyebrow,.kicker,.overline,.identity-subtitle,.identity-overline,.member-eyebrow,.member-section-kicker,.rl-daily-report-eyebrow) {
+  color:#fdf3d7!important;
+  -webkit-text-fill-color:#fdf3d7!important;
+}
+
+/* 2) Today's Targets: hide only the old static heading; keep generated content */
+html body #memberPortal #memberTargetsSection>h3 {display:none!important;}
+html body #memberPortal #memberTargetsSection {
+  min-width:0!important;overflow:visible!important;
+  padding:16px!important;border:1px solid #e6d2d6!important;
+  border-radius:19px!important;
+  background:linear-gradient(145deg,#fffefd,#fff8f8)!important;
+}
+html body #memberPortal #memberTargetsSection #todayTargets {min-width:0!important;}
+html body #memberPortal #memberTargetsSection .daily-target-panel {
+  padding:0!important;border:0!important;border-radius:14px!important;
+  background:transparent!important;box-shadow:none!important;overflow:visible!important;
+}
+html body #memberPortal #memberTargetsSection .daily-target-heading {
+  position:relative!important;display:flex!important;align-items:center!important;
+  justify-content:space-between!important;flex-wrap:nowrap!important;gap:12px!important;
+  min-height:78px!important;margin:0 0 14px!important;padding:29px 17px 13px!important;
+  border:1px solid #bd9862!important;border-radius:14px!important;
+  border-bottom:1px solid #bd9862!important;
+  background:linear-gradient(110deg,#351326 0%,#70294d 65%,#a87838 100%)!important;
+  box-shadow:0 7px 18px rgba(65,12,33,.14)!important;
+}
+html body #memberPortal #memberTargetsSection .daily-target-heading:before {
+  content:'DAILY EXECUTION · ASSIGNED TARGETS'!important;
+  position:absolute!important;left:17px!important;top:10px!important;
+  display:block!important;color:#fde6ad!important;-webkit-text-fill-color:#fde6ad!important;
+  font-size:9px!important;line-height:1.2!important;font-weight:900!important;
+  letter-spacing:.14em!important;white-space:nowrap!important;
+}
+html body #memberPortal #memberTargetsSection .daily-target-heading>b {
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  font-size:clamp(17px,2vw,21px)!important;font-weight:850!important;
+  line-height:1.25!important;text-shadow:0 1px 3px rgba(0,0,0,.25)!important;
+}
+html body #memberPortal #memberTargetsSection .daily-target-heading>.badge {
+  flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;
+  justify-content:center!important;min-height:30px!important;padding:6px 12px!important;
+  border:1px solid #e2c78d!important;border-radius:999px!important;
+  background:#fdf6e7!important;color:#5c1424!important;
+  -webkit-text-fill-color:#5c1424!important;font-size:11px!important;
+  font-weight:900!important;opacity:1!important;white-space:nowrap!important;
+}
+html body #memberPortal #memberTargetsSection .daily-target-grid {
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:12px!important;padding:0 2px 3px!important;overflow:visible!important;
+}
+html body #memberPortal #memberTargetsSection .daily-target-card {
+  position:relative!important;display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;min-width:0!important;min-height:165px!important;
+  padding:15px!important;gap:8px!important;
+  border:1px solid #e6d2d6!important;border-top:3px solid #7a2948!important;
+  border-radius:13px!important;background:#fff!important;
+  box-shadow:0 4px 13px rgba(75,24,50,.06)!important;overflow-wrap:anywhere!important;
+}
+html body #memberPortal #memberTargetsSection .daily-target-card:nth-child(3n+2) {border-top-color:#bd9862!important;}
+html body #memberPortal #memberTargetsSection .daily-target-card .target-number {
+  display:grid!important;place-items:center!important;width:34px!important;height:34px!important;
+  border:1px solid #e3c9d1!important;border-radius:9px!important;
+  background:#f8edf0!important;color:#6b1f3c!important;
+  -webkit-text-fill-color:#6b1f3c!important;font-weight:900!important;font-size:13px!important;
+}
+html body #memberPortal #memberTargetsSection .daily-target-card>b {
+  color:#54243a!important;-webkit-text-fill-color:#54243a!important;
+  font-size:14px!important;line-height:1.45!important;
+}
+html body #memberPortal #memberTargetsSection .daily-target-card p,
+html body #memberPortal #memberTargetsSection .daily-target-card small {
+  color:#765c68!important;-webkit-text-fill-color:#765c68!important;
+  font-size:12px!important;line-height:1.55!important;
+}
+html body #memberPortal #memberTargetsSection .daily-target-card .target-duration {margin-top:auto!important;font-weight:750!important;}
+/* Style an existing session button if one is present; do not create a nonfunctional button. */
+html body #memberPortal #memberTargetsSection .daily-target-card :is(button,.rl-target-start,.target-start-btn) {
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-height:38px!important;margin-top:8px!important;padding:9px 12px!important;
+  border:1px solid #bd9862!important;border-radius:9px!important;
+  background:linear-gradient(110deg,#5c1424,#873456)!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  font-size:11px!important;font-weight:850!important;cursor:pointer!important;
+}
+
+/* 3) Submit Daily Report header: white title and subtitle, gold eyebrow */
+html body #memberPortal #memberReviewSection .rl-daily-report-hero {
+  overflow:visible!important;
+  background:linear-gradient(110deg,#351326 0%,#70294d 68%,#a87838 100%)!important;
+}
+html body #memberPortal #memberReviewSection .rl-daily-report-hero h1,
+html body #memberPortal #memberReviewSection .rl-daily-report-hero h2,
+html body #memberPortal #memberReviewSection .rl-daily-report-hero h3,
+html body #memberPortal #memberReviewSection .rl-daily-report-hero p,
+html body #memberPortal #memberReviewSection .rl-daily-report-hero span:not(.rl-daily-report-status) {
+  color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;
+}
+html body #memberPortal #memberReviewSection .rl-daily-report-hero .rl-daily-report-eyebrow {
+  color:#fde68a!important;-webkit-text-fill-color:#fde68a!important;
+}
+html body #memberPortal #memberReviewSection .rl-daily-report-hero .rl-daily-report-status {
+  color:#5c1424!important;-webkit-text-fill-color:#5c1424!important;
+  background:#fdf6e7!important;border:1px solid #e2c78d!important;
+}
+
+/* 4) Top member hero: room below sticky navigation and no clipping */
+html body #memberPortal .portal-wrap {overflow:visible!important;}
+html body #memberPortal #memberOverview.portal-identity.member-identity {
+  position:relative!important;display:flow-root!important;overflow:visible!important;
+  box-sizing:border-box!important;padding-top:clamp(38px,5vw,58px)!important;
+  margin-top:22px!important;scroll-margin-top:110px!important;
+}
+html body #memberPortal #memberOverview .identity-title,
+html body #memberPortal #memberOverview h1 {
+  position:relative!important;display:block!important;overflow:visible!important;
+  clip-path:none!important;transform:none!important;
+  padding-top:5px!important;line-height:1.22!important;
+}
+
+@media(max-width:700px) {
+  html body #memberPortal #memberTargetsSection .daily-target-grid {
+    grid-template-columns:1fr!important;overflow:visible!important;
+  }
+  html body #memberPortal #memberTargetsSection .daily-target-card {min-height:140px!important;}
+  html body #memberPortal #memberTargetsSection .daily-target-heading {
+    align-items:flex-start!important;flex-wrap:wrap!important;gap:8px!important;
+    padding:29px 13px 13px!important;
+  }
+  html body #memberPortal #memberTargetsSection .daily-target-heading:before {
+    left:13px!important;font-size:8px!important;
+  }
+  html body #memberPortal #memberOverview.portal-identity.member-identity {
+    padding-top:34px!important;margin-top:16px!important;
+  }
+}
+</style>
+
 </head><body>
 <div id="loginGate" class="login"><div class="login-card">
 <div class="rl-login-art" role="img" aria-label="Princess illustration in a soft rose floral setting"><span class="rl-login-art-tag">WELCOME TO THE RL-33 WORLD</span></div>
