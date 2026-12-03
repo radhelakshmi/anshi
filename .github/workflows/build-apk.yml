@@ -24,10 +24,13 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-            - name: Set up Android SDK
+      - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: platform-tools
+          packages: |
+            platform-tools
+            platforms;android-34
+            build-tools;34.0.0
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -48,6 +51,7 @@ jobs:
                   gradlePluginPortal()
               }
           }
+
           dependencyResolutionManagement {
               repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
               repositories {
@@ -55,6 +59,7 @@ jobs:
                   mavenCentral()
               }
           }
+
           rootProject.name = "RL33Institute"
           include(":app")
           EOF
@@ -86,6 +91,7 @@ jobs:
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
               <uses-permission android:name="android.permission.INTERNET" />
 
               <application
@@ -97,10 +103,12 @@ jobs:
                   <activity
                       android:name=".MainActivity"
                       android:exported="true">
+
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
                           <category android:name="android.intent.category.LAUNCHER" />
                       </intent-filter>
+
                   </activity>
               </application>
           </manifest>
@@ -129,6 +137,7 @@ jobs:
           import android.webkit.WebSettings;
 
           public class MainActivity extends Activity {
+
               private WebView webView;
 
               @Override
@@ -139,6 +148,7 @@ jobs:
                   setContentView(webView);
 
                   WebSettings settings = webView.getSettings();
+
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
                   settings.setDatabaseEnabled(true);
@@ -169,6 +179,7 @@ jobs:
                   if (webView != null) {
                       webView.destroy();
                   }
+
                   super.onDestroy();
               }
           }
