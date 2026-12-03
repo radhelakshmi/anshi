@@ -27,7 +27,11 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: "platform-tools,platforms;android-34,build-tools;34.0.0"
+          packages: ""
+
+      - name: Install Android SDK Packages
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -145,7 +149,6 @@ jobs:
                   setContentView(webView);
 
                   WebSettings settings = webView.getSettings();
-
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
                   settings.setDatabaseEnabled(true);
@@ -176,7 +179,6 @@ jobs:
                   if (webView != null) {
                       webView.destroy();
                   }
-
                   super.onDestroy();
               }
           }
