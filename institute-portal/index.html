@@ -5082,7 +5082,7 @@ tbody tr:hover{background:#fffaf7}
  anchor.insertBefore(hub,anchor.firstChild); document.querySelectorAll('#todayTargets .daily-target-card').forEach((card,i)=>{let target=D.targets?.filter(x=>x.target_date===today())[i];if(target){let btn=document.createElement('button');btn.className='rl-target-start';btn.textContent='Start Study Session';btn.onclick=()=>startSession(target);card.appendChild(btn)}});
  }
  const targetLimitSeconds=(row)=>Math.max(0,Number(row?.planned_minutes||0)*60);
- async function markTargetCompleted(row){if(!row||row.status!=='completed'||!row.target_id)return true;/* Session completion is evidence only. Official target completion requires Captain approval. */const {data,error}=await sb.from('member_targets').update({execution_status:'In Progress'}).eq('id',row.target_id).eq('member_id',currentMember).neq('execution_status','Completed').select('id,execution_status').maybeSingle();if(error){console.error('Could not hold target for Captain review:',error);return false;}D.targets=(D.targets||[]).map(t=>String(t.id)===String(row.target_id)?{...t,execution_status:data?.execution_status||'In Progress'}:t);return true;}
+ async function markTargetCompleted(row){if(!row||row.status!=='completed'||!row.target_id)return true;/* A completed session is evidence only. Do not write a target status here; the member must explicitly submit the target for Captain review, and only Captain approval can mark it Completed. */return true;}
  async function autoCompleteIfLimitReached(row){if(!row||row.status!=='active')return row;const limit=targetLimitSeconds(row);if(!limit||elapsed(row)<limit)return row;const exactEnd=new Date(new Date(row.started_at).getTime()+(Number(row.paused_seconds||0)+limit)*1000).toISOString();const {data,error}=await sb.from(SESSION_TABLE).update({status:'completed',ended_at:exactEnd}).eq('id',row.id).eq('status','active').select().maybeSingle();if(error){console.warn('Automatic study session completion failed:',error);return row;}const finished=data||{...row,status:'completed',ended_at:exactEnd};await markTargetCompleted(finished);return finished;}
  async function loadSessions(){if(!currentMember)return;let {data,error}=await sb.from(SESSION_TABLE).select('*').eq('member_id',currentMember).eq('session_date',today()).order('started_at',{ascending:true});if(error){if($('rlSessionList'))$('rlSessionList').innerHTML='<p class="muted">Study sessions need the database migration. See the supplied SQL setup file.</p>';return}todaySessions=data||[];window.rl33TodaySessions=todaySessions;for(const completed of todaySessions.filter(x=>x.status==='completed'&&x.target_id))await markTargetCompleted(completed);let running=todaySessions.find(x=>x.status==='active');if(running){const finished=await autoCompleteIfLimitReached(running);if(finished!==running)todaySessions=todaySessions.map(x=>x.id===running.id?finished:x);}active=todaySessions.find(x=>['active','paused'].includes(x.status))||null;render();}
  function render(){if(!$('rlStudyHub'))return;let total=todaySessions.filter(x=>x.status!=='cancelled').reduce((a,x)=>a+elapsed(x),0);$('rlTodayTotal').textContent=fmt(total);$('rlTodayCount').textContent=todaySessions.filter(x=>x.status!=='cancelled').length;let report=D.reports?.find(x=>x.report_date===today());$('rlReportStatus').textContent=report?.status||'Not submitted';$('rlApprovedTotal').textContent=fmt(todaySessions.filter(x=>x.approval_status==='Approved').reduce((a,x)=>a+elapsed(x),0));$('rlTimer').textContent=fmt(active?Math.min(elapsed(active),targetLimitSeconds(active)):0);$('rlTimerTarget').textContent=active?`${active.target_title||'Study Session'} · ${active.status==='paused'?'Paused':'Timer running'}`:'Choose a target below to begin.';$('rlTimerState').textContent=active?(active.status==='paused'?'Session Paused':'Session Active'):'No active session';$('rlTimerState').className='rl-study-status '+(active?'pending':'');$('rlPauseBtn').disabled=!active||active.status!=='active';$('rlResumeBtn').disabled=!active||active.status!=='paused';$('rlEndBtn').disabled=!active;
@@ -5603,7 +5603,7 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
  const say=(id,msg,kind='')=>{const n=$p(id);if(n){n.textContent=msg;n.className='rl33-p2-message '+kind}};
  const noticeTypeLabel=v=>String(v||'System notice').replace(/[_-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
  const alertTypeLabel=v=>{const t=String(v||'').toLowerCase();if(t.includes('target'))return 'Incomplete Daily Targets';if(t.includes('report'))return 'Missing Daily Reports';if(t.includes('test'))return 'Scheduled Test Result Missing';return noticeTypeLabel(v)||'Accountability Alert'};
- let noticeRows=[],alertRows=[],contactRows=[],memberFilter='all',statusFilter='all',typeFilter='all';
+ let noticeRows=[],alertRows=[],contactRows=[],accountabilityTargets=[],memberFilter='all',statusFilter='all',typeFilter='all';
 
  function ensureMemberPanels(){
   const portal=$p('memberPortal');if(!portal||!window.currentMember && !currentMember)return;
@@ -5740,6 +5740,9 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
   try{await assertAdmin();
    const {data,error}=await sb.from('member_accountability_alerts').select('id,member_id,alert_type,title,message,reference_date,reference_key,status,created_at,reviewed_at').order('created_at',{ascending:false});
    if(error)throw error;alertRows=data||[];
+   const targetIds=[...new Set(alertRows.map(a=>String(a.reference_key||'').match(/^target:(\d+)$/)?.[1]).filter(Boolean))];
+   accountabilityTargets=[];
+   if(targetIds.length){const t=await sb.from('member_targets').select('id,title,execution_status,review_status,target_date').in('id',targetIds);if(t.error)throw t.error;accountabilityTargets=t.data||[];}
    const ids=[...new Set(alertRows.map(a=>String(a.member_id)).filter(Boolean))];
    contactRows=[];
    if(ids.length){const c=await sb.from('member_private_contacts').select('member_id,whatsapp_number,captain_contact_consent').in('member_id',ids);if(c.error)throw c.error;contactRows=c.data||[];}
@@ -5759,9 +5762,13 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
    const contact=contactRows.find(c=>String(c.member_id)===String(a.member_id));
    const valid=!!contact?.captain_contact_consent&&/^\d{8,15}$/.test(String(contact?.whatsapp_number||''));
    const st=['Open','Reviewed','Resolved'].includes(a.status)?a.status:'Open';
+   const targetId=String(a.reference_key||'').match(/^target:(\d+)$/)?.[1];
+   const liveTarget=targetId?accountabilityTargets.find(t=>String(t.id)===targetId):null;
+   const isCompletedTarget=liveTarget&&['completed','cancelled'].includes(String(liveTarget.execution_status||'').toLowerCase());
+   const displayMessage=isCompletedTarget?`This target is now ${liveTarget.execution_status}. The earlier incomplete-target alert has been resolved${a.reviewed_at?' on '+new Date(a.reviewed_at).toLocaleString('en-IN'):''}.`:(a.message||'');
    return `<article class="rl33-p2-alert"><div class="rl33-p2-alert-top"><span class="rl33-p2-chip">${escP(alertTypeLabel(a.alert_type))}</span><span class="rl33-p2-chip ${st.toLowerCase()}">${escP(st)}</span></div>
     <h4>${escP(a.title||alertTypeLabel(a.alert_type))}</h4><div class="rl33-p2-meta"><b>${escP(memberName(a.member_id))}</b><span>Member ID: ${escP(a.member_id)}</span><span>Reference: ${escP(a.reference_date||'—')}</span><span>Created: ${escP(a.created_at||'—')}</span></div>
-    <p>${escP(a.message||'')}</p><div class="rl33-p2-meta"><span>Reference key: ${escP(a.reference_key||'—')}</span><span>Reviewed: ${escP(a.reviewed_at||'—')}</span></div>
+    <p>${escP(displayMessage)}</p><div class="rl33-p2-meta"><span>Reference key: ${escP(a.reference_key||'—')}</span>${liveTarget?`<span>Current target: ${escP(liveTarget.execution_status||'Unknown')} · Review: ${escP(liveTarget.review_status||'—')}</span>`:''}<span>Reviewed: ${escP(a.reviewed_at||'—')}</span></div>
     <div class="rl33-p2-actions"><select aria-label="Update alert status" data-alert-status="${escP(a.id)}"><option ${st==='Open'?'selected':''}>Open</option><option ${st==='Reviewed'?'selected':''}>Reviewed</option><option ${st==='Resolved'?'selected':''}>Resolved</option></select><button type="button" class="btn light" data-save-alert="${escP(a.id)}">Save Status</button>${valid?`<button type="button" class="btn gold" data-wa-alert="${escP(a.id)}">Contact Member on WhatsApp</button>`:'<span class="rl33-p2-chip">WhatsApp contact unavailable — consent or number missing.</span>'}</div><div id="rl33AlertMsg-${escP(a.id)}" class="rl33-p2-message" role="status"></div></article>`;
   }).join(''):'<div class="rl33-p2-empty">No accountability alerts match these filters.</div>';
   host.querySelectorAll('[data-save-alert]').forEach(b=>b.addEventListener('click',()=>updateAlertStatus(b.dataset.saveAlert)));
@@ -5862,27 +5869,16 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
   const memberName=$('memName')?.textContent?.trim()||'Member';
   box.innerHTML=`<div class="rl33-captain-head"><span>CAPTAIN'S DAILY GUIDANCE · ${safePi(memberName)}</span><b>${dateLabel(d)}</b></div><div class="rl33-captain-review-intro"><b>Daily Captain Review</b><p>${safePi(memberName)}, aaj ka review sirf recorded targets, completed sessions aur submitted report par based hai. Neeche har point ka status aur next action diya gaya hai.</p></div>${captainGuidanceBlock('Target Progress',`${completed}/${total} completed`,targetMsg,completed===total&&total?'good':'note')}${captainGuidanceBlock('Study Time',`${(studyMins/60).toFixed(1)} hours`,studyMsg)}${captainGuidanceBlock('Screen Time',screen===null?'Awaiting report':`${(screen/60).toFixed(1)} hours`,screenMsg,screen!==null&&screen>240?'care':'note')}${captainGuidanceBlock('Revision',report?(report.revision_done?'Done':'Pending'):'Awaiting report',revisionMsg)}${captainGuidanceBlock('English Practice',report?(report.english_practice?'Done':'Pending'):'Awaiting report',englishMsg)}${captainGuidanceBlock('Daily Report',report?report.status:'Not submitted',reportMsg)}`;
  }
- async function loadBriefing(){
-  const d=istDate(),key=currentMember+'|'+d;
-  if(!briefingCache.has(key)){const {data,error}=await sb.rpc('rl_generate_member_briefing',{p_date:d});if(error)throw error;briefingCache.add(key);}
-  const [ir,tr]=await Promise.all([
-   sb.from('member_progress_insights').select('id,member_id,insight_date,insight_type,priority,title,message,source_table,source_reference,is_read,created_at').eq('member_id',currentMember).eq('insight_date',d).order('priority',{ascending:true}).order('created_at',{ascending:false}),
-   sb.from('member_targets').select('id,title,execution_status,target_date').eq('member_id',currentMember)
-  ]);
-  if(ir.error)throw ir.error;if(tr.error)throw tr.error;
-  const liveTargets=tr.data||[];
-  // member_targets is the single source of truth for target state. Hide stale target alerts after live approval.
-  const data=(ir.data||[]).filter(x=>{const t=resolveInsightTarget(x.source_reference,x.title,x.message,liveTargets);return !(t&&t.execution_status==='Completed'&&/incomplete target|target incomplete|not marked.*complete/i.test(`${x.insight_type||''} ${x.title||''} ${x.message||''}`));});
-  const card=panelByTitle($pi('memberPersonalIntelligence'),'07.2 · Daily Briefing');if(!card)return;
-  const old=card.querySelector('.rl33-pi-list');if(old)old.remove();const list=document.createElement('div');list.className='rl33-pi-list';
-  list.innerHTML=data.length?data.map(x=>`<div class="rl33-pi-row"><div><b>${safePi(x.title)}</b><div class="rl33-pi-muted">${safePi(x.insight_type)} · ${safePi(x.priority)} · ${dateLabel(x.insight_date)}</div><div>${safePi(x.message)}</div></div>${statusChip(x.is_read?'Read':'New')}</div>`).join(''):'<div class="rl33-pi-empty">No active briefing insights for today. Target alerts are checked against the live target register.</div>';
-  card.appendChild(list);const b=card.querySelector('.rl33-pi-pending');if(b)b.textContent='CONNECTED · '+d;await renderCaptainDailyGuidance();
+ // Only active insights belong in the member-facing briefing; resolved history remains in the database.
+ async function loadBriefing(){const d=istDate(),key=currentMember+'|'+d;if(!briefingCache.has(key)){const {data,error}=await sb.rpc('rl_generate_member_briefing',{p_date:d});if(error)throw error;briefingCache.add(key);}
+  const {data,error}=await sb.from('member_progress_insights').select('id,member_id,insight_date,insight_type,priority,title,message,source_table,source_reference,is_read,created_at').eq('member_id',currentMember).eq('insight_date',d).eq('status','Active').order('priority',{ascending:true}).order('created_at',{ascending:false});if(error)throw error;
+  const card=panelByTitle($pi('memberPersonalIntelligence'),'07.2 · Daily Briefing');if(!card)return;const old=card.querySelector('.rl33-pi-list');if(old)old.remove();const list=document.createElement('div');list.className='rl33-pi-list';list.innerHTML=data?.length?data.map(x=>`<div class="rl33-pi-row"><div><b>${safePi(x.title)}</b><div class="rl33-pi-muted">${safePi(x.insight_type)} · ${safePi(x.priority)} · ${dateLabel(x.insight_date)}</div><div>${safePi(x.message)}</div></div>${statusChip(x.is_read?'Read':'New')}</div>`).join(''):'<div class="rl33-pi-empty">No briefing insights for today. The briefing generator ran successfully; no new insight records were returned for this date.</div>';card.appendChild(list);const b=card.querySelector('.rl33-pi-pending');if(b)b.textContent='CONNECTED · '+d;await renderCaptainDailyGuidance();
  }
- function resolveInsightTarget(referenceKey,title,message,targets){const key=String(referenceKey??'').trim(),text=[title||'',message||''].join(' ').toLowerCase();if(key){const byId=(targets||[]).find(t=>String(t.id)===key);if(byId)return byId;}return (targets||[]).find(t=>t.title&&text.includes(String(t.title).toLowerCase()))||null;}
+ function resolveInsightTarget(referenceKey,title,message,targets){const key=String(referenceKey??'').trim(),match=key.match(/^target:(\d+)$/),text=[title||'',message||''].join(' ').toLowerCase();if(match){const byId=(targets||[]).find(t=>String(t.id)===match[1]);if(byId)return byId;}return (targets||[]).find(t=>t.title&&text.includes(String(t.title).toLowerCase()))||null;}
  async function loadProgress(){
   const [w,i]=await Promise.all([
    sb.from('member_weekly_progress').select('member_id,week_start,reports_submitted,total_study_minutes,total_screen_minutes,total_targets_completed,average_report_score').eq('member_id',currentMember).order('week_start',{ascending:false}).limit(8),
-   sb.from('member_progress_insights').select('id,insight_date,insight_type,priority,title,message,is_read,source_table,source_reference').eq('member_id',currentMember).order('insight_date',{ascending:false}).order('created_at',{ascending:false}).limit(30)
+   sb.from('member_progress_insights').select('id,insight_date,insight_type,priority,title,message,is_read,source_table,source_reference').eq('member_id',currentMember).eq('status','Active').order('insight_date',{ascending:false}).order('created_at',{ascending:false}).limit(30)
   ]);
   if(w.error)throw w.error;if(i.error)throw i.error;
   const card=panelByTitle($pi('memberPersonalIntelligence'),'07.3 · Weekly Progress');if(!card)return;
@@ -5960,12 +5956,13 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
   const max=Math.max(1,...current.flatMap(x=>[Number(x.total_study_minutes)||0,Number(x.total_screen_minutes)||0]));
   host.innerHTML=`<div class="rl33-admin-kpis">${kpis.map((k,i)=>`<div class="rl33-admin-kpi"><small>${k[0]}</small><strong>${k[1]}</strong><span>${k[2]}</span></div>`).join('')}</div><div class="rl33-admin-chart"><div class="rl33-admin-chart-head"><b>Member-wise Study vs Screen Time</b><span>Latest verified weekly record · minutes</span></div><div class="rl33-admin-legend"><span><i class="study"></i>Study</span><span><i class="screen"></i>Screen</span></div>${current.length?current.map(x=>{const sm=Number(x.total_study_minutes)||0,sc=Number(x.total_screen_minutes)||0;return `<div class="rl33-admin-member-chart"><div class="rl33-admin-member-label"><b>${safePi(memberName(x.member_id))}</b><small>${dateLabel(x.week_start)}</small></div><div class="rl33-admin-barline"><span>Study</span><div><i class="study" style="width:${sm/max*100}%"></i></div><b>${sm}m</b></div><div class="rl33-admin-barline"><span>Screen</span><div><i class="screen" style="width:${sc/max*100}%"></i></div><b>${sc}m</b></div><div class="rl33-admin-member-metrics">Score <b>${x.average_report_score??'—'}/10</b> · Targets completed <b>${Number(x.total_targets_completed)||0}</b> · Reports <b>${Number(x.reports_submitted)||0}</b></div></div>`}).join(''):'<div class="rl33-pi-empty">No weekly progress records found.</div>'}</div><div class="rl33-admin-member-table"><h4>Member Performance & Target Status</h4>${current.length?current.map(x=>{const mt=targets.filter(z=>z.member_id===x.member_id),md=mt.filter(z=>z.execution_status==='Completed').length,mp=mt.length?Math.round(md/mt.length*100):0,score=Number(x.average_report_score),scorePct=Number.isFinite(score)?Math.max(0,Math.min(100,score*10)):0;const state=mt.length&&md===mt.length?'On Track':md?'In Progress':'Needs Attention';return `<div class="rl33-admin-performance-row"><div class="rl33-admin-performance-top"><b>${safePi(memberName(x.member_id))}</b><span class="rl33-admin-status ${state==='On Track'?'good':state==='In Progress'?'mid':'watch'}">${state}</span></div><div class="rl33-admin-progress-label"><span>Target completion</span><b>${mt.length?md+'/'+mt.length+' · '+mp+'%':'No active targets'}</b></div><div class="rl33-admin-progress-track"><i style="width:${mp}%"></i></div><div class="rl33-admin-progress-label"><span>Average report score</span><b>${x.average_report_score??'—'}/10</b></div><div class="rl33-admin-progress-track score"><i style="width:${scorePct}%"></i></div></div>`}).join(''):'<div class="rl33-pi-empty">No member performance rows available.</div>'}</div>`;
 }
- async function loadCaptainInsights(){const {data,error}=await sb.from('member_progress_insights').select('id,member_id,insight_date,insight_type,priority,title,message,is_read').order('insight_date',{ascending:false}).order('created_at',{ascending:false}).limit(150);if(error)throw error;const host=$pi('rl33CaptainProgress');const section=document.createElement('div');section.innerHTML='<h4 style="margin:18px 0 8px;color:#641d38">Member Improvement Insights</h4><div id="rl33CaptainInsightRows" class="rl33-pi-list"></div>';host.appendChild(section);$pi('rl33CaptainInsightRows').innerHTML=data?.length?data.map(x=>`<div class="rl33-pi-row"><div><b>${safePi(memberName(x.member_id))} · ${safePi(x.title)}</b><div>${safePi(x.message)}</div><div class="rl33-pi-muted">${dateLabel(x.insight_date)} · ${safePi(x.insight_type)} · ${safePi(x.priority)}</div></div>${statusChip(x.is_read?'Read':'New')}</div>`).join(''):'<div class="rl33-pi-empty">No improvement insights recorded.</div>'}
+ // Captain improvement panel intentionally shows actionable Active insights only.
+ async function loadCaptainInsights(){const {data,error}=await sb.from('member_progress_insights').select('id,member_id,insight_date,insight_type,priority,title,message,is_read,source_reference').eq('status','Active').order('insight_date',{ascending:false}).order('created_at',{ascending:false}).limit(150);if(error)throw error;const rows=data||[],targetIds=[...new Set(rows.map(x=>String(x.source_reference||'').match(/^target:(\d+)$/)?.[1]).filter(Boolean))];let liveTargets=[];if(targetIds.length){const t=await sb.from('member_targets').select('id,execution_status').in('id',targetIds);if(t.error)throw t.error;liveTargets=t.data||[]}const visible=rows.filter(x=>{const m=String(x.source_reference||'').match(/^target:(\d+)$/);if(!m)return true;const t=liveTargets.find(y=>String(y.id)===m[1]);return !t||!['completed','cancelled'].includes(String(t.execution_status||'').toLowerCase())});const host=$pi('rl33CaptainProgress');const section=document.createElement('div');section.innerHTML='<h4 style="margin:18px 0 8px;color:#641d38">Member Improvement Insights</h4><div id="rl33CaptainInsightRows" class="rl33-pi-list"></div>';host.appendChild(section);$pi('rl33CaptainInsightRows').innerHTML=visible.length?visible.map(x=>`<div class="rl33-pi-row"><div><b>${safePi(memberName(x.member_id))} · ${safePi(x.title)}</b><div>${safePi(x.message)}</div><div class="rl33-pi-muted">${dateLabel(x.insight_date)} · ${safePi(x.insight_type)} · ${safePi(x.priority)}</div></div>${statusChip(x.is_read?'Read':'New')}</div>`).join(''):'<div class="rl33-pi-empty">No active improvement insights recorded.</div>'}
  async function loadCaptainReviews(){const {data,error}=await sb.from('member_weekly_reviews').select('id,member_id,week_start,week_end,achievements,difficulties,improvement_plan,self_rating,reflection,submitted_at').order('week_start',{ascending:false}).limit(100);if(error)throw error;$pi('rl33CaptainReviews').innerHTML=data?.length?data.map(x=>`<div class="rl33-pi-row"><div><b>${safePi(memberName(x.member_id))} · ${dateLabel(x.week_start)} – ${dateLabel(x.week_end)}</b><div>${safePi(x.achievements||'—')}</div><div class="rl33-pi-muted">Difficulties: ${safePi(x.difficulties||'—')} · Plan: ${safePi(x.improvement_plan||'—')} · Rating ${x.self_rating??'—'}</div></div></div>`).join(''):'<div class="rl33-pi-empty">No weekly reviews submitted.</div>'}
  async function loadCaptainAchievements(){const {data,error}=await sb.from('member_achievements').select('id,member_id,achievement_title,achievement_description,achievement_type,achieved_on').order('achieved_on',{ascending:false}).limit(100);if(error)throw error;$pi('rl33CaptainAchievements').innerHTML=data?.length?data.map(x=>`<div class="rl33-pi-row"><div><b>${safePi(memberName(x.member_id))} · ${safePi(x.achievement_title)}</b><div class="rl33-pi-muted">${safePi(x.achievement_type)} · ${dateLabel(x.achieved_on)}</div><div>${safePi(x.achievement_description||'')}</div></div></div>`).join(''):'<div class="rl33-pi-empty">No achievements recorded.</div>'}
  async function loadCaptainAlerts(){const {data,error}=await sb.from('rl33_captain_accountability').select('id,member_id,full_name,alert_type,title,message,reference_date,status,created_at,reviewed_at').order('reference_date',{ascending:false}).limit(150);if(error)throw error;const el=$pi('rl33CaptainAlerts');if(!el)return;el.innerHTML=data?.length?data.map(x=>`<div class="rl33-pi-row"><div><b>${safePi(x.full_name||memberName(x.member_id))} · ${safePi(x.title)}</b><div>${safePi(x.message)}</div><div class="rl33-pi-muted">${safePi(x.alert_type)} · ${dateLabel(x.reference_date)} · ${safePi(x.status)}</div></div><div><select data-alert-status="${x.id}"><option ${x.status==='Open'?'selected':''}>Open</option><option ${x.status==='Reviewed'?'selected':''}>Reviewed</option><option ${x.status==='Resolved'?'selected':''}>Resolved</option></select><button class="btn light" data-alert-save="${x.id}" type="button">Save</button></div></div>`).join(''):'<div class="rl33-pi-empty">No accountability alerts.</div>';el.querySelectorAll('[data-alert-save]').forEach(b=>b.onclick=async()=>{const id=Number(b.dataset.alertSave),status=el.querySelector(`[data-alert-status="${id}"]`).value;b.disabled=true;try{const {data,error}=await sb.rpc('rl33_review_accountability_alert',{p_alert_id:id,p_new_status:status});if(error)throw error;if(data!==true)throw new Error('Alert status change was not confirmed.');await loadCaptainAlerts();setMsg('rl33CaptainAlertMsg','Alert status updated.')}catch(e){setMsg('rl33CaptainAlertMsg',e.message,true)}finally{b.disabled=false}})}
  function fillCaptainMembers(){const sel=$pi('rl33CaptainMember');if(!sel)return;sel.innerHTML='<option value="">Select member</option>'+(D.members||[]).map(m=>`<option value="${safePi(m.id)}">${safePi(m.full_name)} · ${safePi(m.id)}</option>`).join('')}
- async function generateCaptainBriefing(){try{adminOnly();const id=$pi('rl33CaptainMember').value,d=$pi('rl33CaptainBriefDate').value;if(!id||!d)throw new Error('Select a member and date.');if(dateOnlyMs(d)>dateOnlyMs(istDate()))throw new Error('Future briefing dates are not allowed.');const {data,error}=await sb.rpc('rl_admin_generate_member_briefing',{p_member_id:id,p_date:d});if(error)throw error;setMsg('rl33CaptainBriefMsg',`Briefing processed. ${data?.new_insights_created??0} new insights created for ${dateLabel(d)}.`);const q=await sb.from('member_progress_insights').select('id,insight_date,insight_type,priority,title,message,is_read').eq('member_id',id).eq('insight_date',d).order('created_at',{ascending:false});if(q.error)throw q.error;$pi('rl33CaptainBriefRows').innerHTML=q.data?.length?q.data.map(x=>`<div class="rl33-pi-row"><div><b>${safePi(x.title)}</b><div>${safePi(x.message)}</div><div class="rl33-pi-muted">${safePi(x.insight_type)} · ${safePi(x.priority)}</div></div></div>`).join(''):'<div class="rl33-pi-empty">No insight rows for this member/date.</div>'}catch(e){setMsg('rl33CaptainBriefMsg',e.message,true)}}
+ async function generateCaptainBriefing(){try{adminOnly();const id=$pi('rl33CaptainMember').value,d=$pi('rl33CaptainBriefDate').value;if(!id||!d)throw new Error('Select a member and date.');if(dateOnlyMs(d)>dateOnlyMs(istDate()))throw new Error('Future briefing dates are not allowed.');const {data,error}=await sb.rpc('rl_admin_generate_member_briefing',{p_member_id:id,p_date:d});if(error)throw error;setMsg('rl33CaptainBriefMsg',`Briefing processed. ${data?.new_insights_created??0} new insights created for ${dateLabel(d)}.`);const q=await sb.from('member_progress_insights').select('id,insight_date,insight_type,priority,title,message,is_read').eq('member_id',id).eq('insight_date',d).eq('status','Active').order('created_at',{ascending:false});if(q.error)throw q.error;$pi('rl33CaptainBriefRows').innerHTML=q.data?.length?q.data.map(x=>`<div class="rl33-pi-row"><div><b>${safePi(x.title)}</b><div>${safePi(x.message)}</div><div class="rl33-pi-muted">${safePi(x.insight_type)} · ${safePi(x.priority)}</div></div></div>`).join(''):'<div class="rl33-pi-empty">No insight rows for this member/date.</div>'}catch(e){setMsg('rl33CaptainBriefMsg',e.message,true)}}
  async function generateCaptainAlerts(){try{adminOnly();const d=$pi('rl33CaptainAlertDate').value;if(!d||dateOnlyMs(d)>=dateOnlyMs(istDate()))throw new Error('Select a past IST date. Today and future dates cannot be finalized.');const {data,error}=await sb.rpc('rl_generate_accountability_alerts',{p_date:d});if(error)throw error;setMsg('rl33CaptainAlertMsg',`Generation complete for ${dateLabel(d)}. Target notices: ${data?.target_notices_created??0}; missing reports: ${data?.missing_report_notices_created??0}; test notices: ${data?.test_notices_created??0}.`);await loadCaptainAlerts()}catch(e){setMsg('rl33CaptainAlertMsg',e.message,true)}}
  function renderRegister(){const el=$pi('rl33CaptainRegister');if(el)el.innerHTML=[['Goals','member_personal_goals · member_goal_countdown · rl33_complete_personal_goal','READ TESTED · ACTION WIRED'],['Briefing','rl_generate_member_briefing · rl_admin_generate_member_briefing','RPC WIRED · NOT ACTION-TESTED'],['Progress','member_progress_insights · member_weekly_progress','READ TESTED'],['Reviews','member_weekly_reviews · rl33_validate_weekly_review trigger','READ TESTED · INSERT WIRED'],['Achievements','member_achievements','READ TESTED · READ ONLY'],['Notices','rl33_member_notice_board · rl33_mark_system_notice_read','READ TESTED · RPC WIRED'],['Settings','member_dashboard_settings','READ / WRITE WIRED'],['Private contacts','member_private_contacts (member RLS; admin RLS)','PHASE 2 RLS FLOW'],['Captain oversight','rl33_captain_accountability · rl33_review_accountability_alert','READ TESTED · RPC WIRED'],['Generation','rl_generate_accountability_alerts (manual admin action only)','MANUAL RPC WIRED']].map(x=>`<div class="rl33-pi-row"><b>${x[0]}</b><span>${safePi(x[1])}</span>${statusChip(x[2])}</div>`).join('')}
  const originalLoadMember=loadMember;loadMember=async function(id){await originalLoadMember(id);try{memberLoadedFor='';await initMember()}catch(e){console.error('RL-33 Personal Intelligence member integration:',e)}};
@@ -6037,19 +6034,16 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
  function sessionSummary(rows){
   const all=rows||[];return {sessions_started:all.length,sessions_completed:all.filter(x=>x.status==='completed').length,sessions_incomplete:all.filter(x=>x.status==='incomplete').length,study_minutes:Math.round(all.filter(x=>x.status==='completed').reduce((a,x)=>a+(Number(x.elapsed_seconds)||0),0)/60)};
  }
- async function renderMemberPending(report){
+ function renderMemberPending(report){
   const portal=$('memberPortal');if(!portal)return;
   let box=$('rlMemberTargetNotice');if(!box){box=document.createElement('section');box.id='rlMemberTargetNotice';box.className='rl-member-pending-targets';const anchor=$('memberEvents')||$('memberReviewSection');if(anchor)anchor.parentElement.insertBefore(box,anchor);}
-  if(report?.status!=='Approved'){box.style.display='none';return;}
-  // report.target_details is only a submission-time snapshot. Current target status always comes from member_targets.
-  const {data,error}=await sb.from('member_targets').select('id,title,execution_status,review_status,target_date').eq('member_id',currentMember).eq('target_date',report.report_date).order('id');
-  if(error){box.style.display='block';box.innerHTML=`<h3>Official Notice Board · Daily Report · ${esc(report.report_date)}</h3><p>Daily report approved. Live target status could not be loaded: ${esc(error.message)}. Refresh to retry.</p>`;return;}
-  const list=data||[];if(!list.length){box.style.display='none';return;}
-  const pending=list.filter(x=>!['Completed','Cancelled'].includes(x.execution_status));
-  box.style.display='block';box.innerHTML=`<h3>Official Notice Board · Captain's Daily Report · ${esc(report.report_date)}</h3><p>Your daily report has been approved. Target completion below is taken from the live official target register.</p><ul>${list.map(x=>`<li><b>${esc(x.title)}</b> — ${x.execution_status==='Completed'?'Completed':esc(x.execution_status||'Pending')}${x.review_status&&x.review_status!=='Not Required'?' · '+esc(x.review_status):''}</li>`).join('')}</ul>${pending.length?`<b>${pending.length} target(s) still require target-level completion approval.</b>`:'<b>All assigned targets are officially completed.</b>'}`;
+  const list=Array.isArray(report?.target_details)?report.target_details:[];
+  if(report?.status!=='Approved'||!list.length){box.style.display='none';return;}
+  const pending=list.filter(x=>x.status!=='completed');
+  box.style.display='block';box.innerHTML=`<h3>Official Notice Board · Captain's Target Review · ${esc(report.report_date)}</h3><p>Your daily report has been approved. Follow the target-wise status below.</p><ul>${list.map(x=>`<li><b>${esc(x.title)}</b> — ${x.status==='completed'?'Completed':'Pending · '+esc(x.reason||'Please complete this target')}</li>`).join('')}</ul>${pending.length?'<b>Action required:</b> Complete the pending targets and discuss the carry-forward plan with the Captain.':'<b>All assigned targets were marked completed.</b>'}`;
  }
  const originalLoadMember=loadMember;
- loadMember=async function(id){await originalLoadMember(id);mountTargetReport();renderTargetInputs();let approved=(D.reports||[]).filter(x=>x.report_date===today()&&x.status==='Approved').sort((a,b)=>String(b.approved_at||'').localeCompare(String(a.approved_at||'')))[0];await renderMemberPending(approved);};
+ loadMember=async function(id){await originalLoadMember(id);mountTargetReport();renderTargetInputs();let approved=(D.reports||[]).filter(x=>x.report_date===today()&&x.status==='Approved').sort((a,b)=>String(b.approved_at||'').localeCompare(String(a.approved_at||'')))[0];renderMemberPending(approved);};
  const originalDailySubmit=$('dailyForm').onsubmit;
  $('dailyForm').onsubmit=async function(e){
   e.preventDefault();
@@ -6686,6 +6680,75 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
  document.addEventListener('DOMContentLoaded',()=>{memberPanel();adminPanel()});
 })();
 </script>
+
+<style id="rl33-target-submit-fix-style">
+#rl33TodayTargetReview{margin-top:14px;padding:16px;border:1px solid #d8bd91;border-radius:16px;background:linear-gradient(145deg,#fffdf9,#fff5f7);box-shadow:0 8px 22px #3513260c}
+#rl33TodayTargetReview h3{margin:0 0 6px;color:#54203a;font-size:16px}
+#rl33TodayTargetReview .rl33-fix-intro{margin:0 0 12px;color:#78636d;font-size:12px;line-height:1.55}
+.rl33-fix-target{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #eadde0}
+.rl33-fix-target:first-of-type{border-top:0}
+.rl33-fix-target strong{display:block;color:#492037;font-size:13px}
+.rl33-fix-target small{display:block;color:#796b72;margin-top:3px;font-size:11px}
+.rl33-fix-submit{border:0;border-radius:9px;padding:9px 12px;background:#54203a;color:#fff;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap}
+.rl33-fix-submit:disabled{opacity:.55;cursor:not-allowed}
+.rl33-fix-state{font-size:11px;font-weight:800;color:#775a35;white-space:nowrap}
+@media(max-width:600px){.rl33-fix-target{align-items:flex-start;flex-direction:column}.rl33-fix-submit{width:100%}}
+</style>
+<script id="rl33-target-submit-fix-v1">
+(()=>{
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const todayKey=()=>new Date().toLocaleDateString('en-CA');
+ let busy=false;
+ function panel(){
+  const host=$('memberTargetsSection'); if(!host||$('rl33TodayTargetReview'))return;
+  const box=document.createElement('section'); box.id='rl33TodayTargetReview';
+  box.innerHTML='<h3>Submit Today’s Targets for Captain Review</h3><p class="rl33-fix-intro">A completed and Captain-approved study session is evidence. Submit the target separately so it appears in the Captain’s review desk. Only Captain approval marks it Completed.</p><div id="rl33TodayTargetReviewRows">Loading target review status…</div>';
+  host.appendChild(box);
+ }
+ async function refresh(){
+  panel(); const host=$('rl33TodayTargetReviewRows');
+  if(!host||typeof currentMember==='undefined'||!currentMember||typeof sb==='undefined')return;
+  const day=todayKey();
+  const targets=((typeof D!=='undefined'&&D.targets)||[]).filter(t=>String(t.member_id)===String(currentMember)&&String(t.target_date)===day);
+  if(!targets.length){host.innerHTML='<div class="rl33-fix-state">No targets assigned for today.</div>';return;}
+  const ids=targets.map(t=>String(t.id));
+  const [sessRes,reviewRes]=await Promise.all([
+   sb.from('member_study_sessions').select('id,target_id,status,approval_status,ended_at').eq('member_id',currentMember).in('target_id',ids).eq('status','completed').not('ended_at','is',null),
+   sb.from('rl33_target_reviews').select('id,target_id,status').eq('member_id',currentMember).in('target_id',ids).order('created_at',{ascending:false})
+  ]);
+  if(sessRes.error){host.innerHTML='<div class="rl33-fix-state">Could not load session evidence: '+esc(sessRes.error.message)+'</div>';return;}
+  if(reviewRes.error){host.innerHTML='<div class="rl33-fix-state">Apply the companion SQL migration first: '+esc(reviewRes.error.message)+'</div>';return;}
+  const evidence=new Set((sessRes.data||[]).filter(x=>x.approval_status==='Approved').map(x=>String(x.target_id)));
+  const latest={}; (reviewRes.data||[]).forEach(x=>{if(!latest[String(x.target_id)])latest[String(x.target_id)]=x;});
+  host.innerHTML=targets.map(t=>{
+   const id=String(t.id), rv=latest[id], done=String(t.execution_status).toLowerCase()==='completed';
+   let state='',button='';
+   if(done){state='Completed · Captain approved';}
+   else if(rv&&rv.status==='Submitted'){state='Submitted · Awaiting Captain decision';}
+   else if(rv&&rv.status==='Awaiting Member'){state='Awaiting member submission';}
+   else if(rv&&rv.status==='Rejected'){state='Rejected · Contact Captain';}
+   else if(!evidence.has(id)){state='Study session approval required';}
+   else {state=rv&&rv.status==='Returned'?'Returned · Ready to resubmit':'Session approved · Ready to submit';button=`<button class="rl33-fix-submit" ${busy?'disabled':''} onclick="rl33SubmitTodayTarget('${esc(id)}')">${rv&&rv.status==='Returned'?'Resubmit for Review':'Submit for Review'}</button>`;}
+   return `<div class="rl33-fix-target"><div><strong>${esc(t.title)}</strong><small>${esc(t.execution_status||'—')} · ${esc(t.review_status||'Not Required')}</small></div><div>${button||`<span class="rl33-fix-state">${esc(state)}</span>`}</div></div>`;
+  }).join('');
+ }
+ window.rl33SubmitTodayTarget=async targetId=>{
+  if(busy)return; busy=true; await refresh();
+  const {data,error}=await sb.rpc('rl33_member_submit_assigned_target_review',{p_target_id:String(targetId),p_member_note:null});
+  busy=false;
+  if(error){alert('Could not submit target for Captain review: '+error.message);await refresh();return;}
+  alert('Target submitted successfully. It is now waiting in the Captain’s Target Review Desk.');
+  await refresh();
+  if(typeof loadMember==='function'&&currentMember){try{await loadMember(currentMember);}catch(e){console.warn(e)}}
+ };
+ const previousLoadMember=window.loadMember;
+ if(typeof previousLoadMember==='function')window.loadMember=async function(id){await previousLoadMember(id);await refresh();};
+ document.addEventListener('DOMContentLoaded',()=>{panel();refresh().catch(e=>console.warn('Target review panel:',e));});
+ setTimeout(()=>refresh().catch(e=>console.warn('Target review panel:',e)),1200);
+})();
+</script>
+
 </body></html>
 
 <style id="rl33-progress-board-premium">
