@@ -1499,7 +1499,7 @@ body{background:radial-gradient(ellipse at 90% 0%,#f4dfe6 0,transparent 32%),lin
 .rl-premium-table td{padding:14px 15px;color:#493443;font-size:12px;border-bottom:1px solid #f2e8e9}.rl-premium-table tbody tr:last-child td{border-bottom:0}
 .rl-date-empty{text-align:center!important;color:#987f8a!important;padding:22px!important;font-style:italic}
 .rl-date-foot{display:flex;justify-content:space-between;gap:12px;padding:11px 16px;background:#fcf7f1;border-top:1px solid #f0e4df;color:#9a7d70;font-size:9px;letter-spacing:.07em}
-.rl-schedule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}.rl-secondary-date-card{margin:0}.rl-secondary-date-card .rl-date-card-head{min-height:125px}
+.rl-schedule-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:16px;width:100%}.rl-secondary-date-card{margin:0;width:100%;min-width:0}.rl-secondary-date-card .rl-date-card-head{min-height:125px}.rl-schedule-grid>.rl-date-card{width:100%;min-width:0}.rl-schedule-grid .rl-date-table-wrap{width:100%;min-width:0}
 .rl-date-icon.gold-icon{background:#f8efd9;color:#89652a}.rl-events-card{margin-top:2px}
 .rl-events-head{align-items:center;background:linear-gradient(110deg,#fffdfa,#f8edf0)}.rl-event-mark{min-width:68px;padding:0 10px;background:linear-gradient(135deg,#4d1937,#8a365b);color:#f4d99b}
 .rl-event-list{display:grid;gap:12px;padding:18px}.rl-event-empty{display:grid;gap:5px;text-align:center;padding:25px 12px;border:1px dashed #dfc9ce;border-radius:15px;background:#fffaf8;color:#775c69}.rl-event-empty span{font-size:12px;color:#9a818b}
@@ -5899,7 +5899,8 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
  }
  async function saveGoal(){const title=$pi('rl33PiGoalTitle')?.value.trim(),target=$pi('rl33PiGoalDate')?.value;if(!title||!target)return setMsg('rl33PiGoalMsg','Enter a goal title and target date.',true);if(dateOnlyMs(target)<dateOnlyMs(istDate()))return setMsg('rl33PiGoalMsg','Choose today or a future target date.',true);const payload={goal_title:title,goal_description:$pi('rl33PiGoalDescription')?.value.trim()||null,category:$pi('rl33PiGoalCategory')?.value.trim()||'Personal',target_date:target};const editId=$pi('rl33PiSaveGoal').dataset.editId;try{let q;if(editId)q=await sb.from('member_personal_goals').update(payload).eq('id',Number(editId)).eq('member_id',currentMember).select('id').maybeSingle();else q=await sb.from('member_personal_goals').insert({...payload,member_id:currentMember,start_date:istDate(),status:'Active'}).select('id').single();if(q.error)throw q.error;if(!q.data)throw new Error('No goal record was saved. Check your database permissions.');delete $pi('rl33PiSaveGoal').dataset.editId;$pi('rl33PiSaveGoal').textContent='Save Goal';$pi('rl33PiGoalTitle').value='';$pi('rl33PiGoalDescription').value='';setMsg('rl33PiGoalMsg',editId?'Goal updated.':'Goal saved successfully.');await loadGoals()}catch(e){setMsg('rl33PiGoalMsg',e.message,true)}}
  function captainGuidanceBlock(title,metric,message,kind='note'){
-  return `<div class="rl33-pi-row rl33-captain-guidance ${kind}"><div><b>${safePi(title)} <span class="rl33-captain-metric">${safePi(metric)}</span></b><div class="rl33-captain-message">${safePi(message)}</div></div></div>`;
+  const badgeClass=kind==='good'?'good':kind==='care'?'care':'note';
+  return `<div class="rl33-captain-guidance ${kind}"><div class="rl33-captain-guidance-label"><b>${safePi(title)}</b><span class="rl33-captain-metric ${badgeClass}">${safePi(metric)}</span></div><div class="rl33-captain-message">${safePi(message)}</div></div>`;
  }
  async function renderCaptainDailyGuidance(){
   const d=istDate(), card=panelByTitle($pi('memberPersonalIntelligence'),'07.2 · Daily Briefing');
@@ -5913,24 +5914,34 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
   const targets=tq.data||[], report=rq.data||null, sessions=sq.data||[];
   const completed=targets.filter(x=>x.execution_status==='Completed').length;
   const total=targets.length;
+  // A started, unfinished session is live execution even if the target row has not yet synced.
+  const activeSessionStatuses=new Set(['in_progress','in progress','active','running','paused']);
+  const liveTargetIds=new Set(sessions.filter(x=>!x.ended_at && x.started_at && activeSessionStatuses.has(String(x.status||'').toLowerCase())).map(x=>String(x.target_id)));
+  // Some deployments retain a generic status while the session is open; started_at + no ended_at is the fallback.
+  sessions.filter(x=>!x.ended_at && x.started_at && !['completed','cancelled','canceled','abandoned'].includes(String(x.status||'').toLowerCase())).forEach(x=>liveTargetIds.add(String(x.target_id)));
+  const inProgress=targets.filter(x=>!['Completed','Cancelled'].includes(x.execution_status)&&liveTargetIds.has(String(x.id))).length;
+  const notStarted=Math.max(0,total-completed-inProgress);
   const actualSeconds=sessions.filter(x=>x.status==='completed'&&x.ended_at).reduce((sum,x)=>sum+Math.max(0,Math.floor((new Date(x.ended_at)-new Date(x.started_at))/1000)-(Number(x.paused_seconds)||0)),0);
   const studyMins=report&&Number.isFinite(Number(report.study_minutes))?Number(report.study_minutes):Math.floor(actualSeconds/60);
   const screen=report&&Number.isFinite(Number(report.screen_minutes))?Number(report.screen_minutes):null;
   const pending=targets.filter(x=>!['Completed','Cancelled'].includes(x.execution_status));
-  const targetMsg=!total?'Aaj abhi koi target assign nahi hua. Captain se priorities confirm karke apna din plan kar lo.':completed===total?'Shabash! Aaj ke saare assigned targets complete hain. Apni progress ko note karo aur ab rest ya light revision choose kar sakte ho.':completed>0?`${completed} of ${total} targets complete ho chuke hain. Achhi shuruaat hai—ab ${pending.length} pending target mein se next priority choose karo.`:`Aaj ke ${total} targets abhi pending hain. Ek target se shuruaat karo; poora din ek saath solve karne ki zaroorat nahi.`;
-  const studyMsg=studyMins>0?`Aaj ${Math.floor(studyMins/60)}h ${studyMins%60}m study record hui hai. Focused sessions aur chhote breaks ke saath steady pace rakho.`:'Abhi aaj ka study time record nahi hua. Jab session complete karogi, actual time yahan update hoga.';
+  const targetMsg=!total?'Aaj abhi koi target assign nahi hua. Captain se priorities confirm karke apna din plan karo.':completed===total?'Shabash! Aaj ke saare assigned targets complete hain. Apni progress note karo aur ab rest ya light revision choose karo.':`${completed}/${total} completed · ${inProgress} in progress · ${notStarted} not started. ${inProgress?`Tumhara ${inProgress===1?'ek target':'target work'} abhi chal raha hai—session par focus rakho. `:''}${notStarted?`${notStarted} target abhi shuru nahi hue. Agla target apni priority ke hisaab se start karo.`:'Baaki kaam ko planned pace par continue rakho.'}`;
+  const studyMsg=studyMins>0?`Aaj ${Math.floor(studyMins/60)}h ${studyMins%60}m verified study time record hua hai. Focus banaye rakho aur beech-beech mein chhote breaks lete raho.`:liveTargetIds.size?'Aaj study session abhi chal raha hai. Completed session ka actual study time session finish hone par yahan update hoga.':'Aaj ka completed study time abhi record nahi hua. Session complete hote hi actual duration yahan update ho jayegi.';
   const screenMsg=screen===null?'Screen-time report abhi submit nahi hui. Report ke baad actual minutes aur guidance yahan dikhegi.':screen>240?'Aaj screen time kaafi zyada record hua hai. Zaroori kaam ke baad thoda screen-free break lena helpful rahega.':screen>180?'Screen time par nazar bani hui hai. Agle break mein phone side rakhkar aankhon aur mind ko rest do.':'Screen-time record manageable range mein hai. Isi awareness ko maintain rakho; balance important hai.';
-  const revisionMsg=report?report.revision_done?'Revision done mark hui hai—achha. Kal ke liye 10-minute quick recall note kar lena.':'Revision abhi complete mark nahi hui. Aaj possible ho toh short recap kar lo; consistency matters.':'Daily report ke baad revision status yahan reflect hoga.';
-  const englishMsg=report?report.english_practice?'English practice record hui hai. Roz ka chhota practice session confidence build karta hai.':'English practice abhi complete mark nahi hui. 10–15 minutes reading ya speaking practice se shuruaat kar sakti ho.':'English practice ka status daily report ke baad update hoga.';
-  const reportMsg=!report?'Aaj ki daily report abhi submit nahi hui. Din ke end par actual details ke saath submit karna.':report.status==='Approved'?'Captain ne aaj ki report approve kar di hai. Record updated hai—good work.':report.status==='Returned'?'Report revision ke liye return hui hai. Captain ke remark ko dekhkar correction submit karna.':'Report submit ho chuki hai aur Captain review ka wait hai.';
+  const revisionMsg=report?report.revision_done?'Revision done mark hui hai—achha. Kal ke liye 10-minute quick recall note kar lena.':'Revision abhi complete mark nahi hui. Aaj possible ho toh short recap kar lo; consistency matters.':'Daily report submit hone ke baad revision status yahan update hoga.';
+  const englishMsg=report?report.english_practice?'English practice record hui hai. Roz ka chhota practice session confidence build karta hai.':'English practice abhi complete mark nahi hui. 10–15 minutes reading ya speaking practice se shuruaat kar sakti ho.':'Daily report submit hone ke baad English practice ka status yahan update hoga.';
+  const reportMsg=!report?'Aaj ki daily report abhi submit nahi hui. Din ke end mein actual study, screen-time aur practice details ke saath report submit kar dena.':report.status==='Approved'?'Captain ne aaj ki report approve kar di hai. Record updated hai—good work.':report.status==='Returned'?'Report revision ke liye return hui hai. Captain ke remark ko dekhkar correction submit karna.':'Report submit ho chuki hai aur Captain review ka wait hai.';
   let box=card.querySelector('#rl33CaptainDailyGuidance');if(!box){box=document.createElement('div');box.id='rl33CaptainDailyGuidance';box.className='rl33-captain-guidance-wrap';card.appendChild(box)}
   const memberName=$('memName')?.textContent?.trim()||'Member';
-  box.innerHTML=`<div class="rl33-captain-head"><span>CAPTAIN'S DAILY GUIDANCE · ${safePi(memberName)}</span><b>${dateLabel(d)}</b></div><div class="rl33-captain-review-intro"><b>Daily Captain Review</b><p>${safePi(memberName)}, aaj ka review sirf recorded targets, completed sessions aur submitted report par based hai. Neeche har point ka status aur next action diya gaya hai.</p></div>${captainGuidanceBlock('Target Progress',`${completed}/${total} completed`,targetMsg,completed===total&&total?'good':'note')}${captainGuidanceBlock('Study Time',`${(studyMins/60).toFixed(1)} hours`,studyMsg)}${captainGuidanceBlock('Screen Time',screen===null?'Awaiting report':`${(screen/60).toFixed(1)} hours`,screenMsg,screen!==null&&screen>240?'care':'note')}${captainGuidanceBlock('Revision',report?(report.revision_done?'Done':'Pending'):'Awaiting report',revisionMsg)}${captainGuidanceBlock('English Practice',report?(report.english_practice?'Done':'Pending'):'Awaiting report',englishMsg)}${captainGuidanceBlock('Daily Report',report?report.status:'Not submitted',reportMsg)}`;
+  box.innerHTML=`<div class="rl33-captain-head"><span>CAPTAIN'S DAILY GUIDANCE · ${safePi(memberName)}</span><b>${dateLabel(d)}</b></div><div class="rl33-captain-review-intro"><b>Daily Captain Review</b><p>${safePi(memberName)}, aaj ka review sirf recorded targets, completed sessions aur submitted report par based hai. Neeche har point ka status aur next action diya gaya hai.</p></div>${captainGuidanceBlock('Target Progress',`${completed} completed · ${inProgress} in progress · ${notStarted} not started`,targetMsg,completed===total&&total?'good':'note')}${captainGuidanceBlock('Study Time',`${(studyMins/60).toFixed(1)} hours`,studyMsg)}${captainGuidanceBlock('Screen Time',screen===null?'Awaiting report':`${(screen/60).toFixed(1)} hours`,screenMsg,screen!==null&&screen>240?'care':'note')}${captainGuidanceBlock('Revision',report?(report.revision_done?'Done':'Pending'):'Awaiting report',revisionMsg)}${captainGuidanceBlock('English Practice',report?(report.english_practice?'Done':'Pending'):'Awaiting report',englishMsg)}${captainGuidanceBlock('Daily Report',report?report.status:'Not submitted',reportMsg)}`;
  }
  // Only active insights belong in the member-facing briefing; resolved history remains in the database.
  async function loadBriefing(){const d=istDate(),key=currentMember+'|'+d;if(!briefingCache.has(key)){const {data,error}=await sb.rpc('rl_generate_member_briefing',{p_date:d});if(error)throw error;briefingCache.add(key);}
   const {data,error}=await sb.from('member_progress_insights').select('id,member_id,insight_date,insight_type,priority,title,message,source_table,source_reference,is_read,created_at').eq('member_id',currentMember).eq('insight_date',d).eq('status','Active').order('priority',{ascending:true}).order('created_at',{ascending:false});if(error)throw error;
-  const card=panelByTitle($pi('memberPersonalIntelligence'),'07.2 · Daily Briefing');if(!card)return;const old=card.querySelector('.rl33-pi-list');if(old)old.remove();const list=document.createElement('div');list.className='rl33-pi-list';list.innerHTML=data?.length?data.map(x=>`<div class="rl33-pi-row"><div><b>${safePi(x.title)}</b><div class="rl33-pi-muted">${safePi(x.insight_type)} · ${safePi(x.priority)} · ${dateLabel(x.insight_date)}</div><div>${safePi(x.message)}</div></div>${statusChip(x.is_read?'Read':'New')}</div>`).join(''):'<div class="rl33-pi-empty">No briefing insights for today. The briefing generator ran successfully; no new insight records were returned for this date.</div>';card.appendChild(list);const b=card.querySelector('.rl33-pi-pending');if(b)b.textContent='CONNECTED · '+d;await renderCaptainDailyGuidance();
+  const [todayTargets,todaySessions]=await Promise.all([sb.from('member_targets').select('id,title,execution_status').eq('member_id',currentMember).eq('target_date',d),sb.from('member_study_sessions').select('target_id,status,started_at,ended_at,session_date').eq('member_id',currentMember).eq('session_date',d)]);if(todayTargets.error)throw todayTargets.error;if(todaySessions.error)throw todaySessions.error;
+  const liveIds=new Set((todaySessions.data||[]).filter(x=>x.target_id&&x.started_at&&!x.ended_at&&!['completed','cancelled','canceled','abandoned'].includes(String(x.status||'').toLowerCase())).map(x=>String(x.target_id)));
+  const liveInsightRows=(data||[]).filter(x=>{if(!/incomplete target|target incomplete/i.test(`${x.insight_type||''} ${x.title||''}`))return true;const m=String(x.source_reference||'').match(/^target:(\d+)$/);const target=m?(todayTargets.data||[]).find(t=>String(t.id)===m[1]):(todayTargets.data||[]).find(t=>String(x.message||'').includes(t.title));return !(target&&liveIds.has(String(target.id)));});
+  const card=panelByTitle($pi('memberPersonalIntelligence'),'07.2 · Daily Briefing');if(!card)return;const old=card.querySelector('.rl33-pi-list');if(old)old.remove();const list=document.createElement('div');list.className='rl33-pi-list';list.innerHTML=liveInsightRows.length?liveInsightRows.map(x=>`<div class="rl33-pi-row"><div><b>${safePi(x.title)}</b><div class="rl33-pi-muted">${safePi(x.insight_type)} · ${safePi(x.priority)} · ${dateLabel(x.insight_date)}</div><div>${safePi(x.message)}</div></div>${statusChip(x.is_read?'Read':'New')}</div>`).join(''):'<div class="rl33-pi-empty">No current reminders need attention. Targets with an active study session are shown as In Progress in the live review below.</div>';card.appendChild(list);const b=card.querySelector('.rl33-pi-pending');if(b)b.textContent='CONNECTED · '+d;await renderCaptainDailyGuidance();
  }
  function resolveInsightTarget(referenceKey,title,message,targets){const key=String(referenceKey??'').trim(),match=key.match(/^target:(\d+)$/),text=[title||'',message||''].join(' ').toLowerCase();if(match){const byId=(targets||[]).find(t=>String(t.id)===match[1]);if(byId)return byId;}return (targets||[]).find(t=>t.title&&text.includes(String(t.title).toLowerCase()))||null;}
  async function loadProgress(){
@@ -5956,7 +5967,7 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
   let summary=card.querySelector('#rl33ProgressSummary');if(!summary){summary=document.createElement('div');summary.id='rl33ProgressSummary';summary.className='rl33-progress-summary';graph?.after(summary)}
   if(summary)summary.innerHTML=newest?`<div class="rl33-progress-stat"><span>Latest week study</span><b>${fmt(newest.total_study_minutes)}</b><small>${trend('total_study_minutes')}</small></div><div class="rl33-progress-stat"><span>Latest week screen</span><b>${fmt(newest.total_screen_minutes)}</b><small>${trend('total_screen_minutes')}</small></div><div class="rl33-progress-stat"><span>Targets completed</span><b>${Number(newest.total_targets_completed)||0}</b><small>${Number(newest.reports_submitted)||0} reports submitted</small></div>`:'<div class="rl33-pi-empty">No weekly summary is available yet.</div>';
   const wrap=document.createElement('div');wrap.className='rl33-pi-list rl33-weekly-record-list';
-  wrap.innerHTML=`<div class="rl33-progress-subhead"><b>Weekly records</b><span>${weekly.length} records loaded</span></div>`+(weekly.length?weekly.map(x=>`<div class="rl33-week-record"><div class="rl33-week-record-date"><b>Week of ${dateLabel(x.week_start)}</b><span>WEEKLY</span></div><div class="rl33-week-record-metrics"><div><small>Reports</small><b>${Number(x.reports_submitted)||0}</b></div><div><small>Study</small><b>${fmt(x.total_study_minutes)}</b></div><div><small>Targets</small><b>${Number(x.total_targets_completed)||0}</b></div><div><small>Screen</small><b>${fmt(x.total_screen_minutes)}</b></div><div><small>Average report score</small><b>${x.average_report_score??'—'}</b></div></div></div>`).join(''):'<div class="rl33-pi-empty">No weekly progress records are available yet.</div>');
+  wrap.innerHTML=`<div class="rl33-progress-subhead"><b>Weekly records</b><span>${weekly.length} records loaded</span></div>`+(weekly.length?`<div class="rl33-weekly-table-wrap"><table class="rl33-weekly-table"><thead><tr><th>Week</th><th>Reports</th><th>Study Time</th><th>Targets</th><th>Screen Time</th><th>Average Report Score</th></tr></thead><tbody>${weekly.map(x=>`<tr><td> ${dateLabel(x.week_start)}${x.week_end?` – ${dateLabel(x.week_end)}`:''}</td><td>${Number(x.reports_submitted)||0}</td><td>${fmt(x.total_study_minutes)}</td><td>${Number(x.total_targets_completed)||0}</td><td>${fmt(x.total_screen_minutes)}</td><td>${x.average_report_score??'—'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="rl33-pi-empty">No weekly progress records are available yet.</div>');
   card.appendChild(wrap);
   const completedTargets=liveTargets.filter(x=>x.execution_status==='Completed');const incompleteTargets=liveTargets.filter(x=>!['Completed','Cancelled'].includes(x.execution_status));
   const insights=document.createElement('div');insights.className='rl33-progress-insights';insights.innerHTML=`<div class="rl33-progress-subhead"><b>Live target status</b><span>${liveTargets.length} targets checked</span></div><section class="rl33-live-target-group"><h4>Incomplete targets · ${incompleteTargets.length}</h4>${incompleteTargets.length?incompleteTargets.map(x=>`<div class="rl33-live-target-row"><b>${safePi(x.title)}</b><span>${safePi(x.execution_status||'Pending')} · ${dateLabel(x.target_date)}</span></div>`).join(''):'<p class="rl33-pi-empty">No incomplete targets.</p>'}</section><section class="rl33-live-target-group"><h4>Completed targets · ${completedTargets.length}</h4>${completedTargets.length?completedTargets.map(x=>`<div class="rl33-live-target-row completed"><b>${safePi(x.title)}</b><span>Completed · ${dateLabel(x.target_date)}</span></div>`).join(''):'<p class="rl33-pi-empty">No completed targets yet.</p>'}</section><div class="rl33-progress-subhead"><b>Active improvement insights</b><span>${ins.length} live-checked records</span></div>`+(ins.length?ins.map(x=>`<article class="rl33-insight-card"><div><span>${safePi(x.priority||'Insight')} · ${dateLabel(x.insight_date)}</span>${statusChip(x.is_read?'Read':'New')}</div><b>${safePi(x.title)}</b><p>${safePi(x.message)}</p></article>`).join(''):'<div class="rl33-pi-empty">No active improvement insights. Target-related alerts for targets already marked Completed are excluded from this view.</div>');
@@ -6808,46 +6819,86 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
 </script>
 
 
-<script id="rl33-unified-live-target-status-v1">
+<script id="rl33-unified-live-target-status-v2">
 (()=>{
  'use strict';
  const $=id=>document.getElementById(id);
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const day=()=>typeof today==='function'?today():new Date().toLocaleDateString('en-CA');
- let lastKey='',busy=false;
+ const day=()=>typeof today==='function'?today():(typeof istDate==='function'?istDate():new Date().toLocaleDateString('en-CA'));
+ let busy=false,lastSignature='';
+ const norm=v=>String(v??'').toLowerCase();
  async function syncLiveTargetStatus(){
-  if(busy||!window.sb||!window.currentMember||!window.D)return;
+  // sb/currentMember/D are top-level lexical bindings in this application, not necessarily window properties.
+  if(busy||typeof sb==='undefined'||typeof currentMember==='undefined'||!currentMember)return;
   busy=true;
   try{
-   const targets=(D.targets||[]).filter(t=>String(t.member_id)===String(currentMember)&&String(t.target_date)===String(day()));
-   if(!targets.length)return;
-   const ids=targets.map(t=>String(t.id));
-   const {data,error}=await sb.from('member_study_sessions').select('id,target_id,status,approval_status,started_at,ended_at,paused_seconds,pause_started_at').eq('member_id',currentMember).eq('session_date',day()).in('target_id',ids).order('started_at',{ascending:false});
-   if(error){console.warn('Live target status sync:',error.message);return;}
-   const sessions=data||[],latest={};sessions.forEach(x=>{const k=String(x.target_id);if(!latest[k])latest[k]=x;});
-   const key=targets.map(t=>{const x=latest[String(t.id)];return String(t.id)+':'+(x?.status||'none')+':'+(x?.approval_status||'')}).join('|');
-   if(key===lastKey)return;lastKey=key;
-   const statusFor=t=>{const x=latest[String(t.id)];if(String(t.execution_status||'').toLowerCase()==='completed')return 'Completed';if(x&&['active','paused'].includes(String(x.status).toLowerCase()))return 'In Progress';if(x&&x.status==='completed')return 'Session Completed · Awaiting Review';if(x&&x.status==='incomplete')return 'Incomplete';return t.execution_status||'Not Started';};
-   // Keep the client-side target snapshot aligned with the timer's authoritative session row.
-   targets.forEach(t=>{t.live_session_status=latest[String(t.id)]?.status||null;t.live_execution_status=statusFor(t)});
-   // Today's Targets cards: one status label everywhere, regardless of stale target snapshot.
+   const d=day();
+   const [tr,sr]=await Promise.all([
+    sb.from('member_targets').select('id,member_id,title,execution_status,review_status,target_date').eq('member_id',currentMember).eq('target_date',d).order('id'),
+    sb.from('member_study_sessions').select('id,target_id,status,approval_status,started_at,ended_at,paused_seconds,pause_started_at,session_date').eq('member_id',currentMember).eq('session_date',d).order('started_at',{ascending:false})
+   ]);
+   if(tr.error)throw tr.error;if(sr.error)throw sr.error;
+   const targets=tr.data||[],sessions=sr.data||[],latest={};
+   sessions.forEach(x=>{const k=String(x.target_id);if(x.target_id&&!latest[k])latest[k]=x;});
+   const statusFor=t=>{
+    const x=latest[String(t.id)],state=norm(x?.status),exec=norm(t.execution_status);
+    if(exec==='completed')return 'Completed';
+    if(state==='active')return 'In Progress';
+    if(state==='paused')return 'In Progress · Paused';
+    if(state==='completed')return 'Session Completed · Awaiting Captain Review';
+    if(state==='incomplete')return 'Session Incomplete';
+    return t.execution_status||'Not Started';
+   };
+   const signature=targets.map(t=>`${t.id}:${t.execution_status}:${latest[String(t.id)]?.status||'none'}:${latest[String(t.id)]?.id||''}`).join('|');
+   if(signature===lastSignature)return;lastSignature=signature;
+   // Keep any in-memory target collection current without depending on window.D.
+   if(typeof D!=='undefined'&&Array.isArray(D.targets))targets.forEach(t=>{const old=D.targets.find(x=>String(x.id)===String(t.id));if(old){old.live_session_status=latest[String(t.id)]?.status||null;old.live_execution_status=statusFor(t);}});
+   // Today's Targets: match by displayed title, with ordered fallback for legacy markup.
    const cards=[...document.querySelectorAll('#todayTargets .daily-target-card')];
-   targets.forEach((t,i)=>{const card=cards[i];if(!card)return;let state=card.querySelector('.rl33-unified-target-state');if(!state){state=document.createElement('small');state.className='rl33-unified-target-state target-duration';card.appendChild(state);}state.textContent=statusFor(t);});
-   // System Notices live target summary: active timer rows must never be labelled Not Started.
+   targets.forEach((t,i)=>{const card=cards.find(c=>c.textContent.includes(t.title))||cards[i];if(!card)return;let state=card.querySelector('.rl33-unified-target-state');if(!state){state=document.createElement('small');state.className='rl33-unified-target-state target-duration';card.appendChild(state);}state.textContent=statusFor(t);});
+   // System Notices: include live session status rather than stale execution_status alone.
    const noticeHost=$('rl33SystemNoticeList');
-   if(noticeHost){const groups=noticeHost.querySelectorAll('.rl33-live-target-group');const pending=targets.filter(t=>!['Completed','Cancelled'].includes(String(t.execution_status||'')));if(groups[0]){groups[0].innerHTML=`<h4>Incomplete targets · ${pending.length}</h4>`+(pending.length?pending.map(t=>`<div class="rl33-live-target-row"><b>${esc(t.title)}</b><span>${esc(statusFor(t))} · ${esc(t.target_date||day())}</span></div>`).join(''):'<p class="rl33-p2-empty">No incomplete targets.</p>');}}
-   // Target review panel: active and paused sessions are progress, not missing evidence.
+   if(noticeHost){const groups=noticeHost.querySelectorAll('.rl33-live-target-group');const pending=targets.filter(t=>!['completed','cancelled'].includes(norm(t.execution_status)));if(groups[0])groups[0].innerHTML=`<h4>Incomplete targets · ${pending.length}</h4>`+(pending.length?pending.map(t=>`<div class="rl33-live-target-row"><b>${esc(t.title)}</b><span>${esc(statusFor(t))} · ${esc(t.target_date||d)}</span></div>`).join(''):'<p class="rl33-p2-empty">No incomplete targets.</p>');}
+   // Submit for Captain Review: show active session as in progress, not missing evidence.
    const reviewHost=$('rl33TodayTargetReviewRows');
-   if(reviewHost){[...reviewHost.querySelectorAll('.rl33-fix-target')].forEach(row=>{const title=row.querySelector('strong')?.textContent;const t=targets.find(x=>String(x.title)===String(title));if(!t)return;const session=latest[String(t.id)],right=row.children[1];if(!right)return;const state=statusFor(t);if(session&&['active','paused'].includes(session.status)){right.innerHTML=`<span class="rl33-fix-state">${session.status==='paused'?'In Progress · Paused':'In Progress · Session Active'}</span>`;}else if(session?.status==='completed'&&String(t.execution_status||'').toLowerCase()!=='completed'){right.innerHTML=`<span class="rl33-fix-state">Session Completed · Awaiting Captain Review</span>`;}else if(session?.status==='incomplete'){right.innerHTML='<span class="rl33-fix-state">Session Incomplete</span>';}});}
-  }catch(e){console.warn('Unified target status refresh failed:',e)}finally{busy=false;}
+   if(reviewHost){[...reviewHost.querySelectorAll('.rl33-fix-target')].forEach(row=>{const title=row.querySelector('strong')?.textContent?.trim();const t=targets.find(x=>String(x.title).trim()===String(title));if(!t)return;const x=latest[String(t.id)],right=row.children[1];if(!right)return;const state=statusFor(t);if(x&&['active','paused'].includes(norm(x.status)))right.innerHTML=`<span class="rl33-fix-state">${esc(state)}</span>`;else if(x&&norm(x.status)==='completed'&&norm(t.execution_status)!=='completed')right.innerHTML='<span class="rl33-fix-state">Session Completed · Awaiting Captain Review</span>';else if(x&&norm(x.status)==='incomplete')right.innerHTML='<span class="rl33-fix-state">Session Incomplete</span>';else if(norm(t.execution_status)==='completed')right.innerHTML='<span class="rl33-fix-state">Completed · Captain Approved</span>';});}
+  }catch(e){console.warn('Unified live target status sync:',e?.message||e)}finally{busy=false;}
  }
- const oldLoad=window.loadMember;
- if(typeof oldLoad==='function')window.loadMember=async function(id){const r=await oldLoad(id);await syncLiveTargetStatus();return r;};
- document.addEventListener('DOMContentLoaded',()=>{syncLiveTargetStatus();setInterval(syncLiveTargetStatus,2500);});
- setTimeout(()=>{syncLiveTargetStatus();setInterval(syncLiveTargetStatus,2500);},1600);
+ // Run after member data and DOM are available; continue polling for timer changes.
+ const start=()=>{syncLiveTargetStatus();setInterval(syncLiveTargetStatus,3000);};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
  window.rl33RefreshUnifiedTargetStatuses=syncLiveTargetStatus;
 })();
 </script>
+
+
+<style id="rl33-requested-layout-refinements">
+/* School and RL-33 examination tables: full-width vertical stack */
+#memberPortal .rl-schedule-grid{grid-template-columns:minmax(0,1fr)!important;width:100%!important;align-items:stretch}
+#memberPortal .rl-schedule-grid>.rl-date-card{width:100%!important;max-width:none!important;min-width:0!important;grid-column:1/-1!important}
+#memberPortal .rl-schedule-grid .rl-date-table-wrap{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:auto!important}
+#memberPortal .rl-schedule-grid .rl-premium-table{width:100%!important;min-width:760px!important}
+/* Captain daily guidance: aligned two-column metric and guidance rows */
+#memberPortal .rl33-captain-guidance-wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+#memberPortal .rl33-captain-head,#memberPortal .rl33-captain-review-intro{grid-column:1/-1}
+#memberPortal .rl33-captain-guidance{display:grid;grid-template-columns:minmax(115px,.78fr) minmax(0,1.5fr);gap:12px;align-items:center;min-width:0;margin:0;padding:12px;border:1px solid #eadde5;border-radius:12px;background:#fff}
+#memberPortal .rl33-captain-guidance-label{display:grid;gap:7px;align-content:center;min-width:0}
+#memberPortal .rl33-captain-guidance-label>b{color:#55283c;font-size:12px;line-height:1.35}
+#memberPortal .rl33-captain-metric{display:inline-flex;width:max-content;max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:5px 8px;border-radius:999px;background:#f4edf1;color:#75445b;font-size:10px;font-weight:800;line-height:1.35}
+#memberPortal .rl33-captain-metric.good{background:#eaf5ed;color:#326a45}
+#memberPortal .rl33-captain-metric.care{background:#fff2e5;color:#94602d}
+#memberPortal .rl33-captain-message{margin:0;padding-left:12px;border-left:1px solid #eee1e7;color:#5f5360;font-size:12px;line-height:1.55;min-width:0}
+/* Weekly records: one readable, horizontally scrollable table */
+#memberPortal .rl33-weekly-record-list{min-width:0}
+#memberPortal .rl33-weekly-table-wrap{width:100%;max-width:100%;overflow-x:auto;border:1px solid #eadde5;border-radius:12px;background:#fff}
+#memberPortal .rl33-weekly-table{width:100%;min-width:760px;border-collapse:collapse;table-layout:auto}
+#memberPortal .rl33-weekly-table th{padding:12px 13px;text-align:left;background:#f5edf2;color:#63354d;font-size:10px;letter-spacing:.045em;white-space:nowrap;border-bottom:1px solid #eadde5}
+#memberPortal .rl33-weekly-table td{padding:12px 13px;text-align:left;color:#514352;font-size:12px;border-bottom:1px solid #f0e7eb;white-space:nowrap}
+#memberPortal .rl33-weekly-table tbody tr:nth-child(even){background:#fcf8fa}
+#memberPortal .rl33-weekly-table tbody tr:last-child td{border-bottom:0}
+@media(max-width:760px){#memberPortal .rl33-captain-guidance-wrap{grid-template-columns:1fr}#memberPortal .rl33-captain-guidance{grid-template-columns:minmax(105px,.72fr) minmax(0,1.4fr)} }
+@media(max-width:420px){#memberPortal .rl33-captain-guidance{grid-template-columns:1fr;gap:7px}#memberPortal .rl33-captain-message{padding:0;border-left:0}}
+</style>
 
 </body></html>
 
