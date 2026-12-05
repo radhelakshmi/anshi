@@ -3126,6 +3126,64 @@ html body #memberPortal #memberOverview h1 {
 @media(max-width:600px){.rl33-live-target-row{display:block}.rl33-live-target-row span{display:block;text-align:left;margin-top:4px}}
 </style>
 
+
+<style id="rl33-complete-layout-finishing-v1">
+:root{--rl-bg:#f4f1f3;--rl-card:#fffdfd;--rl-ink:#263449;--rl-muted:#586579;--rl-line:#e5dce1;--rl-wine:#4a1830;--rl-wine2:#702747;--rl-gold:#bd9652}
+body{background:linear-gradient(180deg,#f4f1f3 0%,#f8f6f5 48%,#f1eef1 100%);color:var(--rl-ink)}
+/* Consistent readable surfaces */
+#memberPortal,#memberPersonalIntelligence,.content{color:var(--rl-ink)}
+#memberPortal .card,#memberPersonalIntelligence .card,#memberPortal .rl33-pi-card,#memberPersonalIntelligence .rl33-pi-card{background:var(--rl-card);border:1px solid var(--rl-line);border-radius:18px;box-shadow:0 8px 24px rgba(48,22,36,.055)}
+#memberPortal h1,#memberPortal h2,#memberPortal h3,#memberPortal h4,#memberPersonalIntelligence h1,#memberPersonalIntelligence h2,#memberPersonalIntelligence h3,#memberPersonalIntelligence h4{color:#48243a;line-height:1.35}
+#memberPortal p,#memberPersonalIntelligence p,#memberPortal label,#memberPersonalIntelligence label{color:#4c596b}
+#memberPortal .muted,#memberPersonalIntelligence .muted,#memberPortal small,#memberPersonalIntelligence small{color:#657184}
+/* Each major intelligence section gets its own panel */
+#memberPersonalIntelligence .rl33-pi-card{padding:20px;margin:0 0 18px;position:relative;overflow:hidden}
+#memberPersonalIntelligence .rl33-pi-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#a94f73,#d4b16b)}
+#memberPersonalIntelligence .rl33-pi-card h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:21px;font-weight:700;color:#4b2038;margin:0 0 8px;padding:0 0 11px;border-bottom:1px solid #eee4e8}
+#memberPersonalIntelligence .rl33-pi-card>p{font-size:13px;line-height:1.65;margin:0 0 14px;color:#586477}
+#memberPersonalIntelligence .rl33-pi-grid{gap:16px}
+#memberPersonalIntelligence .rl33-pi-field{background:#fbf8f9;border:1px solid #e9dfe4;border-radius:13px;padding:13px}
+#memberPersonalIntelligence .rl33-pi-field label{display:block;font-weight:800;color:#493047;margin-bottom:8px}
+#memberPersonalIntelligence textarea,#memberPersonalIntelligence input,#memberPersonalIntelligence select{background:#fff;color:#263449;border:1px solid #d9cbd3;border-radius:10px;min-height:44px}
+#memberPersonalIntelligence textarea:focus,#memberPersonalIntelligence input:focus,#memberPersonalIntelligence select:focus{outline:3px solid rgba(177,91,127,.15);border-color:#a94f73}
+/* Live target and insight cards */
+#memberPortal .rl33-progress-insights{padding:16px;margin-top:16px;border:1px solid #e7dce2;border-radius:17px;background:#fffdfd;box-shadow:0 6px 20px rgba(48,22,36,.045)}
+#memberPortal .rl33-progress-subhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 2px 12px;margin:0 0 12px;border-bottom:1px solid #eee5e9;color:#49243a}
+#memberPortal .rl33-progress-subhead b{font-size:15px;color:#49243a}
+#memberPortal .rl33-live-target-group{margin:12px 0;padding:15px;background:#fbf9fa;border:1px solid #e7dfe3;border-radius:14px}
+#memberPortal .rl33-live-target-group h4{font-size:14px;padding-bottom:9px;border-bottom:1px solid #e9e1e5;color:#542940}
+#memberPortal .rl33-live-target-row{padding:12px 9px;border-top:1px solid #eee8eb;color:#263449;gap:14px}
+#memberPortal .rl33-live-target-row b{color:#263449;font-weight:750}
+#memberPortal .rl33-live-target-row span{color:#526174;font-weight:650;text-align:right}
+#memberPortal .rl33-live-target-row.completed{background:#edf7f1;border-radius:8px;margin:3px 0;border:0;padding:12px 9px}
+#memberPortal .rl33-insight-card{padding:16px;margin:11px 0;border:1px solid #e8dce2;border-left:4px solid #ad5a7b;border-radius:14px;background:#fff}
+#memberPortal .rl33-insight-card>div{margin-bottom:10px;color:#76536a}
+#memberPortal .rl33-insight-card>b{display:block;color:#263449;font-size:14px;margin-bottom:5px}
+#memberPortal .rl33-insight-card p{color:#536174;font-size:13px;line-height:1.6;margin:0}
+/* Daily guidance and achievement components */
+#memberPortal .rl33-captain-guidance-wrap,#memberPortal .rl33-achievement-progress{padding:18px;margin:16px 0;border:1px solid #e6d9df;border-radius:17px;background:linear-gradient(145deg,#fff,#fbf6f8);box-shadow:0 7px 20px rgba(48,22,36,.045)}
+#memberPortal .rl33-captain-head{padding-bottom:11px;margin-bottom:13px;border-bottom:1px solid #e9dfe4;color:#54263f;letter-spacing:.045em}
+#memberPortal .rl33-captain-review-intro,#memberPortal .rl33-captain-weekly-note{padding:15px;margin:12px 0;border:1px solid #eadde3;border-radius:13px;background:#f8eff3;color:#354257}
+#memberPortal .rl33-captain-review-intro b{color:#47233a}
+#memberPortal .rl33-captain-review-intro p,#memberPortal .rl33-captain-weekly-note p{color:#4f5d70;line-height:1.65}
+#memberPortal .rl33-achievement-note{padding:13px 15px;margin:10px 0;background:#fff;border:1px solid #e8dfe4;border-left:4px solid #bd7893;border-radius:12px;color:#455267;line-height:1.6}
+#memberPortal .rl33-achievement-track{height:12px;background:#eee5e9;border-radius:20px}
+#memberPortal .rl33-achievement-track span{background:linear-gradient(90deg,#9d456b,#d2a85d)}
+/* Status chips, controls and tables */
+#memberPortal .badge,#memberPersonalIntelligence .badge{font-weight:800;letter-spacing:.02em}
+#memberPortal button,#memberPersonalIntelligence button{transition:transform .16s ease,box-shadow .16s ease}
+#memberPortal button:hover,#memberPersonalIntelligence button:hover{box-shadow:0 5px 14px rgba(55,25,42,.12)}
+#memberPortal .tablewrap,#memberPersonalIntelligence .tablewrap{border:1px solid #e8dfe4;border-radius:13px;background:#fff;overflow:auto}
+#memberPortal th,#memberPersonalIntelligence th{background:#f6f1f4;color:#60475a}
+#memberPortal td,#memberPersonalIntelligence td{color:#354257}
+/* Header identity */
+.top{background:linear-gradient(100deg,#42152c,#641e3d)!important;color:#fff;border-bottom:1px solid rgba(211,178,119,.45)}
+.top,.top *{color:inherit}
+/* Responsive spacing and readability */
+@media(max-width:760px){.content{padding:14px!important}#memberPersonalIntelligence .rl33-pi-card{padding:15px;margin-bottom:14px}#memberPersonalIntelligence .rl33-pi-grid{grid-template-columns:1fr}#memberPortal .rl33-progress-insights{padding:12px}#memberPortal .rl33-live-target-row{flex-direction:column;gap:4px}#memberPortal .rl33-live-target-row span{text-align:left}#memberPortal .rl33-captain-head{align-items:flex-start;flex-direction:column;gap:5px}}
+@media(prefers-reduced-motion:reduce){#memberPortal button,#memberPersonalIntelligence button{transition:none}}
+</style>
+
 </head><body>
 <div id="loginGate" class="login"><div class="login-card">
 <div class="rl-login-art" role="img" aria-label="Princess illustration in a soft rose floral setting"><span class="rl-login-art-tag">WELCOME TO THE RL-33 WORLD</span></div>
@@ -6746,6 +6804,48 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
  if(typeof previousLoadMember==='function')window.loadMember=async function(id){await previousLoadMember(id);await refresh();};
  document.addEventListener('DOMContentLoaded',()=>{panel();refresh().catch(e=>console.warn('Target review panel:',e));});
  setTimeout(()=>refresh().catch(e=>console.warn('Target review panel:',e)),1200);
+})();
+</script>
+
+
+<script id="rl33-unified-live-target-status-v1">
+(()=>{
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const day=()=>typeof today==='function'?today():new Date().toLocaleDateString('en-CA');
+ let lastKey='',busy=false;
+ async function syncLiveTargetStatus(){
+  if(busy||!window.sb||!window.currentMember||!window.D)return;
+  busy=true;
+  try{
+   const targets=(D.targets||[]).filter(t=>String(t.member_id)===String(currentMember)&&String(t.target_date)===String(day()));
+   if(!targets.length)return;
+   const ids=targets.map(t=>String(t.id));
+   const {data,error}=await sb.from('member_study_sessions').select('id,target_id,status,approval_status,started_at,ended_at,paused_seconds,pause_started_at').eq('member_id',currentMember).eq('session_date',day()).in('target_id',ids).order('started_at',{ascending:false});
+   if(error){console.warn('Live target status sync:',error.message);return;}
+   const sessions=data||[],latest={};sessions.forEach(x=>{const k=String(x.target_id);if(!latest[k])latest[k]=x;});
+   const key=targets.map(t=>{const x=latest[String(t.id)];return String(t.id)+':'+(x?.status||'none')+':'+(x?.approval_status||'')}).join('|');
+   if(key===lastKey)return;lastKey=key;
+   const statusFor=t=>{const x=latest[String(t.id)];if(String(t.execution_status||'').toLowerCase()==='completed')return 'Completed';if(x&&['active','paused'].includes(String(x.status).toLowerCase()))return 'In Progress';if(x&&x.status==='completed')return 'Session Completed · Awaiting Review';if(x&&x.status==='incomplete')return 'Incomplete';return t.execution_status||'Not Started';};
+   // Keep the client-side target snapshot aligned with the timer's authoritative session row.
+   targets.forEach(t=>{t.live_session_status=latest[String(t.id)]?.status||null;t.live_execution_status=statusFor(t)});
+   // Today's Targets cards: one status label everywhere, regardless of stale target snapshot.
+   const cards=[...document.querySelectorAll('#todayTargets .daily-target-card')];
+   targets.forEach((t,i)=>{const card=cards[i];if(!card)return;let state=card.querySelector('.rl33-unified-target-state');if(!state){state=document.createElement('small');state.className='rl33-unified-target-state target-duration';card.appendChild(state);}state.textContent=statusFor(t);});
+   // System Notices live target summary: active timer rows must never be labelled Not Started.
+   const noticeHost=$('rl33SystemNoticeList');
+   if(noticeHost){const groups=noticeHost.querySelectorAll('.rl33-live-target-group');const pending=targets.filter(t=>!['Completed','Cancelled'].includes(String(t.execution_status||'')));if(groups[0]){groups[0].innerHTML=`<h4>Incomplete targets · ${pending.length}</h4>`+(pending.length?pending.map(t=>`<div class="rl33-live-target-row"><b>${esc(t.title)}</b><span>${esc(statusFor(t))} · ${esc(t.target_date||day())}</span></div>`).join(''):'<p class="rl33-p2-empty">No incomplete targets.</p>');}}
+   // Target review panel: active and paused sessions are progress, not missing evidence.
+   const reviewHost=$('rl33TodayTargetReviewRows');
+   if(reviewHost){[...reviewHost.querySelectorAll('.rl33-fix-target')].forEach(row=>{const title=row.querySelector('strong')?.textContent;const t=targets.find(x=>String(x.title)===String(title));if(!t)return;const session=latest[String(t.id)],right=row.children[1];if(!right)return;const state=statusFor(t);if(session&&['active','paused'].includes(session.status)){right.innerHTML=`<span class="rl33-fix-state">${session.status==='paused'?'In Progress · Paused':'In Progress · Session Active'}</span>`;}else if(session?.status==='completed'&&String(t.execution_status||'').toLowerCase()!=='completed'){right.innerHTML=`<span class="rl33-fix-state">Session Completed · Awaiting Captain Review</span>`;}else if(session?.status==='incomplete'){right.innerHTML='<span class="rl33-fix-state">Session Incomplete</span>';}});}
+  }catch(e){console.warn('Unified target status refresh failed:',e)}finally{busy=false;}
+ }
+ const oldLoad=window.loadMember;
+ if(typeof oldLoad==='function')window.loadMember=async function(id){const r=await oldLoad(id);await syncLiveTargetStatus();return r;};
+ document.addEventListener('DOMContentLoaded',()=>{syncLiveTargetStatus();setInterval(syncLiveTargetStatus,2500);});
+ setTimeout(()=>{syncLiveTargetStatus();setInterval(syncLiveTargetStatus,2500);},1600);
+ window.rl33RefreshUnifiedTargetStatuses=syncLiveTargetStatus;
 })();
 </script>
 
