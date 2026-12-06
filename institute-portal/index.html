@@ -3184,6 +3184,7 @@ body{background:linear-gradient(180deg,#f4f1f3 0%,#f8f6f5 48%,#f1eef1 100%);colo
 @media(prefers-reduced-motion:reduce){#memberPortal button,#memberPersonalIntelligence button{transition:none}}
 </style>
 
+
 </head><body>
 <div id="loginGate" class="login"><div class="login-card">
 <div class="rl-login-art" role="img" aria-label="Princess illustration in a soft rose floral setting"><span class="rl-login-art-tag">WELCOME TO THE RL-33 WORLD</span></div>
@@ -3595,15 +3596,7 @@ function noticeAuthor(n,profiles,members){
 }
 function renderNoticeCards(items,profiles=[],mode='member'){
  const allowed=(items||[]).filter(n=>{const a=String(n.audience||'Everyone').toLowerCase();return mode==='admin'||a==='everyone'||a==='all members';}).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
- return allowed.map(n=>{const pr=String(n.priority||'Normal'),cls=pr.toLowerCase()==='urgent'?'urgent':pr.toLowerCase()==='important'?'important':'',dt=n.created_at?new Date(n.created_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'',message=String(n.message||''),preview=message.length>300?message.slice(0,300).trimEnd()+'…':message,author=noticeAuthor(n,profiles,D.members||[]);return `<article class="notice-premium"><div class="notice-top"><span class="notice-tag ${cls}">${esc(pr.toUpperCase())}</span><span class="muted" style="font-size:11px">${esc(n.audience||'Everyone')} ${dt?'· '+esc(dt):''}</span></div><div class="notice-title">${esc(n.title)}</div><div class="notice-message notice-message-preview">${esc(preview)}</div>${message.length>300?`<button type="button" class="btn light notice-read-more" onclick="openNoticeReadMore(this)" data-notice-title="${esc(n.title||'Official Notice')}" data-notice-message="${esc(message)}" data-notice-author="${esc(author)}" data-notice-date="${esc(dt)}">Read More</button>`:''}<div class="notice-by">PUBLISHED BY · ${esc(author)}</div></article>`;}).join('')||'<div class="card pad muted">No notices have been published for this audience yet.</div>';
-}
-function openNoticeReadMore(button){
- let modal=document.getElementById('rl33PublicNoticeModal');
- if(!modal){modal=document.createElement('div');modal.id='rl33PublicNoticeModal';modal.className='rl33-notice-modal';modal.hidden=true;modal.innerHTML='<div class="rl33-notice-modal-backdrop" data-public-notice-close></div><section class="rl33-notice-modal-panel" role="dialog" aria-modal="true" aria-labelledby="rl33PublicNoticeTitle"><button type="button" class="rl33-notice-modal-close" data-public-notice-close aria-label="Close notice">×</button><span class="rl33-notice-modal-kicker">RL-33 · OFFICIAL NOTICE</span><h3 id="rl33PublicNoticeTitle"></h3><div class="rl33-notice-modal-meta"></div><div class="rl33-notice-modal-message"></div></section>';document.body.appendChild(modal);modal.addEventListener('click',e=>{if(e.target.closest('[data-public-notice-close]'))modal.hidden=true});}
- modal.querySelector('#rl33PublicNoticeTitle').textContent=button.dataset.noticeTitle||'Official Notice';
- modal.querySelector('.rl33-notice-modal-meta').textContent=[button.dataset.noticeDate,button.dataset.noticeAuthor].filter(Boolean).join(' · ');
- modal.querySelector('.rl33-notice-modal-message').textContent=button.dataset.noticeMessage||'No additional details.';
- modal.hidden=false;
+ return allowed.map(n=>{const pr=String(n.priority||'Normal'),cls=pr.toLowerCase()==='urgent'?'urgent':pr.toLowerCase()==='important'?'important':'',dt=n.created_at?new Date(n.created_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'';return `<article class="notice-premium"><div class="notice-top"><span class="notice-tag ${cls}">${esc(pr.toUpperCase())}</span><span class="muted" style="font-size:11px">${esc(n.audience||'Everyone')} ${dt?'· '+esc(dt):''}</span></div><div class="notice-title">${esc(n.title)}</div><div class="notice-message">${esc(n.message)}</div><div class="notice-by">PUBLISHED BY · ${esc(noticeAuthor(n,profiles,D.members||[]))}</div></article>`;}).join('')||'<div class="card pad muted">No notices have been published for this audience yet.</div>';
 }
 
 function renderAdmin(){$('iStudents').textContent=D.students.length;$('iTests').textContent=D.studentTests.length;let mk=month();$('iCollected').textContent=money(D.fees.filter(x=>String(x.fee_month).slice(0,7)===mk).reduce((a,x)=>a+Number(x.amount),0));$('iPending').textContent=money(D.students.reduce((a,s)=>a+Math.max(0,Number(s.monthly_fee)-D.fees.filter(x=>x.student_id===s.id&&String(x.fee_month).slice(0,7)===mk).reduce((b,x)=>b+Number(x.amount),0)),0));$('studentsTable').innerHTML=D.students.map(s=>`<tr><td>${esc(s.id)}</td><td><b>${esc(s.full_name)}</b></td><td>${esc(s.class_name)}</td><td>${money(s.monthly_fee)}</td><td>${esc(s.status)}</td></tr>`).join('');$('membersTable').innerHTML=D.members.map(m=>`<tr><td>${esc(m.id)}</td><td><b>${esc(m.full_name)}</b></td><td>${esc(m.position)}</td><td>${esc(m.designation||'—')}</td><td>${esc(m.status)}</td><td><div class="member-admin-actions"><button class="btn light" onclick="editMember('${esc(m.id)}')">Edit Profile</button><button class="btn gold" onclick="adminOpenMemberCard('${esc(m.id)}')">ID Card</button></div></td></tr>`).join('');$('mCount').textContent=D.members.length;$('mPending').textContent=D.reports.filter(x=>x.status==='Submitted').length;$('mMissions').textContent=D.missions.filter(x=>x.status==='Active').length;$('mApproved').textContent=D.reports.filter(x=>x.status==='Approved').length;let so=opts(D.students,'full_name'),mo=opts(D.members,'full_name');['fpStudent','smStudent','reportStudent'].forEach(id=>$(id).innerHTML=so);['miMember','taMember','mtMember','progressMember'].forEach(id=>$(id).innerHTML=mo);if($('cmrMember'))$('cmrMember').innerHTML=mo;renderAttendance();renderFees();$('studentTestsTable').innerHTML=D.studentTests.sort((a,b)=>String(b.test_date).localeCompare(a.test_date)).map(x=>`<tr><td>${esc(studentName(x.student_id))}</td><td>${esc(x.test_name)}</td><td>${esc(x.test_date)}</td><td><b>${x.marks_obtained}/${x.total_marks}</b></td><td>${esc(x.teacher_remark||'')}</td></tr>`).join('');renderReviews();renderMissions();$('memberTestsTable').innerHTML=D.memberTests.map(x=>`<tr><td>${esc(memberName(x.member_id))}</td><td>${esc(x.test_type)}</td><td>${esc(x.subject)}</td><td>${esc(x.test_name)}</td><td><b>${x.marks_obtained}/${x.total_marks}</b></td><td>${esc(x.test_date)}</td></tr>`).join('');$('noticesList').innerHTML=renderNoticeCards(D.notices,D.profiles||[],'admin')}
@@ -5739,18 +5732,6 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
   }catch(e){say('rl33ContactMessage','Could not remove number: '+e.message,'error')}
   finally{b.disabled=false}
  }
-  function ensureMemberNoticeModal(){
-   let modal=document.getElementById('rl33MemberNoticeModal');if(modal)return modal;
-   modal=document.createElement('div');modal.id='rl33MemberNoticeModal';modal.className='rl33-notice-modal';modal.hidden=true;
-   modal.innerHTML=`<div class="rl33-notice-modal-backdrop" data-close-member-notice></div><section class="rl33-notice-modal-panel" role="dialog" aria-modal="true" aria-labelledby="rl33NoticeModalTitle"><button type="button" class="rl33-notice-modal-close" data-close-member-notice aria-label="Close notice">×</button><span class="rl33-notice-modal-kicker">RL-33 · OFFICIAL NOTICE</span><h3 id="rl33NoticeModalTitle"></h3><div class="rl33-notice-modal-meta"></div><div class="rl33-notice-modal-message"></div></section>`;
-   document.body.appendChild(modal);modal.addEventListener('click',e=>{if(e.target.closest('[data-close-member-notice]'))modal.hidden=true});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)modal.hidden=true});return modal;
-  }
-  function openMemberNotice(id){
-   const n=(noticeRows||[]).find(x=>String(x.id)===String(id));if(!n)return;const modal=ensureMemberNoticeModal();
-   modal.querySelector('#rl33NoticeModalTitle').textContent=n.title||'System Notice';
-   modal.querySelector('.rl33-notice-modal-meta').textContent=`${noticeTypeLabel(n.notice_type)} · ${n.reference_date||n.created_at?.slice(0,10)||'Date unavailable'}`;
-   modal.querySelector('.rl33-notice-modal-message').textContent=n.message||'No additional details.';modal.hidden=false;
-  }
  async function loadMemberNotices(){
   if(!currentMember)return;
   const host=$p('rl33SystemNoticeList');if(host)host.innerHTML='<div class="rl33-p2-empty">Loading private notices…</div>';
@@ -5768,12 +5749,12 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
   const host=$p('rl33SystemNoticeList');if(!host)return;
   const liveTargets=(D&&D.targets)||[];
   const visible=(noticeRows||[]).filter(n=>{const target=resolveLiveTarget(n.reference_key,n.title,n.message,liveTargets);return !(target&&target.execution_status==='Completed'&&/incomplete target|target incomplete|not marked.*complete/i.test(`${n.notice_type||''} ${n.title||''} ${n.message||''}`));});
-   // Target execution is shown only in the Progress & Improvement Board.
-   const noticeHtml=visible.length?visible.map(n=>{const message=String(n.message||'');const preview=message.length>260?message.slice(0,260).trimEnd()+'…':message;return `<article class="rl33-p2-notice ${n.is_read?'':'unread'}"><div class="rl33-p2-alert-top"><b>${escP(n.title||'System Notice')}</b><span class="rl33-p2-chip">${n.is_read?'READ':'UNREAD'}</span></div><p class="rl33-notice-preview">${escP(preview)}</p><div class="rl33-p2-meta"><span>${escP(noticeTypeLabel(n.notice_type))}</span><span>${escP(n.reference_date||n.created_at?.slice(0,10)||'Date unavailable')}</span></div><div class="rl33-p2-actions"><button type="button" class="btn light" data-open-member-notice="${escP(n.id)}">Read More</button>${n.is_read?'':`<button type="button" class="btn light" data-system-read="${escP(n.id)}">Mark as Read</button>`}</div></article>`}).join(''):'<div class="rl33-p2-empty">No active system notices. Notices linked to targets already marked Completed are hidden from this active list.</div>';
-   host.innerHTML=`<section class="rl33-notice-board-list"><div class="rl33-progress-subhead"><b>Official system notices</b><span>${visible.length} notice${visible.length===1?'':'s'}</span></div>${noticeHtml}</section>`;
-   host.querySelectorAll('[data-system-read]').forEach(b=>b.addEventListener('click',()=>markNoticeRead(b.dataset.systemRead)));
-   host.querySelectorAll('[data-open-member-notice]').forEach(b=>b.addEventListener('click',()=>openMemberNotice(b.dataset.openMemberNotice)));
-  }
+  const completed=liveTargets.filter(t=>t.execution_status==='Completed').sort((a,b)=>String(b.target_date).localeCompare(String(a.target_date)));
+  const pending=liveTargets.filter(t=>!['Completed','Cancelled'].includes(t.execution_status)).sort((a,b)=>String(a.target_date).localeCompare(String(b.target_date)));
+  const noticeHtml=visible.length?visible.map(n=>`<article class="rl33-p2-notice ${n.is_read?'':'unread'}"><div class="rl33-p2-alert-top"><b>${escP(n.title||'System Notice')}</b><span class="rl33-p2-chip">${n.is_read?'READ':'UNREAD'}</span></div><p>${escP(n.message||'')}</p><div class="rl33-p2-meta"><span>${escP(noticeTypeLabel(n.notice_type))}</span><span>${escP(n.reference_date||n.created_at?.slice(0,10)||'Date unavailable')}</span></div>${n.is_read?'':`<div class="rl33-p2-actions"><button type="button" class="btn light" data-system-read="${escP(n.id)}">Mark as Read</button></div>`}</article>`).join(''):'<div class="rl33-p2-empty">No active system notices. Notices linked to targets already marked Completed are hidden from this active list.</div>';
+  host.innerHTML=`<section class="rl33-live-target-group"><h4>Incomplete targets · ${pending.length}</h4>${pending.length?pending.map(t=>`<div class="rl33-live-target-row"><b>${escP(t.title)}</b><span>${escP(t.execution_status||'Pending')} · ${escP(t.target_date||'Date unavailable')}</span></div>`).join(''):'<p class="rl33-p2-empty">No incomplete targets.</p>'}</section><section class="rl33-live-target-group"><h4>Completed targets · ${completed.length}</h4>${completed.length?completed.map(t=>`<div class="rl33-live-target-row completed"><b>${escP(t.title)}</b><span>Completed · ${escP(t.target_date||'Date unavailable')}</span></div>`).join(''):'<p class="rl33-p2-empty">No completed targets recorded yet.</p>'}</section><section class="rl33-live-target-group"><h4>Other system notices</h4>${noticeHtml}</section>`;
+  host.querySelectorAll('[data-system-read]').forEach(b=>b.addEventListener('click',()=>markNoticeRead(b.dataset.systemRead)));
+ }
  async function markNoticeRead(id){
   const {data,error}=await sb.rpc('rl33_mark_system_notice_read',{p_notice_id:Number(id)});
   if(error){toast('Could not mark notice as read: '+error.message);return}
@@ -5995,8 +5976,8 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
   const wrap=document.createElement('div');wrap.className='rl33-pi-list rl33-weekly-record-list';
   wrap.innerHTML=`<div class="rl33-progress-subhead"><b>Weekly records</b><span>${weekly.length} records loaded</span></div>`+(weekly.length?`<div class="rl33-weekly-table-wrap"><table class="rl33-weekly-table"><thead><tr><th>Week</th><th>Reports</th><th>Study Time</th><th>Targets</th><th>Screen Time</th><th>Average Report Score</th></tr></thead><tbody>${weekly.map(x=>`<tr><td> ${dateLabel(x.week_start)}${x.week_end?` – ${dateLabel(x.week_end)}`:''}</td><td>${Number(x.reports_submitted)||0}</td><td>${fmt(x.total_study_minutes)}</td><td>${Number(x.total_targets_completed)||0}</td><td>${fmt(x.total_screen_minutes)}</td><td>${x.average_report_score??'—'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="rl33-pi-empty">No weekly progress records are available yet.</div>');
   card.appendChild(wrap);
-  const completedTargets=liveTargets.filter(x=>x.execution_status==='Completed').sort((a,b)=>String(b.target_date||'').localeCompare(String(a.target_date||''))).slice(0,5);const incompleteTargets=liveTargets.filter(x=>!['Completed','Cancelled'].includes(x.execution_status));
-  const insights=document.createElement('div');insights.className='rl33-progress-insights';insights.innerHTML=`<div class="rl33-progress-subhead"><b>Live target status</b><span>${liveTargets.length} targets checked</span></div><section class="rl33-live-target-group"><h4>Incomplete targets · ${incompleteTargets.length}</h4>${incompleteTargets.length?incompleteTargets.map(x=>`<div class="rl33-live-target-row"><b>${safePi(x.title)}</b><span>${safePi(x.execution_status||'Pending')} · ${dateLabel(x.target_date)}</span></div>`).join(''):'<p class="rl33-pi-empty">No incomplete targets.</p>'}</section><section class="rl33-live-target-group"><h4>Last 5 completed targets · ${completedTargets.length}</h4>${completedTargets.length?completedTargets.map(x=>`<div class="rl33-live-target-row completed"><b>${safePi(x.title)}</b><span>Completed · ${dateLabel(x.target_date)}</span></div>`).join(''):'<p class="rl33-pi-empty">No completed targets yet.</p>'}</section><div class="rl33-progress-subhead"><b>Active improvement insights</b><span>${ins.length} live-checked records</span></div>`+(ins.length?ins.map(x=>`<article class="rl33-insight-card"><div><span>${safePi(x.priority||'Insight')} · ${dateLabel(x.insight_date)}</span>${statusChip(x.is_read?'Read':'New')}</div><b>${safePi(x.title)}</b><p>${safePi(x.message)}</p></article>`).join(''):'<div class="rl33-pi-empty">No active improvement insights. Target-related alerts for targets already marked Completed are excluded from this view.</div>');
+  const completedTargets=liveTargets.filter(x=>x.execution_status==='Completed');const incompleteTargets=liveTargets.filter(x=>!['Completed','Cancelled'].includes(x.execution_status));
+  const insights=document.createElement('div');insights.className='rl33-progress-insights';insights.innerHTML=`<div class="rl33-progress-subhead"><b>Live target status</b><span>${liveTargets.length} targets checked</span></div><section class="rl33-live-target-group"><h4>Incomplete targets · ${incompleteTargets.length}</h4>${incompleteTargets.length?incompleteTargets.map(x=>`<div class="rl33-live-target-row"><b>${safePi(x.title)}</b><span>${safePi(x.execution_status||'Pending')} · ${dateLabel(x.target_date)}</span></div>`).join(''):'<p class="rl33-pi-empty">No incomplete targets.</p>'}</section><section class="rl33-live-target-group"><h4>Completed targets · ${completedTargets.length}</h4>${completedTargets.length?completedTargets.map(x=>`<div class="rl33-live-target-row completed"><b>${safePi(x.title)}</b><span>Completed · ${dateLabel(x.target_date)}</span></div>`).join(''):'<p class="rl33-pi-empty">No completed targets yet.</p>'}</section><div class="rl33-progress-subhead"><b>Active improvement insights</b><span>${ins.length} live-checked records</span></div>`+(ins.length?ins.map(x=>`<article class="rl33-insight-card"><div><span>${safePi(x.priority||'Insight')} · ${dateLabel(x.insight_date)}</span>${statusChip(x.is_read?'Read':'New')}</div><b>${safePi(x.title)}</b><p>${safePi(x.message)}</p></article>`).join(''):'<div class="rl33-pi-empty">No active improvement insights. Target-related alerts for targets already marked Completed are excluded from this view.</div>');
   card.appendChild(insights);
   const summaryRows=card.querySelectorAll(':scope > .rl33-pi-row');
   if(summaryRows[0]){const v=summaryRows[0].querySelector('span');if(v)v.textContent=weekly.length?`${weekly.length} weekly records loaded`:'No weekly records';}
@@ -6882,7 +6863,10 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
    // Today's Targets: match by displayed title, with ordered fallback for legacy markup.
    const cards=[...document.querySelectorAll('#todayTargets .daily-target-card')];
    targets.forEach((t,i)=>{const card=cards.find(c=>c.textContent.includes(t.title))||cards[i];if(!card)return;let state=card.querySelector('.rl33-unified-target-state');if(!state){state=document.createElement('small');state.className='rl33-unified-target-state target-duration';card.appendChild(state);}state.textContent=statusFor(t);});
-    // Live target status is presented once in the Progress & Improvement Board; System Notices contains notices only.
+   // System Notices: include live session status rather than stale execution_status alone.
+   const noticeHost=$('rl33SystemNoticeList');
+   if(noticeHost){const groups=noticeHost.querySelectorAll('.rl33-live-target-group');const pending=targets.filter(t=>!['completed','cancelled'].includes(norm(t.execution_status)));if(groups[0])groups[0].innerHTML=`<h4>Incomplete targets · ${pending.length}</h4>`+(pending.length?pending.map(t=>`<div class="rl33-live-target-row"><b>${esc(t.title)}</b><span>${esc(statusFor(t))} · ${esc(t.target_date||d)}</span></div>`).join(''):'<p class="rl33-p2-empty">No incomplete targets.</p>');}
+   // Submit for Captain Review: show active session as in progress, not missing evidence.
    const reviewHost=$('rl33TodayTargetReviewRows');
    if(reviewHost){[...reviewHost.querySelectorAll('.rl33-fix-target')].forEach(row=>{const title=row.querySelector('strong')?.textContent?.trim();const t=targets.find(x=>String(x.title).trim()===String(title));if(!t)return;const x=latest[String(t.id)],right=row.children[1];if(!right)return;const state=statusFor(t);if(x&&['active','paused'].includes(norm(x.status)))right.innerHTML=`<span class="rl33-fix-state">${esc(state)}</span>`;else if(x&&norm(x.status)==='completed'&&norm(t.execution_status)!=='completed')right.innerHTML='<span class="rl33-fix-state">Session Completed · Awaiting Captain Review</span>';else if(x&&norm(x.status)==='incomplete')right.innerHTML='<span class="rl33-fix-state">Session Incomplete</span>';else if(norm(t.execution_status)==='completed')right.innerHTML='<span class="rl33-fix-state">Completed · Captain Approved</span>';});}
   }catch(e){console.warn('Unified live target status sync:',e?.message||e)}finally{busy=false;}
@@ -6949,110 +6933,191 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
 })();
 </script>
 
-<style id="rl33-premium-finishing">
-/* RL-33 finishing pass: compact notices, readable navigation, clean target hierarchy */
-#memberPortal .portal-drawer{
-  background:linear-gradient(155deg,#35101f 0%,#52172f 62%,#6b2344 100%)!important;
-  color:#fff!important;border-left:1px solid #d7b66f!important;
+<style id="rl33-final-visibility-finishing-patch">
+
+/* RL-33 FINAL VISIBILITY + MEMBER GUIDANCE FINISHING PATCH
+   Visual-only overrides: preserves existing navigation, Supabase calls, IDs and workflows. */
+#memberPortal .portal-drawer,
+#memberPortal .portal-drawer .drawer-heading,
+#memberPortal .portal-drawer .drawer-heading b,
+#memberPortal .portal-drawer .drawer-heading small,
+#memberPortal .portal-drawer>a,
+#memberPortal .portal-drawer>a:visited,
+#memberPortal .portal-drawer>a span,
+#memberPortal .portal-drawer .drawer-close {
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  opacity:1!important;
 }
-#memberPortal .portal-drawer .drawer-heading{
-  border-bottom:1px solid rgba(242,216,164,.42)!important;
-  padding:8px 46px 18px 2px!important;color:#fff!important;
+#memberPortal .portal-drawer .drawer-heading small {
+  color:#fff!important;
+  letter-spacing:.13em;
 }
-#memberPortal .portal-drawer .drawer-heading b{
-  display:block;color:#fff!important;font-size:clamp(22px,3vw,29px)!important;
-  line-height:1.2;letter-spacing:.01em;text-shadow:0 2px 8px #21071380;
-}
-#memberPortal .portal-drawer .drawer-heading small{
-  color:#f2d69d!important;font-weight:850!important;letter-spacing:.13em;
-}
-#memberPortal .portal-drawer>a{
-  color:#fff!important;background:rgba(255,255,255,.085)!important;
-  border:1px solid rgba(255,255,255,.2)!important;border-radius:12px!important;
-  min-height:48px;padding:12px 14px!important;font-weight:750!important;
+#memberPortal .portal-drawer>a {
+  background:rgba(255,255,255,.10)!important;
+  border:1px solid rgba(255,255,255,.24)!important;
+  font-weight:800!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.18);
 }
 #memberPortal .portal-drawer>a:hover,
-#memberPortal .portal-drawer>a:focus-visible{
-  color:#fff!important;background:rgba(255,255,255,.17)!important;
-  border-color:#e4c47d!important;outline:2px solid #e4c47d55;outline-offset:1px;
+#memberPortal .portal-drawer>a:focus-visible {
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  background:rgba(255,255,255,.20)!important;
+  border-color:#f0d39a!important;
+  outline:2px solid rgba(255,255,255,.45);
+  outline-offset:2px;
 }
-#memberPortal .portal-drawer .drawer-close{
-  color:#fff!important;background:#6b2344!important;border:1px solid #d7b66f!important;
-}
-
-/* Notice board shows a short preview; full text lives in a focused modal */
-#memberPortal #rl33SystemNoticeList{display:block}
-#memberPortal .rl33-notice-board-list{display:grid;gap:10px}
-#memberPortal .rl33-p2-notice{
-  margin:0!important;padding:13px 15px!important;border-radius:14px!important;
-  background:linear-gradient(145deg,#fff,#fff9fb)!important;
-  box-shadow:0 5px 16px rgba(65,22,43,.055)!important;
-}
-#memberPortal .rl33-p2-notice p.rl33-notice-preview{
-  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;
-  overflow:hidden;white-space:normal!important;line-height:1.55;
-  max-height:4.65em;margin:8px 0!important;
-}
-#memberPortal .rl33-p2-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
-#memberPortal .rl33-p2-actions .btn{
-  min-height:34px;padding:7px 12px!important;border-radius:9px!important;
-  font-size:11px!important;font-weight:800!important;
-}
-#memberPortal .rl33-p2-notice .rl33-p2-alert-top{align-items:center;gap:10px}
-#memberPortal .rl33-p2-notice .rl33-p2-alert-top>b{color:#4b1930!important}
-#memberPortal .rl33-p2-meta{display:flex;gap:8px 14px;flex-wrap:wrap;font-size:11px}
-
-/* Read-more modal */
-.rl33-notice-modal[hidden]{display:none!important}
-.rl33-notice-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:18px}
-.rl33-notice-modal-backdrop{position:absolute;inset:0;background:rgba(28,8,20,.72);backdrop-filter:blur(5px)}
-.rl33-notice-modal-panel{
-  position:relative;z-index:1;width:min(720px,100%);max-height:min(82vh,760px);
-  overflow:auto;padding:clamp(22px,4vw,34px);border:1px solid #d4b16b;
-  border-radius:20px;background:linear-gradient(145deg,#fffdfb,#fff6f8);
-  box-shadow:0 24px 80px rgba(22,5,15,.35);color:#342332;
-}
-.rl33-notice-modal-kicker{display:block;color:#9a7135;font-size:10px;font-weight:900;letter-spacing:.16em}
-.rl33-notice-modal-panel h3{margin:10px 44px 8px 0;color:#54182f;font:700 clamp(22px,3vw,30px)/1.25 "Cormorant Garamond",Georgia,serif}
-.rl33-notice-modal-meta{padding-bottom:14px;border-bottom:1px solid #eadde1;color:#806b76;font-size:12px;font-weight:700}
-.rl33-notice-modal-message{padding-top:18px;color:#342b32;font-size:15px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
-.rl33-notice-modal-close{position:absolute;right:15px;top:14px;width:38px;height:38px;border:1px solid #dec8cf;border-radius:50%;background:#fff;color:#5b1d38;font-size:25px;cursor:pointer}
-.rl33-notice-modal-close:hover{background:#f7e8ee;border-color:#b98b58}
-
-/* One canonical live-target list; the progress board owns it */
-#memberPortal .rl33-progress-insights{min-width:0}
-#memberPortal .rl33-live-target-group{padding:13px!important;margin:10px 0!important}
-#memberPortal .rl33-live-target-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 11px!important}
-#memberPortal .rl33-live-target-row>b{min-width:0;flex:1}
-#memberPortal .rl33-live-target-row>span{flex:0 1 auto;text-align:right}
-@media(max-width:600px){
-  #memberPortal .rl33-live-target-row{display:grid;grid-template-columns:1fr;gap:4px}
-  #memberPortal .rl33-live-target-row>span{text-align:left}
-  .rl33-notice-modal{padding:10px}
-  .rl33-notice-modal-panel{max-height:88vh;border-radius:16px}
+#memberPortal .portal-drawer .drawer-close {
+  background:rgba(255,255,255,.13)!important;
+  border-color:#f0d39a!important;
 }
 
-/* Personal Notice Board: compact preview and consistent read-more action */
-#memberPortal #memberNotices{display:grid;gap:10px}
-#memberPortal #memberNotices .notice-premium{
-  padding:15px 17px!important;margin:0!important;border-radius:15px!important;
-  background:linear-gradient(145deg,#fffdfb,#fff7f9)!important;
-  border:1px solid #ead9df!important;box-shadow:0 6px 18px rgba(65,22,43,.065)!important;
+/* Official and personal notice cards: prevent white-on-white or faded text. */
+#memberPortal #memberNotices,
+#memberPortal #memberNotices *,
+#memberPortal #memberNotices .notice,
+#memberPortal #memberNotices article,
+#memberPortal #memberNotices .notice-card {
+  opacity:1!important;
+  -webkit-text-fill-color:currentColor;
 }
-#memberPortal #memberNotices .notice-title{font-size:clamp(16px,1.8vw,19px)!important;line-height:1.35;margin:9px 0!important}
-#memberPortal #memberNotices .notice-message-preview{
-  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;
-  overflow:hidden;white-space:normal!important;line-height:1.65!important;
-  max-height:6.6em;margin:8px 0 10px!important;
+#memberPortal #memberNotices .notice,
+#memberPortal #memberNotices article,
+#memberPortal #memberNotices .notice-card,
+#memberPortal #memberNotices>div {
+  color:#26384d!important;
+  background:linear-gradient(145deg,#fff 0%,#fff8f7 100%)!important;
+  border:1px solid #e5d6dd!important;
+  border-left:5px solid #bd6b88!important;
+  border-radius:16px!important;
+  box-shadow:0 8px 22px rgba(57,25,42,.07)!important;
 }
-#memberPortal #memberNotices .notice-read-more{
-  min-height:34px;padding:7px 13px!important;border-radius:9px!important;
-  color:#54182f!important;background:#fff!important;border:1px solid #d9bdc8!important;
-  font-size:11px!important;font-weight:850!important;
+#memberPortal #memberNotices :is(h1,h2,h3,h4,h5,b,strong) {
+  color:#54213c!important;
+  -webkit-text-fill-color:#54213c!important;
+  opacity:1!important;
 }
-#memberPortal #memberNotices .notice-read-more:hover{background:#f8eaf0!important;border-color:#b98b58!important}
+#memberPortal #memberNotices :is(p,span,small,div,li,time) {
+  color:#42536a!important;
+  -webkit-text-fill-color:#42536a!important;
+  opacity:1!important;
+}
+#memberPortal #memberNotices :is(button,a) {
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  background:linear-gradient(110deg,#56203d,#853657)!important;
+  border:1px solid #c99a56!important;
+}
+#memberPortal #memberNotices .rl33-p2-chip {
+  color:#54213c!important;
+  -webkit-text-fill-color:#54213c!important;
+  background:#f7e8ee!important;
+  border:1px solid #e8cbd7!important;
+}
+
+/* Burgundy section banners always use crisp white typography. */
+#memberPortal :is(.member-branch-head,.member-section-head,.rl33-p2-head,.member-notice-head) {
+  color:#fff!important;
+}
+#memberPortal :is(.member-branch-head,.member-section-head,.rl33-p2-head,.member-notice-head) :is(h1,h2,h3,h4,b,strong,p,small,span) {
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  opacity:1!important;
+}
+
+/* Daily Captain Review: independent columns, wrapping metrics and no text collision. */
+#memberPortal .rl33-captain-guidance-wrap {
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;
+  align-items:stretch!important;
+  min-width:0!important;
+}
+#memberPortal .rl33-captain-head,
+#memberPortal .rl33-captain-review-intro {
+  grid-column:1/-1!important;
+  min-width:0!important;
+}
+#memberPortal .rl33-captain-guidance {
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:8px!important;
+  min-width:0!important;
+  width:100%!important;
+  margin:0!important;
+  padding:14px!important;
+  box-sizing:border-box!important;
+  overflow-wrap:anywhere!important;
+}
+#memberPortal .rl33-captain-guidance-label {
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:flex-start!important;
+  justify-content:space-between!important;
+  gap:6px 10px!important;
+  min-width:0!important;
+  width:100%!important;
+}
+#memberPortal .rl33-captain-guidance-label>b {
+  flex:1 1 120px!important;
+  min-width:0!important;
+  line-height:1.4!important;
+  overflow-wrap:anywhere!important;
+}
+#memberPortal .rl33-captain-metric {
+  flex:0 1 auto!important;
+  max-width:100%!important;
+  min-width:0!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  line-height:1.45!important;
+  text-align:left!important;
+}
+#memberPortal .rl33-captain-message {
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  line-height:1.6!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+}
+#memberPortal .rl33-captain-review-intro {
+  box-sizing:border-box!important;
+  min-width:0!important;
+  overflow-wrap:anywhere!important;
+}
+#memberPortal .rl33-captain-review-intro p {
+  margin:7px 0 0!important;
+  line-height:1.65!important;
+  overflow-wrap:anywhere!important;
+}
+@media(max-width:700px) {
+  #memberPortal .rl33-captain-guidance-wrap {
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  #memberPortal .rl33-captain-head {
+    flex-wrap:wrap!important;
+    align-items:flex-start!important;
+  }
+  #memberPortal .rl33-captain-guidance {
+    padding:13px!important;
+  }
+}
+@media(max-width:380px) {
+  #memberPortal .rl33-captain-guidance-label {
+    flex-direction:column!important;
+  }
+  #memberPortal .rl33-captain-metric {
+    align-self:flex-start!important;
+  }
+}
+
 </style>
-
 </body></html>
 
 <style id="rl33-progress-board-premium">
@@ -7136,134 +7201,4 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
 #rl33CaptainTargetReviewDesk .rl33-review-evidence{margin:12px 0;padding:12px;border:1px solid #d9c6cf;border-radius:12px;background:#fffafc;color:#432638}
 #rl33CaptainTargetReviewDesk .rl33-review-evidence>b{display:block;margin-bottom:8px;color:#5a203b}
 #rl33CaptainTargetReviewDesk .rl33-review-evidence .rl33-review-meta{padding:7px 0;border-top:1px solid #eee1e6;flex-wrap:wrap}
-</style>
-
-<style id="rl33-admin-premium-finishing">
-/* RL-33 ADMIN DASHBOARD — finishing layer; existing auth/data logic untouched */
-#adminApp { --adm-burgundy:#54162f; --adm-rose:#873653; --adm-navy:#102b49; --adm-gold:#d7b36c; }
-#adminApp .top{
-  min-height:82px!important;height:auto!important;padding:10px clamp(14px,3vw,34px)!important;
-  display:flex!important;align-items:center!important;gap:18px!important;
-  background:linear-gradient(105deg,#431329 0%,#641b3b 58%,#812f50 100%)!important;
-  border-bottom:1px solid #d6b36e!important;box-shadow:0 8px 24px #2b0d1c24!important;
-}
-#adminApp .top :is(b,strong,small,span,.muted,#pageTitle){
-  color:#fff!important;opacity:1!important;text-shadow:none!important;
-}
-#adminApp .top-identity{min-width:0;gap:12px!important}
-#adminApp .top-identity img{width:48px!important;height:48px!important;border:2px solid #e5c987!important;background:#fff!important}
-#adminApp .top-identity b{display:block;font-family:Cinzel,Georgia,serif!important;font-size:clamp(16px,2vw,22px)!important;letter-spacing:.04em}
-#adminApp .top-identity .muted{font-size:10px!important;letter-spacing:.12em;font-weight:800}
-#adminApp .admin-top-identity{display:flex!important;flex:1;min-width:0;flex-direction:column;align-items:center;gap:4px;text-align:center;border-left:1px solid #ffffff30;border-right:1px solid #ffffff30;padding:4px 12px}
-#adminApp .admin-top-identity strong{font-size:12px!important;letter-spacing:.16em;color:#fff!important}
-#adminApp .admin-top-identity span{font-size:9px!important;letter-spacing:.13em;color:#f4dce5!important}
-#adminApp .top-actions{display:flex;align-items:center;gap:10px}
-#adminApp .top-actions .btn.light{background:#fff!important;color:#243c55!important;border:1px solid #ead7df!important;font-weight:850}
-#adminApp .drawer-toggle{background:#173c60!important;color:#fff!important;border:1px solid #d8b66e!important;border-radius:14px!important;width:50px;height:50px;font-size:23px}
-#adminApp .portal-identity.admin-identity{
-  position:relative;overflow:hidden;isolation:isolate;
-  background:linear-gradient(115deg,#4c1530 0%,#702542 58%,#a45a52 100%)!important;
-  border:1px solid #d8b66e!important;border-radius:24px!important;
-  box-shadow:0 18px 42px #4a17301c!important;padding:clamp(28px,5vw,58px)!important;
-}
-#adminApp .admin-identity :is(h1,h1 span,p,strong,div,small,.identity-subtitle,.identity-overline,.anniversary-kicker){
-  color:#fff!important;opacity:1!important;text-shadow:none!important;
-}
-#adminApp .admin-identity .anniversary-kicker{color:#f7e6c4!important}
-#adminApp .admin-identity .identity-emblem{border:4px solid #e0bf7c!important;box-shadow:0 8px 24px #210b1740!important}
-#adminApp .admin-identity h1{font-size:clamp(30px,5vw,48px)!important;line-height:1.16!important}
-#adminApp .admin-identity .identity-description{max-width:760px;margin-inline:auto;line-height:1.65}
-#adminApp .admin-identity .identity-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:22px}
-#adminApp .admin-identity .identity-btn{min-height:46px;padding:12px 20px!important;border-radius:13px!important;font-weight:850!important;text-decoration:none!important;box-shadow:0 5px 14px #260b1d20}
-#adminApp .admin-identity .gold-action{background:#d9b36b!important;color:#321426!important;border:1px solid #f1d99e!important}
-#adminApp .admin-identity .light-action{background:#fffaf5!important;color:#531a34!important;border:1px solid #fff!important}
-#adminApp .admin-identity .outline-action{background:#173e63!important;color:#fff!important;border:1px solid #d9b36b!important}
-#adminApp .feature-card,#adminApp .quick-tile,#adminApp .card{
-  border-radius:18px!important;border:1px solid #e5dce0!important;box-shadow:0 9px 26px #2b18300b!important;
-}
-#adminApp .feature-card{padding:24px!important}
-#adminApp .feature-card h2{color:#531a34!important}
-#adminApp .feature-card p,#adminApp .feature-card .muted{color:#5e6878!important;line-height:1.65}
-#adminApp .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:28px 0 14px}
-#adminApp .section-head h2{color:#531a34!important}
-#adminApp .quick-grid{gap:14px!important}
-#adminApp .quick-tile{min-height:112px!important;padding:17px!important;background:#fff!important;text-align:left}
-#adminApp .quick-tile b{color:#203b58!important}
-#adminApp .quick-tile small{color:#68788a!important}
-#adminApp .quick-tile:hover{transform:translateY(-2px);border-color:#c9a56b!important;box-shadow:0 12px 26px #3d183015!important}
-/* Right-side navigation: consistent contrast and readable states */
-#adminApp .side{
-  background:linear-gradient(180deg,#0e2947 0%,#153b60 100%)!important;
-  border-left:1px solid #d7b36c!important;box-shadow:-20px 0 55px #170b1d40!important;
-}
-#adminApp .side-brand{border-bottom:1px solid #ffffff2b!important}
-#adminApp .side-brand :is(b,small,span,strong){color:#fff!important}
-#adminApp .side-brand small{color:#f3dca9!important;letter-spacing:.1em}
-#adminApp .nav{gap:7px!important}
-#adminApp .nav button{width:100%;min-height:44px!important;padding:11px 13px!important;text-align:left!important;white-space:normal!important;line-height:1.35!important;color:#f7f9fc!important;background:#ffffff08!important;border:1px solid #ffffff16!important;border-radius:11px!important;font-weight:700!important}
-#adminApp .nav button:hover{background:#ffffff18!important;color:#fff!important;border-color:#d8b66e!important}
-#adminApp .nav button.active{background:linear-gradient(100deg,#b85a2c,#d47b35)!important;color:#fff!important;border-color:#f0ce86!important;box-shadow:0 5px 15px #080f1d45!important}
-#adminApp .nav hr{border-color:#ffffff25!important}
-/* Admin workspaces and generated Phase-II cards */
-#adminApp .rl33-pi{
-  background:linear-gradient(145deg,#fff 0%,#fffaf8 70%,#f8f2f5 100%)!important;
-  border:1px solid #e7dce1!important;border-radius:20px!important;
-  box-shadow:0 14px 34px #35152a0c!important;padding:clamp(16px,2.5vw,26px)!important;
-}
-#adminApp .rl33-pi-head h2,#adminApp .rl33-pi-card h3{color:#541a34!important}
-#adminApp .rl33-pi-head p,#adminApp .rl33-pi-card p{color:#657184!important;line-height:1.6}
-#adminApp .rl33-pi-card{
-  min-width:0!important;background:#fff!important;border:1px solid #e5dce2!important;
-  border-top:4px solid #8d3c5d!important;border-radius:16px!important;
-  box-shadow:0 7px 20px #35152a0a!important;padding:17px!important;
-}
-#adminApp .rl33-pi-card h3{font-size:16px!important;line-height:1.4}
-#adminApp .rl33-pi-row{
-  display:flex!important;align-items:center!important;justify-content:space-between!important;
-  gap:12px!important;padding:12px 14px!important;margin:8px 0!important;
-  border:1px solid #e8e1e5!important;border-radius:12px!important;background:#fff!important;
-}
-#adminApp .rl33-pi-row b{color:#203b58!important}
-#adminApp .rl33-pi-muted{color:#718093!important;line-height:1.5}
-#adminApp .rl33-pi-empty{padding:14px!important;border-radius:12px!important;background:#f7f4f6!important;color:#68788a!important}
-#adminApp .rl33-pi-field{display:grid!important;gap:7px!important;color:#30465f!important;font-weight:800!important;margin:12px 0!important}
-#adminApp .rl33-pi-field :is(input,select){width:100%!important;min-height:44px!important;border:1px solid #d9dfe7!important;border-radius:11px!important;background:#fff!important;color:#263d56!important;padding:10px 12px!important}
-#adminApp .rl33-pi-card .btn{min-height:42px!important;border-radius:11px!important;font-weight:800!important}
-#adminApp #rl33CaptainProgress,#adminApp #rl33CaptainInsights,#adminApp #rl33CaptainReviews,
-#adminApp #rl33CaptainAchievements,#adminApp #rl33CaptainAlerts,#adminApp #rl33CaptainRegister,
-#adminApp #rl33CaptainGoals,#adminApp #rl33CaptainBriefRows{
-  max-height:440px;overflow:auto;overscroll-behavior:contain;padding:3px 5px 3px 0;
-  scrollbar-width:thin;scrollbar-color:#c8a3b3 #f4edf1;
-}
-#adminApp #rl33CaptainAlerts .rl33-pi-row{align-items:flex-start}
-#adminApp .content{padding:clamp(14px,2.5vw,28px)!important}
-#adminApp .page{min-width:0}
-#adminApp .page .card{background:#fff!important}
-#adminApp .page :is(h1,h2,h3,h4){overflow-wrap:anywhere}
-#adminApp .page :is(input,select,textarea,button){max-width:100%}
-#adminApp .quick-access,#adminApp #quickAccess,.quick-access-fab{
-  z-index:90!important;max-width:calc(100vw - 24px)!important;
-}
-#adminApp :focus-visible{outline:3px solid #d5aa5f!important;outline-offset:3px!important}
-::selection{background:#7b2c4b;color:#fff}
-@media(max-width:760px){
-  #adminApp .top{min-height:70px!important;padding:8px 12px!important;gap:8px!important}
-  #adminApp .top-identity img{width:40px!important;height:40px!important}
-  #adminApp .top-identity .muted{font-size:8px!important;letter-spacing:.06em}
-  #adminApp .admin-top-identity{display:none!important}
-  #adminApp .top-actions{margin-left:auto}
-  #adminApp .drawer-toggle{width:44px;height:44px}
-  #adminApp .content{padding:12px!important}
-  #adminApp .admin-identity{padding:28px 16px!important;border-radius:18px!important}
-  #adminApp .admin-identity .identity-actions{display:grid!important;grid-template-columns:1fr;width:100%}
-  #adminApp .admin-identity .identity-btn{width:100%;text-align:center}
-  #adminApp .workspace{grid-template-columns:1fr!important}
-  #adminApp .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  #adminApp .rl33-pi-grid{grid-template-columns:1fr!important}
-  #adminApp .rl33-pi-row{align-items:flex-start!important;flex-direction:column!important}
-}
-@media(max-width:390px){
-  #adminApp .quick-grid{grid-template-columns:1fr!important}
-  #adminApp .top-identity b{font-size:15px!important}
-}
 </style>
