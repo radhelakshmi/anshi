@@ -3905,21 +3905,29 @@ function renderProgressInto(id,target,period='all',rangeOverride=null){
       <div>Avg Screen<b>${mins(p.screen)}</b></div>
     </div>
 
-    <div class="grid2">
-      <div class="academic-box" style="padding:12px">
-        <h3>Academic Mission Progress</h3>
-        <p>Sessions ${p.sess.toFixed(0)}% · Revision ${p.rev.toFixed(0)}% · English ${p.eng.toFixed(0)}% · Targets ${p.tar.toFixed(0)}%</p>
-        <p>School Tests: <b>${schoolAvg===null?'No Test Conducted':schoolAvg.toFixed(1)+'%'}</b> · RL-33 Tests: <b>${rlAvg===null?'No Test Conducted':rlAvg.toFixed(1)+'%'}</b></p>
-        <p class="muted">Only tests dated within this selected period are included. School: ${school.length} · RL-33: ${rl.length}</p>
-        ${academic.map(x=>`<p><b>${esc(x.title)}</b> · ${missionDays(x).left??'—'} days left</p>`).join('')||'<p class="muted">No active academic mission.</p>'}
-      </div>
+    <section class="rl-progress-table-section academic-progress-table">
+      <div class="rl-progress-table-heading"><span>02</span><div><h3>Academic Mission Progress</h3><small>ACADEMIC PERFORMANCE · TESTS · ACTIVE MISSIONS</small></div></div>
+      <table class="rl-progress-data-table"><thead><tr><th>Academic Indicator</th><th>Recorded Achievement</th></tr></thead><tbody>
+        <tr><td>Study Session Attendance</td><td><strong>${p.sess.toFixed(0)}%</strong></td></tr>
+        <tr><td>Revision Completion</td><td><strong>${p.rev.toFixed(0)}%</strong></td></tr>
+        <tr><td>English Practice</td><td><strong>${p.eng.toFixed(0)}%</strong></td></tr>
+        <tr><td>Daily Target Completion</td><td><strong>${p.tar.toFixed(0)}%</strong></td></tr>
+        <tr><td>School Test Performance</td><td><strong>${schoolAvg===null?'No Test Conducted':schoolAvg.toFixed(1)+'%'}</strong><span>${school.length} test record(s)</span></td></tr>
+        <tr><td>RL-33 Test Performance</td><td><strong>${rlAvg===null?'No Test Conducted':rlAvg.toFixed(1)+'%'}</strong><span>${rl.length} test record(s)</span></td></tr>
+        ${academic.map(x=>`<tr><td>Mission · ${esc(x.title)}</td><td><strong>${missionDays(x).left??'—'} days remaining</strong></td></tr>`).join('')||'<tr><td colspan="2" class="rl-progress-empty">No active academic mission.</td></tr>'}
+      </tbody></table>
+      <p class="rl-progress-footnote">Test records are limited to the selected reporting period.</p>
+    </section>
 
-      <div class="character-box" style="padding:12px">
-        <h3>Character & Routine Progress</h3>
-        <p>Average Study: <b>${mins(p.study)}</b><br>Average Screen: <b>${mins(p.screen)}</b><br>Better-work consistency: <b>${p.better.toFixed(0)}%</b></p>
-        ${character.map(x=>`<p><b>${esc(x.title)}</b> · ${missionDays(x).left??'—'} days left</p>`).join('')||'<p class="muted">No active character mission.</p>'}
-      </div>
-    </div>
+    <section class="rl-progress-table-section character-progress-table">
+      <div class="rl-progress-table-heading"><span>03</span><div><h3>Character &amp; Routine Progress</h3><small>PERSONAL DISCIPLINE · DAILY ROUTINE · ACTIVE MISSIONS</small></div></div>
+      <table class="rl-progress-data-table"><thead><tr><th>Routine Indicator</th><th>Recorded Achievement</th></tr></thead><tbody>
+        <tr><td>Average Study Time</td><td><strong>${mins(p.study)}</strong></td></tr>
+        <tr><td>Average Screen Time</td><td><strong>${mins(p.screen)}</strong></td></tr>
+        <tr><td>Better-work Consistency</td><td><strong>${p.better.toFixed(0)}%</strong></td></tr>
+        ${character.map(x=>`<tr><td>Mission · ${esc(x.title)}</td><td><strong>${missionDays(x).left??'—'} days remaining</strong></td></tr>`).join('')||'<tr><td colspan="2" class="rl-progress-empty">No active character mission.</td></tr>'}
+      </tbody></table>
+    </section>
 
     <h3>School Test Records (${school.length})</h3>
     <div class="tablewrap">
@@ -7450,6 +7458,40 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
   #memberPortal #memberDrawer>a{font-size:13px!important;padding:11px 12px!important;}
   #memberPortal #rl33CaptainDailyGuidance .rl33-captain-guidance{padding:13px!important;}
   #memberPortal #memberNotices .notice-premium{padding:14px!important;}
+}
+
+
+/* RL-33 report finishing: readable burgundy section title + separate progress tables */
+.rl-report-section h3{color:#fff!important;background:linear-gradient(105deg,#4b1830,#762c49)!important;border:1px solid #c9a45b!important;border-radius:9px!important;padding:9px 12px!important;font-size:15px!important;line-height:1.25!important;letter-spacing:.02em!important}
+.rl-progress-table-section{margin:18px 0 22px!important;border:1px solid #e5d9dc!important;border-radius:12px!important;padding:12px!important;background:#fffdfc!important;break-inside:auto!important;page-break-inside:auto!important}
+.rl-progress-table-heading{display:flex!important;align-items:center!important;gap:10px!important;margin:0 0 10px!important;padding:9px 11px!important;background:linear-gradient(105deg,#4b1830,#762c49)!important;border:1px solid #c9a45b!important;border-radius:9px!important;color:#fff!important}
+.rl-progress-table-heading>span{display:grid!important;place-items:center!important;flex:0 0 29px!important;width:29px!important;height:29px!important;border-radius:7px!important;background:#fff8eb!important;color:#64223f!important;font-weight:900!important;font-size:10pt!important}
+.rl-progress-table-heading h3{margin:0!important;color:#fff!important;font-size:14pt!important;line-height:1.2!important;font-family:Cinzel,Georgia,serif!important}
+.rl-progress-table-heading small{display:block!important;margin-top:3px!important;color:#f3dfe7!important;font-size:6.5pt!important;font-weight:800!important;letter-spacing:.09em!important}
+.rl-progress-data-table{width:100%!important;min-width:0!important;border-collapse:collapse!important;table-layout:fixed!important;white-space:normal!important}
+.rl-progress-data-table th{padding:8px 10px!important;background:#102b50!important;color:#fff!important;text-align:left!important;font-size:8pt!important;letter-spacing:.04em!important}
+.rl-progress-data-table td{padding:7px 10px!important;border-bottom:1px solid #eadfe2!important;color:#344054!important;font-size:9pt!important;line-height:1.35!important;white-space:normal!important;overflow-wrap:anywhere!important;vertical-align:top!important}
+.rl-progress-data-table tbody tr:nth-child(even){background:#fbf2f5!important}
+.rl-progress-data-table td:first-child{width:57%!important;font-weight:650!important;color:#3f2634!important}
+.rl-progress-data-table td:last-child{width:43%!important;color:#26364b!important}
+.rl-progress-data-table td strong{display:inline-block!important;color:#63233f!important;font-weight:800!important}
+.rl-progress-data-table td span{display:block!important;margin-top:2px!important;color:#697586!important;font-size:7.5pt!important}
+.rl-progress-data-table .rl-progress-empty{text-align:center!important;color:#6b7280!important;font-style:italic!important}
+.rl-progress-footnote{margin:7px 2px 0!important;color:#687386!important;font-size:7.5pt!important}
+@media(max-width:600px){.rl-progress-table-section{padding:9px!important}.rl-progress-data-table td,.rl-progress-data-table th{padding:7px 8px!important;font-size:8pt!important}.rl-progress-table-heading h3{font-size:12pt!important}}
+@media print{
+ .rl-report-section h3{color:#fff!important;background:#5a2039!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+ .rl-progress-table-section{padding:2.5mm!important;margin:4mm 0!important;border-color:#d9c9ce!important;break-inside:auto!important;page-break-inside:auto!important}
+ .rl-progress-table-heading{padding:2mm 2.5mm!important;background:#5a2039!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important;break-after:avoid!important;page-break-after:avoid!important}
+ .rl-progress-table-heading h3{font-size:10pt!important;color:#fff!important}
+ .rl-progress-table-heading small{font-size:5.8pt!important;color:#fff!important}
+ .rl-progress-data-table{width:100%!important;min-width:0!important;table-layout:fixed!important}
+ .rl-progress-data-table thead{display:table-header-group!important}
+ .rl-progress-data-table tr{break-inside:avoid!important;page-break-inside:avoid!important}
+ .rl-progress-data-table th{padding:1.7mm 2mm!important;background:#102b50!important;color:#fff!important;font-size:6.8pt!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+ .rl-progress-data-table td{padding:1.6mm 2mm!important;font-size:7.3pt!important;line-height:1.25!important}
+ .rl-progress-data-table td:first-child{width:57%!important}.rl-progress-data-table td:last-child{width:43%!important}
+ .rl-progress-data-table tbody tr:nth-child(even){background:#fbf2f5!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
 }
 </style>
 
