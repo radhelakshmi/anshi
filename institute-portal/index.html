@@ -3612,7 +3612,7 @@ $('attDate').onchange=renderAttendance;function markAll(v){document.querySelecto
 function renderFees(){let mk=$('feeMonth').value||month();$('feeMonth').value=mk;$('feeTable').innerHTML=D.students.map(s=>{let paid=D.fees.filter(x=>x.student_id===s.id&&String(x.fee_month).slice(0,7)===mk).reduce((a,x)=>a+Number(x.amount),0),due=Math.max(0,Number(s.monthly_fee)-paid);return `<tr><td>${esc(s.full_name)}</td><td>${money(s.monthly_fee)}</td><td>${money(paid)}</td><td>${money(due)}</td><td><span class="badge ${due?'warn':'ok'}">${due?'Pending':'Paid'}</span></td></tr>`}).join('')}
 function renderReviews(){$('reviewsTable').innerHTML=D.reports.sort((a,b)=>String(b.report_date).localeCompare(a.report_date)).map(r=>{const holiday=String(r.target_status||'').toLowerCase()==='holiday';return `<tr><td>${esc(r.report_date)}</td><td><b>${esc(memberName(r.member_id))}</b></td><td>${holiday?'<span class="rl-holiday-status-pill">HOLIDAY</span>':'STUDY'}</td><td>${holiday?'—':[r.session_1,r.session_2,r.session_3].filter(Boolean).length+'/3'}</td><td>${holiday?'—':r.revision_done?'Yes':'No'}</td><td>${holiday?'—':r.english_practice?'Yes':'No'}</td><td>${holiday?'—':(Number(r.study_minutes||0)/60).toFixed(1)+'h'}</td><td>${holiday?'—':Number(r.targets_completed??(r.target_status==='Completed'?3:r.target_status==='Partial'?1:0))+'/3'}</td><td>${holiday?esc(r.reflection||'—'):esc(r.better_work_note||r.reflection||'—')}</td><td><span class="badge ${r.status==='Approved'?'ok':r.status==='Returned'?'bad':'warn'}">${r.status}</span></td><td>${r.status==='Submitted'?`<button class="btn gold" onclick="openReview(${r.id})">${holiday?'Review Holiday':'Review Study'}</button>`:'—'}</td></tr>`}).join('')}
 function missionDays(x){const ms=v=>{const [y,m,d]=String(v||'').slice(0,10).split('-').map(Number);return Date.UTC(y,m-1,d)};let now=ms(today()),a=ms(x.start_date),b=x.end_date?ms(x.end_date):null,total=b!==null?Math.max(1,Math.round((b-a)/86400000)+1):null,day=Math.max(1,Math.round((now-a)/86400000)+1),left=b!==null?Math.max(0,Math.ceil((b-now)/86400000)):null,pct=total?Math.max(0,Math.min(100,day/total*100)):0;return{day,left,total,pct}}
-function renderMissions(){$('missionsList').innerHTML=D.missions.map(x=>{let d=missionDays(x),cat=x.category||'Academic';return `<div class="mission-admin-card"><div class="row"><div><span class="category-pill ${cat==='Character'?'character':''}">${esc(cat)}</span> <span class="badge">${esc(x.status)}</span><h3 style="margin:8px 0 2px">${esc(x.title)}</h3><b>${esc(memberName(x.member_id))}</b></div><button class="btn light" onclick="editMission(${x.id})">Edit</button></div><p class="muted">${esc(x.start_date)} → ${esc(x.end_date||'Ongoing')}${d.left!=null?' · '+d.left+' days left':''}</p><p><b>Lead:</b> ${esc(x.mission_lead||'—')} &nbsp; <b>Dedicated to:</b> ${esc(x.dedicated_to||'—')}</p><p>${esc(x.objective||'')}</p></div>`}).join('')||'<p class="muted">No missions.</p>';const groups={};D.targets.forEach(x=>{const k=x.target_date+'|'+x.member_id;(groups[k]??=[]).push(x)});$('targetsList').innerHTML=Object.entries(groups).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,20).map(([k,arr])=>{arr.sort((a,b)=>String(a.created_at||a.id||'').localeCompare(String(b.created_at||b.id||'')));let [date,mid]=k.split('|');return `<div class="daily-target-panel" style="margin:10px 0"><div class="daily-target-heading"><b>${esc(memberName(mid))}</b><span class="badge">${esc(date)} · ${arr.length}/3 targets</span></div><div class="daily-target-grid">${[0,1,2].map(i=>arr[i]?`<div class="daily-target-card"><span class="target-number">0${i+1}</span><b>${esc(arr[i].title)}</b><p>${esc(arr[i].details||'')}</p><span class="notice-tag">${esc(arr[i].priority||'Normal')}</span></div>`:`<div class="daily-target-card empty"><span class="target-number">0${i+1}</span><b>Not set</b><p>Target not entered</p></div>`).join('')}</div></div>`}).join('')||'<p class="muted">No targets assigned.</p>'}
+function renderMissions(){$('missionsList').innerHTML=D.missions.map(x=>{let d=missionDays(x),cat=x.category||'Academic';return `<div class="mission-admin-card"><div class="row"><div><span class="category-pill ${cat==='Character'?'character':''}">${esc(cat)}</span> <span class="badge">${esc(x.status)}</span><h3 style="margin:8px 0 2px">${esc(x.title)}</h3><b>${esc(memberName(x.member_id))}</b></div><button class="btn light" onclick="editMission(${x.id})">Edit</button></div><p class="muted">${esc(x.start_date)} → ${esc(x.end_date||'Ongoing')}${d.left!=null?' · '+d.left+' days left':''}</p><p><b>Lead:</b> ${esc(x.mission_lead||'—')} &nbsp; <b>Dedicated to:</b> ${esc(x.dedicated_to||'—')}</p><p>${esc(x.objective||'')}</p></div>`}).join('')||'<p class="muted">No missions.</p>';const groups={};D.targets.forEach(x=>{const k=x.target_date+'|'+x.member_id;(groups[k]??=[]).push(x)});$('targetsList').innerHTML=Object.entries(groups).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,20).map(([k,arr])=>{arr.sort((a,b)=>Number(a.sequence_no||0)-Number(b.sequence_no||0)||String(a.created_at||a.id||'').localeCompare(String(b.created_at||b.id||'')));let [date,mid]=k.split('|');return `<details class="daily-target-panel rl33-admin-target-disclosure"><summary class="daily-target-heading"><b>${esc(memberName(mid))}</b><span class="badge">${esc(date)} · ${arr.length}/3 targets</span><span class="rl33-admin-expand-hint">View targets</span></summary><div class="daily-target-grid">${[0,1,2].map(i=>arr[i]?`<div class="daily-target-card"><span class="target-number">0${i+1}</span><b>${esc(arr[i].title)}</b><p>${esc(arr[i].details||'')}</p><span class="notice-tag">${esc(arr[i].priority||'Normal')}</span></div>`:`<div class="daily-target-card empty"><span class="target-number">0${i+1}</span><b>Not set</b><p>Target not entered</p></div>`).join('')}</div></details>`}).join('')||'<p class="muted">No targets assigned.</p>'}
 function resetMissionForm(){$('missionForm').reset();$('miEditId').value='';$('missionModalTitle').textContent='Create Mission';$('miStart').value=today()}
 function editMission(id){let x=D.missions.find(m=>m.id===id);if(!x)return;$('miEditId').value=x.id;$('miMember').value=x.member_id;$('miTitle').value=x.title;$('miCategory').value=x.category||'Academic';$('miPhase').value=x.phase||'';$('miLead').value=x.mission_lead||'';$('miDedicated').value=x.dedicated_to||'';$('miStatus').value=x.status;$('miStart').value=x.start_date;$('miEnd').value=x.end_date||'';$('miObjective').value=x.objective||'';$('missionModalTitle').textContent='Edit Mission';openModal('missionModal')}
 $('studentForm').onsubmit=async e=>{e.preventDefault();let b={studentId:$('stId').value.trim(),password:$('stPass').value,fullName:$('stName').value.trim(),className:$('stClass').value.trim(),parentName:$('stParent').value.trim(),parentPhone:$('stPhone').value.replace(/\D/g,''),monthlyFee:Number($('stFee').value),joiningDate:$('stJoin').value||null,status:'Active',notes:''};let r=await sb.functions.invoke('create-student',{body:b});if(r.error||r.data?.error)return toast(r.data?.error||r.error.message);closeModal('studentModal');e.target.reset();await loadAdmin();toast('Student created')};
@@ -6004,7 +6004,7 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
   wrap.innerHTML=`<div class="rl33-progress-subhead"><b>Weekly records</b><span>${weekly.length} records loaded</span></div>`+(weekly.length?`<div class="rl33-weekly-table-wrap"><table class="rl33-weekly-table"><thead><tr><th>Week</th><th>Reports</th><th>Study Time</th><th>Targets</th><th>Screen Time</th><th>Average Report Score</th></tr></thead><tbody>${weekly.map(x=>`<tr><td> ${dateLabel(x.week_start)}${x.week_end?` – ${dateLabel(x.week_end)}`:''}</td><td>${Number(x.reports_submitted)||0}</td><td>${fmt(x.total_study_minutes)}</td><td>${Number(x.total_targets_completed)||0}</td><td>${fmt(x.total_screen_minutes)}</td><td>${x.average_report_score??'—'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="rl33-pi-empty">No weekly progress records are available yet.</div>');
   card.appendChild(wrap);
   const completedTargets=liveTargets.filter(x=>x.execution_status==='Completed').sort((a,b)=>String(b.target_date||'').localeCompare(String(a.target_date||''))).slice(0,5);const incompleteTargets=liveTargets.filter(x=>!['Completed','Cancelled'].includes(x.execution_status));
-  const insights=document.createElement('div');insights.className='rl33-progress-insights';insights.innerHTML=`<div class="rl33-progress-subhead"><b>Live target status</b><span>${liveTargets.length} targets checked</span></div><section class="rl33-live-target-group"><h4>Incomplete targets · ${incompleteTargets.length}</h4>${incompleteTargets.length?incompleteTargets.map(x=>`<div class="rl33-live-target-row"><b>${safePi(x.title)}</b><span>${safePi(x.execution_status||'Pending')} · ${dateLabel(x.target_date)}</span></div>`).join(''):'<p class="rl33-pi-empty">No incomplete targets.</p>'}</section><section class="rl33-live-target-group"><h4>Last 5 completed targets · ${completedTargets.length}</h4>${completedTargets.length?completedTargets.map(x=>`<div class="rl33-live-target-row completed"><b>${safePi(x.title)}</b><span>Completed · ${dateLabel(x.target_date)}</span></div>`).join(''):'<p class="rl33-pi-empty">No completed targets yet.</p>'}</section><div class="rl33-progress-subhead"><b>Active improvement insights</b><span>${ins.length} live-checked records</span></div>`+(ins.length?ins.map(x=>`<article class="rl33-insight-card"><div><span>${safePi(x.priority||'Insight')} · ${dateLabel(x.insight_date)}</span>${statusChip(x.is_read?'Read':'New')}</div><b>${safePi(x.title)}</b><p>${safePi(x.message)}</p></article>`).join(''):'<div class="rl33-pi-empty">No active improvement insights. Target-related alerts for targets already marked Completed are excluded from this view.</div>');
+  const insights=document.createElement('div');insights.className='rl33-progress-insights';insights.innerHTML=`<div class="rl33-progress-subhead"><b>Live target status</b><span>${liveTargets.length} targets checked</span></div><details class="rl33-live-target-group rl33-compact-disclosure" open><summary><h4>Incomplete targets · ${incompleteTargets.length}</h4><span class="rl33-disclosure-hint">Show / hide list</span></summary><div class="rl33-disclosure-body">${incompleteTargets.length?`<div class="rl33-compact-scroll">${incompleteTargets.map(x=>`<div class="rl33-live-target-row"><b>${safePi(x.title)}</b><span>${safePi(x.execution_status||'Pending')} · ${dateLabel(x.target_date)}</span></div>`).join('')}</div>`:'<p class="rl33-pi-empty">No incomplete targets.</p>'}</div></details><details class="rl33-live-target-group rl33-compact-disclosure"><summary><h4>Last 5 completed targets · ${completedTargets.length}</h4><span class="rl33-disclosure-hint">Show / hide list</span></summary><div class="rl33-disclosure-body">${completedTargets.length?completedTargets.map(x=>`<div class="rl33-live-target-row completed"><b>${safePi(x.title)}</b><span>Completed · ${dateLabel(x.target_date)}</span></div>`).join(''):'<p class="rl33-pi-empty">No completed targets yet.</p>'}</div></details><div class="rl33-progress-subhead"><b>Active improvement insights</b><span>${ins.length} live-checked records</span></div><details class="rl33-compact-disclosure rl33-insights-disclosure"><summary><b>View active insights</b><span class="rl33-disclosure-count">${ins.length} records</span></summary><div class="rl33-disclosure-body">${ins.length?`<div class="rl33-compact-scroll">${ins.map(x=>`<article class="rl33-insight-card"><div><span>${safePi(x.priority||'Insight')} · ${dateLabel(x.insight_date)}</span>${statusChip(x.is_read?'Read':'New')}</div><b>${safePi(x.title)}</b><p>${safePi(x.message)}</p></article>`).join('')}</div>`:'<div class="rl33-pi-empty">No active improvement insights. Target-related alerts for targets already marked Completed are excluded from this view.</div>'}</div></details>`;
   card.appendChild(insights);
   const summaryRows=card.querySelectorAll(':scope > .rl33-pi-row');
   if(summaryRows[0]){const v=summaryRows[0].querySelector('span');if(v)v.textContent=weekly.length?`${weekly.length} weekly records loaded`:'No weekly records';}
@@ -6774,7 +6774,7 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
  function memberPanel(){let host=$('memberTargetsSection');if(!host||$('rl33MemberCarryForward'))return;let box=document.createElement('section');box.id='rl33MemberCarryForward';box.className='rl33-review-panel';box.innerHTML='<h3>Carry-Forward Targets · Captain Notice Board</h3><p class="sub">Previous pending targets remain separate from today’s assigned targets. Submit completed work for Captain approval.</p><div id="rl33MemberReviewRows" class="rl33-review-empty">Loading Captain notices…</div>';host.appendChild(box)}
  async function loadMemberReviews(){memberPanel();let host=$('rl33MemberReviewRows');if(!host||typeof currentMember==='undefined'||!currentMember)return;try{let rows=await getRows(currentMember);rows=rows.filter(x=>['Awaiting Member','Returned','Submitted'].includes(x.status));host.innerHTML=rows.length?rows.map(x=>{let target=((typeof D!=='undefined'&&D.targets)||[]).find(t=>String(t.id)===String(x.target_id));return `<article class="rl33-review-card"><div><b>${escT(target?.title||x.target_title||'Carry-forward target')}</b> <span class="rl33-review-tag">${escT(x.status)}</span></div><div class="rl33-review-meta"><span>Assigned: ${dateFmt(x.target_date)}</span><span>Captain notice: ${dateFmt(String(x.created_at||'').slice(0,10))}</span></div><p>${escT(x.captain_message||'Please complete this pending target and submit it for review.')}</p>${x.status==='Awaiting Member'||x.status==='Returned'?`<div class="rl33-review-actions"><button class="rl33-review-primary" onclick="rl33StartCarryForwardTimer('${escT(x.target_id)}')">Start / Continue Study Session</button></div><textarea id="rl33MemberNote${x.id}" placeholder="Optional note for Captain"></textarea><div class="rl33-review-actions"><button class="rl33-review-primary" onclick="rl33SubmitTargetReview(${x.id})">Submit for Captain Review</button></div>`:'<p><b>Submission:</b> Awaiting Captain decision.</p>'}</article>`}).join(''):'<div class="rl33-review-empty">No carry-forward target notices right now.</div>'}catch(e){host.innerHTML='<div class="rl33-review-empty">Target review system is awaiting the Supabase migration. Apply the companion SQL file first.</div>';console.warn(e)}}
  window.rl33SubmitTargetReview=async id=>{let note=$('rl33MemberNote'+id)?.value||'';let {data,error}=await sb.rpc('rl33_member_submit_target_review',{p_review_id:id,p_member_note:note});if(error)return alert('Could not submit target: '+error.message);alert('Target submitted to Captain for review.');await loadMemberReviews();if(typeof loadMember==='function'&&currentMember)await loadMember(currentMember)};
- function adminPanel(){let root=$('adminApp');if(!root||$('rl33CaptainTargetReviewDesk'))return;let page=root.querySelector('#page-missions')||root.querySelector('[data-page="missions"]')?.parentElement||root;let box=document.createElement('section');box.id='rl33CaptainTargetReviewDesk';box.className='rl33-review-panel';box.innerHTML='<h3>Captain’s Target Review Desk</h3><p class="sub">Send overdue targets to a member’s notice board and approve only after reviewing submitted evidence.</p><div id="rl33CaptainReviewRows" class="rl33-review-empty">Loading review queue…</div>';page.appendChild(box)}
+ function adminPanel(){let root=$('adminApp');if(!root||$('rl33CaptainTargetReviewDesk'))return;let page=root.querySelector('#page-missions')||root.querySelector('[data-page="missions"]')?.parentElement||root;let box=document.createElement('section');box.id='rl33CaptainTargetReviewDesk';box.className='rl33-review-panel';box.innerHTML='<h3>Captain’s Target Review Desk</h3><p class="sub">Send overdue targets to a member’s notice board and approve only after reviewing submitted evidence.</p><div id="rl33CaptainReviewRows" class="rl33-review-empty rl33-review-scroll">Loading review queue…</div>';page.appendChild(box)}
  async function loadCaptainReviews(){adminPanel();let host=$('rl33CaptainReviewRows');if(!host)return;try{let rows=await getRows();let sessionMap={};let submittedIds=rows.filter(x=>x.status==='Submitted').map(x=>String(x.target_id));if(submittedIds.length){let sr=await sb.from('member_study_sessions').select('id,member_id,target_id,session_date,started_at,ended_at,paused_seconds,status,approval_status').in('target_id',submittedIds).order('started_at',{ascending:false}).limit(300);if(sr.error)throw sr.error;(sr.data||[]).forEach(v=>{(sessionMap[String(v.target_id)]??=[]).push(v)})}let activeIds=new Set(rows.filter(x=>!['Approved','Rejected'].includes(x.status)).map(x=>String(x.target_id)));let overdue=((typeof D!=='undefined'&&D.targets)||[]).filter(t=>t.target_date<new Date().toISOString().slice(0,10)&&t.execution_status!=='Completed'&&!activeIds.has(String(t.id)));let sendHtml=overdue.length?`<div class="rl33-review-card"><b>Overdue targets · Send to Member Notice Board</b>${overdue.map(t=>`<div class="rl33-review-meta"><span>${escT(nameOf(t.member_id))}</span><span>${escT(t.title)}</span><span>Due ${dateFmt(t.target_date)}</span><button class="rl33-review-primary" onclick="rl33SendCarryForward('${escT(t.id)}','${escT(t.member_id)}','${escT(t.title)}','${escT(t.target_date)}')">Send Captain Notice</button></div>`).join('')}</div>`:'';host.innerHTML=sendHtml+(rows.length?rows.map(x=>{let target=((typeof D!=='undefined'&&D.targets)||[]).find(t=>String(t.id)===String(x.target_id));let title=target?.title||x.target_title||'Target';return `<article class="rl33-review-card"><div><b>${escT(nameOf(x.member_id))}</b> · ${escT(title)} <span class="rl33-review-tag">${escT(x.status)}</span></div><div class="rl33-review-meta"><span>Assigned: ${dateFmt(x.target_date)}</span><span>Submitted: ${x.submitted_at?new Date(x.submitted_at).toLocaleString('en-IN'):'Not submitted'}</span></div><p><b>Captain message:</b> ${escT(x.captain_message||'—')}</p><p><b>Member note:</b> ${escT(x.member_note||'Not provided')}</p>${x.status==='Submitted'?`<div class="rl33-review-evidence"><b>Study-session evidence</b>${(sessionMap[String(x.target_id)]||[]).length?(sessionMap[String(x.target_id)]||[]).map(v=>{let mins=v.ended_at?Math.max(0,Math.round((new Date(v.ended_at)-new Date(v.started_at)-(Number(v.paused_seconds)||0)*1000)/60000)):0;return `<div class="rl33-review-meta"><span>${dateFmt(v.session_date)}</span><span>${escT(v.status||'—')}</span><span>${mins} active min</span><span>${v.approval_status?escT(v.approval_status):'—'}</span></div>`}).join(''):'<p>No study-session records returned for this target.</p>'}</div>`:''}${x.status==='Submitted'?`<textarea id="rl33CaptainNote${x.id}" placeholder="Captain’s review remark / return reason"></textarea><div class="rl33-review-actions"><button class="rl33-review-approve" onclick="rl33CaptainDecision(${x.id},'Approved')">Approve & Count Complete</button><button class="rl33-review-return" onclick="rl33CaptainDecision(${x.id},'Returned')">Return to Member</button><button class="rl33-review-reject" onclick="rl33CaptainDecision(${x.id},'Rejected')">Reject</button></div>`:''}</article>`}).join(''):(sendHtml||'<div class="rl33-review-empty">No target review records found.</div>'));}catch(e){host.innerHTML='<div class="rl33-review-empty">Review queue is awaiting the Supabase migration. Apply the companion SQL file first.</div>';console.warn(e)}}
  window.rl33CaptainDecision=async(id,decision)=>{let note=$('rl33CaptainNote'+id)?.value||'';if(decision!=='Approved'&&!note.trim())return alert('Please add a reason before returning or rejecting.');let {data,error}=await sb.rpc('rl33_captain_decide_target_review',{p_review_id:id,p_decision:decision,p_captain_note:note});if(error)return alert('Captain decision failed: '+error.message);alert('Captain decision saved.');await loadCaptainReviews();if(typeof loadAdmin==='function')await loadAdmin()};
  window.rl33SendCarryForward=async(targetId,memberId,targetTitle,targetDate)=>{let msg=prompt('Captain message for '+nameOf(memberId)+':','Your previous target is pending. Please complete it and submit for Captain review.');if(msg===null)return;let {data,error}=await sb.rpc('rl33_captain_send_target_review',{p_target_id:String(targetId),p_captain_message:msg});if(error)return alert('Could not publish carry-forward notice: '+error.message);alert('Target notice published to member board.');await loadCaptainReviews()};
@@ -7059,6 +7059,125 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
   font-size:11px!important;font-weight:850!important;
 }
 #memberPortal #memberNotices .notice-read-more:hover{background:#f8eaf0!important;border-color:#b98b58!important}
+</style>
+
+
+<style id="rl33-dashboard-compact-accessibility-fix">
+/* Member dashboard: compact lists without removing records */
+#memberPortal .rl33-compact-disclosure,
+#memberPortal .rl33-live-target-group.rl33-compact-disclosure{
+  margin:10px 0!important;padding:0!important;border:1px solid #e4d9df!important;
+  border-radius:13px!important;background:#fffdfc!important;overflow:hidden!important;
+}
+#memberPortal .rl33-compact-disclosure>summary{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:10px!important;flex-wrap:wrap!important;min-height:48px!important;padding:11px 14px!important;
+  cursor:pointer!important;list-style:none!important;background:#fbf5f7!important;color:#263d56!important;
+}
+#memberPortal .rl33-compact-disclosure>summary::-webkit-details-marker{display:none!important}
+#memberPortal .rl33-compact-disclosure>summary:after{content:"＋";margin-left:auto;color:#7b3152;font-weight:900}
+#memberPortal .rl33-compact-disclosure[open]>summary:after{content:"−"}
+#memberPortal .rl33-compact-disclosure>summary h4{margin:0!important;color:#263d56!important;font-size:13px!important}
+#memberPortal .rl33-disclosure-hint,#memberPortal .rl33-disclosure-count{font-size:10px!important;color:#68788a!important;font-weight:750!important}
+#memberPortal .rl33-disclosure-body{padding:8px 12px 12px!important}
+#memberPortal .rl33-compact-scroll{max-height:340px!important;overflow:auto!important;overscroll-behavior:contain!important;padding-right:4px!important}
+#memberPortal .rl33-live-target-row{display:flex!important;justify-content:space-between!important;align-items:flex-start!important;gap:12px!important;flex-wrap:wrap!important;padding:10px 4px!important;border-bottom:1px solid #edf0f3!important}
+#memberPortal .rl33-live-target-row b{color:#203b58!important}
+#memberPortal .rl33-live-target-row span{color:#64748b!important;font-size:11px!important}
+#memberPortal .rl33-insight-card{margin:8px 0!important;padding:12px!important;border:1px solid #e3dce2!important;border-left:3px solid #a34e70!important;border-radius:12px!important;background:#fff!important}
+#memberPortal .rl33-insight-card>b{color:#203b58!important}
+#memberPortal .rl33-insight-card p{color:#5f6e80!important;margin:6px 0 0!important;line-height:1.5!important}
+
+/* Admin upcoming targets: date groups collapsed by default */
+#adminApp .rl33-admin-target-disclosure{margin:9px 0!important;padding:0!important;border:1px solid #e4d8df!important;border-radius:15px!important;background:#fff!important;overflow:hidden!important}
+#adminApp .rl33-admin-target-disclosure>summary{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  flex-wrap:wrap!important;gap:9px!important;padding:13px 15px!important;cursor:pointer!important;
+  list-style:none!important;background:linear-gradient(105deg,#4b1830,#762c49)!important;color:#fff!important;
+}
+#adminApp .rl33-admin-target-disclosure>summary::-webkit-details-marker{display:none!important}
+#adminApp .rl33-admin-target-disclosure>summary b{color:#fff!important}
+#adminApp .rl33-admin-target-disclosure>summary .badge{background:#fff8eb!important;color:#54203a!important}
+#adminApp .rl33-admin-expand-hint{margin-left:auto;color:#f6dfb3!important;font-size:10px!important;font-weight:800!important}
+#adminApp .rl33-admin-target-disclosure>summary:after{content:"＋";color:#f6dfb3!important;font-weight:900}
+#adminApp .rl33-admin-target-disclosure[open]>summary:after{content:"−"}
+#adminApp .rl33-admin-target-disclosure .daily-target-grid{padding:12px!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#adminApp .rl33-admin-target-disclosure .daily-target-card{min-width:0!important;overflow-wrap:anywhere!important;background:#fff!important;color:#26384d!important}
+#adminApp .rl33-admin-target-disclosure .daily-target-card b{color:#26384d!important}
+#adminApp .rl33-admin-target-disclosure .daily-target-card p{color:#627184!important}
+
+/* Captain review desk: contained scroll area; preserve every review/action */
+#adminApp #rl33CaptainTargetReviewDesk .rl33-review-scroll{
+  max-height:620px!important;overflow:auto!important;overscroll-behavior:contain!important;
+  padding:3px 5px 5px 0!important;scrollbar-width:thin;scrollbar-color:#b98b9f #f5edf1;
+}
+#adminApp #rl33CaptainTargetReviewDesk .rl33-review-card{
+  margin:8px 0!important;padding:12px!important;border-radius:13px!important;background:#fff!important;
+}
+#adminApp #rl33CaptainTargetReviewDesk .rl33-review-card p{margin:7px 0!important;color:#46566b!important;line-height:1.5!important}
+#adminApp #rl33CaptainTargetReviewDesk .rl33-review-card b{color:#4b1934!important}
+#adminApp #rl33CaptainTargetReviewDesk .rl33-review-meta{color:#5d6b7d!important}
+#adminApp #rl33CaptainTargetReviewDesk .rl33-review-evidence{color:#344054!important;background:#f8fafc!important}
+#adminApp #rl33CaptainTargetReviewDesk textarea{color:#26384d!important;background:#fff!important}
+#adminApp #rl33CaptainTargetReviewDesk textarea::placeholder{color:#778397!important;opacity:1!important}
+
+/* Admin contrast correction: readable text on light surfaces; dark-banner text remains white */
+#adminApp .page:not(.hero) :is(.card,.stat,.kpi,.feature-card,.quick-tile,.daily-target-panel,.rl33-review-panel,.table-wrap,.table-responsive){
+  color:#26384d;
+}
+#adminApp .page :is(.card,.stat,.kpi,.feature-card,.quick-tile) :is(h1,h2,h3,h4,b,strong,label,legend){color:#26384d}
+#adminApp .page :is(.card,.stat,.kpi,.feature-card,.quick-tile) :is(p,small,.muted,.sub,.description){color:#5f6e80}
+#adminApp .page :is(input,select,textarea){background:#fff!important;color:#26384d!important;border-color:#cbd5e1!important}
+#adminApp .page :is(input,select,textarea)::placeholder{color:#778397!important;opacity:1!important}
+#adminApp .page .daily-target-heading{background:linear-gradient(105deg,#4b1830,#762c49)!important;color:#fff!important}
+#adminApp .page .daily-target-heading :is(b,span){color:#fff!important}
+#adminApp .page .daily-target-card{background:#fff!important;color:#26384d!important;border-color:#dce3eb!important}
+#adminApp .page .daily-target-card :is(b,strong){color:#26384d!important}
+#adminApp .page .daily-target-card p{color:#5f6e80!important}
+#adminApp .page .badge{color:#344054}
+#adminApp .page .btn.light{background:#fff!important;color:#173b68!important;border:1px solid #cbd5e1!important}
+#adminApp .page table th{background:#173b68!important;color:#fff!important}
+#adminApp .page table td{color:#344054!important;background:#fff!important}
+
+/* Admin responsive safety: prevent fixed-width children and clipped content on phones */
+#adminApp,#adminApp .main,#adminApp .content,#adminApp .page,
+#adminApp .page>*{min-width:0!important;max-width:100%}
+#adminApp .content{width:100%!important;overflow-x:clip!important}
+#adminApp .page .grid2,#adminApp .page .grid3,#adminApp .page .grid4,
+#adminApp .page .workspace,#adminApp .page .quick-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#adminApp .page :is(.section-head,.row,.member-admin-actions,.modalhead,.modalfoot){
+  min-width:0;flex-wrap:wrap;
+}
+#adminApp .page :is(input,select,textarea,button,a){max-width:100%;overflow-wrap:anywhere}
+#adminApp .page :is(table){width:100%;min-width:620px}
+#adminApp .page :is(.table-wrap,.table-responsive){overflow-x:auto!important;max-width:100%!important;-webkit-overflow-scrolling:touch}
+#adminApp .top{min-width:0!important;max-width:100vw!important}
+#adminApp .top-identity{flex:1 1 0!important}
+#adminApp .top-identity .muted{overflow-wrap:anywhere}
+#adminApp .top-actions{flex:0 0 auto}
+@media(max-width:760px){
+  #adminApp .content{padding:12px!important}
+  #adminApp .page .grid2,#adminApp .page .grid3,#adminApp .page .grid4,
+  #adminApp .page .workspace{grid-template-columns:minmax(0,1fr)!important}
+  #adminApp .page .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #adminApp .page .section-head{align-items:flex-start!important}
+  #adminApp .page .daily-target-grid{grid-template-columns:minmax(0,1fr)!important}
+  #adminApp .top{gap:8px!important;padding:8px 10px!important}
+  #adminApp .top-identity img{width:38px!important;height:38px!important}
+  #adminApp .top-identity #pageTitle{font-size:clamp(14px,4vw,19px)!important}
+  #adminApp .top-identity .muted{font-size:7px!important;letter-spacing:.02em!important}
+  #adminApp .top-actions{gap:6px!important}
+  #adminApp .top-actions .btn{padding:8px 9px!important;font-size:11px!important}
+  #adminApp .drawer-toggle{width:40px!important;height:40px!important;flex:0 0 40px}
+  #adminApp #rl33CaptainTargetReviewDesk .rl33-review-scroll{max-height:480px!important}
+}
+@media(max-width:390px){
+  #adminApp .page .quick-grid{grid-template-columns:minmax(0,1fr)!important}
+  #adminApp .top-identity .muted{display:none!important}
+  #adminApp .top-identity{gap:7px!important}
+}
 </style>
 
 </body></html>
