@@ -823,6 +823,106 @@ p{text-wrap:pretty}
 .rl33-publish-status{color:#315b49!important}
 .rl33-publish-status i{background:#315b49!important}
 
+
+
+/* ===== RL-33 NOTICE + DOCTRINE CONTRAST FIX ===== */
+/* A clear, full-width burgundy-rose notice banner with readable white copy. */
+.notice-alert.container{
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  width:min( calc(100% - 32px), 1180px );
+  margin:28px auto 30px;
+  padding:20px 26px;
+  min-height:88px;
+  border:1px solid rgba(241,223,181,.58);
+  border-radius:20px;
+  background:
+    radial-gradient(circle at 96% 8%,rgba(217,140,165,.22),transparent 30%),
+    linear-gradient(112deg,#421326 0%,#651b35 62%,#84334f 100%);
+  color:#fff;
+  box-shadow:0 16px 38px rgba(65,17,38,.18);
+  overflow:hidden;
+}
+.notice-alert.container:after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:190px;
+  height:190px;
+  right:-92px;
+  top:-112px;
+  border:1px solid rgba(241,223,181,.22);
+  border-radius:50%;
+  box-shadow:0 0 0 15px rgba(241,223,181,.035),0 0 0 30px rgba(217,140,165,.035);
+  pointer-events:none;
+}
+.notice-alert .alert-dot{
+  width:12px;
+  height:12px;
+  margin-left:2px;
+  border-radius:50%;
+  flex:none;
+  background:#f1dfb5;
+  box-shadow:0 0 0 6px rgba(241,223,181,.13);
+}
+.notice-alert strong{
+  display:block;
+  color:#fff!important;
+  font-size:clamp(.78rem,1.5vw,.9rem);
+  line-height:1.45;
+  letter-spacing:1.7px;
+  font-weight:900;
+}
+.notice-alert small{
+  display:block;
+  margin-top:5px;
+  color:#f7eaf0!important;
+  font-size:.88rem;
+  line-height:1.6;
+}
+
+/* Both doctrine panels use the same strong white-on-burgundy hierarchy. */
+.doctrine,
+.doctrine.journey-doctrine{
+  color:#fff!important;
+  background:
+    radial-gradient(circle at 92% 8%,rgba(217,140,165,.2),transparent 30%),
+    linear-gradient(112deg,#421326 0%,#651b35 62%,#84334f 100%)!important;
+  border:1px solid rgba(241,223,181,.58)!important;
+  box-shadow:0 20px 48px rgba(65,17,38,.2)!important;
+}
+.doctrine p,
+.doctrine.journey-doctrine p{
+  color:#fff!important;
+  text-shadow:0 1px 10px rgba(20,5,12,.16);
+}
+.doctrine small,
+.doctrine.journey-doctrine small{
+  color:#f1dfb5!important;
+  font-weight:900;
+  letter-spacing:2px;
+}
+@media(max-width:600px){
+  .notice-alert.container{
+    width:calc(100% - 28px);
+    margin:22px auto 26px;
+    padding:17px 17px;
+    min-height:unset;
+    gap:13px;
+    border-radius:17px;
+  }
+  .notice-alert small{font-size:.8rem;line-height:1.55}
+  .doctrine{padding:30px 20px}
+  .doctrine.journey-doctrine p{
+    font-size:clamp(1rem,4.2vw,1.3rem);
+    line-height:1.55;
+    overflow-wrap:anywhere;
+  }
+}
+
 </style>
 <meta name="author" content="RL-33 Central Administration">
 <meta property="og:type" content="website">
