@@ -1318,6 +1318,118 @@ body.rl33-menu-open{overflow:hidden}
 .rl33-achievement-note{margin-top:18px;padding:15px 18px;border-left:3px solid #b78c43;background:#f8f4ec;color:#665b5b;font-size:.82rem;line-height:1.7}
 @media(max-width:760px){.rl33-future-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rl33-lp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rl33-result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rl33-award-years{grid-template-columns:1fr}}
 @media(max-width:520px){.rl33-future-journey{padding:19px}.rl33-future-grid{grid-template-columns:1fr}.rl33-lp-hero{grid-template-columns:1fr;text-align:center;padding:23px 18px}.rl33-lp-seal{margin:auto}.rl33-lp-tags{justify-content:center}.rl33-lp-grid{grid-template-columns:1fr}.rl33-lp-workflow{gap:7px;padding:13px 7px}.rl33-lp-workflow b{font-size:.67rem}.rl33-lp-workflow small{font-size:.57rem}.rl33-achievement-heading{align-items:flex-start}.rl33-achievement-heading h3{font-size:1.25rem}.rl33-result-card{padding:17px 10px}.rl33-award-card{grid-template-columns:1fr}.rl33-award-year{min-height:48px}}
+
+/* =========================================================
+   RL-33 INSTITUTIONAL REFINEMENT — DECEMBER 2026
+   Scoped presentation layer; existing behaviour and selectors retained.
+   ========================================================= */
+:root{
+  --rl33-primary:#55172F;
+  --rl33-deep:#3D1023;
+  --rl33-navy:#142B50;
+  --rl33-gold:#C29A4B;
+  --rl33-soft-gold:#E6D5A9;
+  --rl33-bg:#FFFDF9;
+  --rl33-pink:#FBECEF;
+  --rl33-green:#EDF5EF;
+  --rl33-text:#30252B;
+  --rl33-muted:#62565B;
+  --rl33-border:#E9D9D6;
+}
+body{color:var(--rl33-text);background:var(--rl33-bg)}
+.container{width:min(1180px,92%);margin-inline:auto}
+p{color:var(--rl33-muted)}
+.navin{display:flex;align-items:center;gap:clamp(12px,1.6vw,24px)}
+.brand{flex:0 0 auto}
+.rl33-desktop-nav{
+  display:flex;align-items:center;justify-content:center;gap:clamp(9px,1.25vw,19px);
+  flex:1;min-width:0;margin-inline:auto;
+}
+.rl33-desktop-nav a{
+  color:#fff7f3;font:700 .68rem/1.25 var(--body);
+  white-space:nowrap;padding:10px 0;border-bottom:2px solid transparent;
+  transition:color .2s ease,border-color .2s ease;
+}
+.rl33-desktop-nav a:hover,.rl33-desktop-nav a:focus-visible{
+  color:#f0d9a7;border-color:#c29a4b;outline:none;
+}
+.quick-links{display:none!important}
+.menu-toggle{flex:0 0 46px}
+.section-head h2,.public-info-panel h2,.portal-heading h2{
+  color:var(--rl33-primary);
+}
+.section-head p,.public-info-panel .rl33-lead,.public-small-note{
+  color:var(--rl33-muted);font-size:.91rem;line-height:1.85;
+}
+.section-head .kicker,.public-kicker,.portal-kicker{color:#946b32}
+.public-info-section{padding:clamp(46px,6vw,78px) 0}
+.public-info-section.public-info-alt{background:#fbf3f4}
+.public-info-panel,.rl33-final-panel{
+  background:#fffdfb;border:1px solid var(--rl33-border);
+  box-shadow:0 12px 34px rgba(61,16,35,.07);
+}
+.public-info-panel h2{font:700 clamp(2rem,4vw,3rem)/1.12 var(--heading)}
+.public-info-panel .rl33-lead{max-width:76ch}
+.public-action-link{
+  margin-top:20px;background:var(--rl33-primary)!important;color:#fff!important;
+  border:1px solid var(--rl33-primary);border-radius:11px;
+  padding:14px 19px;box-shadow:0 7px 18px rgba(61,16,35,.14);
+}
+.public-action-link:hover,.public-action-link:focus-visible{
+  background:var(--rl33-navy)!important;border-color:var(--rl33-navy);
+  color:#fff!important;outline:3px solid rgba(194,154,75,.35);outline-offset:3px;
+}
+.public-small-note{margin-top:15px;font-size:.82rem!important}
+.notice-section{
+  padding:clamp(48px,6vw,78px) 0;background:#f8eff1;
+  border-block:1px solid var(--rl33-border);
+}
+.notice-section .section-head{max-width:850px;margin-bottom:27px}
+.notice-section .section-head h2{color:var(--rl33-primary);font-size:clamp(2rem,4vw,3rem)}
+.notice-section .section-head p{color:var(--rl33-muted);max-width:75ch}
+.notice-card{
+  background:#fff;border:1px solid var(--rl33-border);
+  box-shadow:0 10px 28px rgba(61,16,35,.07);
+}
+.notice-card h3{color:var(--rl33-primary)}
+.notice-card p{color:#55484e;line-height:1.75}
+.notice-open{color:#76521f}
+.notice-alert{background:#fff;border-color:var(--rl33-border);color:var(--rl33-primary)}
+.member-profile{background:#fff!important;border:1px solid var(--rl33-border)!important}
+.member-profile h3{color:var(--rl33-primary)!important}
+.member-profile p{color:#51464b!important;line-height:1.7}
+.member-role{color:var(--rl33-primary)!important}
+.card p,.arch-card p,.command p,.member p,.notice-card p{color:#55484e}
+.section-head p{color:var(--rl33-muted)}
+.rl33-desktop-nav a:focus-visible,.menu-toggle:focus-visible{
+  outline:2px solid var(--rl33-soft-gold);outline-offset:4px;
+}
+@media(max-width:1120px){
+  .rl33-desktop-nav{gap:9px}
+  .rl33-desktop-nav a{font-size:.61rem}
+}
+@media(max-width:900px){
+  .rl33-desktop-nav{display:none}
+}
+@media(max-width:700px){
+  .public-info-section{padding:48px 0}
+  .public-info-panel,.rl33-final-panel{padding:23px 19px}
+  .notice-section{padding:48px 0}
+  .notice-section .section-head h2{font-size:2rem}
+  .notice-card{min-width:0}
+  .member-profile{width:100%;min-width:0}
+  .public-action-link{max-width:100%;white-space:normal;line-height:1.5}
+}
+@media(max-width:380px){
+  .brand{font-size:1rem;gap:9px}
+  .brand-mark{width:36px;height:36px}
+  .menu-toggle{width:42px;height:42px;flex-basis:42px}
+}
+@media(prefers-reduced-motion:reduce){
+  .rl33-desktop-nav a{transition:none}
+}
+
+.rl33-directory-subtitle{color:#142B50;font-weight:800;font-size:1rem;line-height:1.6;margin:9px 0 5px}
 </style>
 
 </head>
@@ -1329,6 +1441,16 @@ body.rl33-menu-open{overflow:hidden}
       <img class="brand-mark" src="assets/rl33-logo.webp" alt="RL-33 Group Logo">
       <span>RL-33 <small>MISSION LP-2030</small></span>
     </a>
+
+    <nav class="rl33-desktop-nav" aria-label="Primary navigation">
+      <a href="#home">Home</a>
+      <a href="#overview">About RL-33</a>
+      <a href="#journey-history">Our Journey</a>
+      <a href="#mission">Mission LP-2030</a>
+      <a href="#achievements">Achievements</a>
+      <a href="#members">Members</a>
+      <a href="#notice-board">Notice Board</a>
+    </nav>
 
     <div class="quick-links" aria-label="Featured links">
       <a href="document-services.html"><span>DOCUMENTS</span><small>Official &amp; Online</small></a>
@@ -1693,7 +1815,8 @@ body.rl33-menu-open{overflow:hidden}
   <div class="container">
     <div class="public-info-panel rl33-final-panel reveal">
       <div class="rl33-section-topline"><span class="public-kicker">04 · APPROVED PUBLIC PROFILES</span><span class="rl33-section-index">RL-33 COMMUNITY</span></div>
-      <h2>RL-33 Member Directory</h2>
+      <h2>RL-33 MEMBER DIRECTORY</h2>
+      <p class="rl33-directory-subtitle">Meet the individuals who contribute to the RL-33 journey.</p>
       <p class="rl33-lead">The Member Directory introduces the people who contribute to the RL-33 journey. Public profiles are shared only with appropriate approval, keeping personal contact details and private member information protected.</p>
       <a class="public-action-link" href="#members">EXPLORE APPROVED MEMBER PROFILES <span>↗</span></a>
       <p class="public-small-note">For personal academic information, members should use the secure Member Dashboard.</p>
@@ -1785,7 +1908,7 @@ body.rl33-menu-open{overflow:hidden}
 
 
 
-<section class="anniversary-hero" id="anniversary">
+<section class="anniversary-hero" id="anniversary-programme">
   <div class="container">
     <div class="anniversary-shell reveal">
       <div class="anniversary-top"><div><div class="kicker light">RL-33 • 2ND ANNIVERSARY 2026</div><h2>Two Years of Journey.<br><span>Dedication. Evolution.</span></h2><p>15 November 2024 — 15 November 2026</p></div><div class="year-badge"><strong>02</strong><small>YEARS</small></div></div>
@@ -1858,7 +1981,7 @@ body.rl33-menu-open{overflow:hidden}
           <p>RL-33 celebrated its first anniversary and held the inaugural Lakshmi Chaturdarsh Award ceremony, recognising members for their dedication and the values represented by RL-33.</p>
           <div class="marks-grid">
             <span><b>Queen Priya Gupta</b>First Awardee</span>
-            <span><b>Queen Pihu</b>First Awardee</span>
+            <span><b>Queen Shreya</b>First Awardee</span>
           </div>
           <div class="family-tags">
             <span>First Anniversary</span>
@@ -2050,7 +2173,7 @@ body.rl33-menu-open{overflow:hidden}
         <div class="rl33-award-year">2025</div><div class="rl33-award-copy">
           <small>FIRST AWARD CEREMONY</small><h4>Inaugural Lakshmi Chaturdarsh Award</h4>
           <div class="rl33-award-recipient"><b>Queen Priya Gupta</b><span>First Awardee</span></div>
-          <div class="rl33-award-recipient"><b>Queen Pihu</b><span>First Awardee</span></div>
+          <div class="rl33-award-recipient"><b>Queen Shreya</b><span>First Awardee</span></div>
         </div>
       </article>
       <article class="rl33-award-card reveal">
@@ -2069,9 +2192,9 @@ body.rl33-menu-open{overflow:hidden}
 <section class="notice-section" id="notifications"><span id="notice-board" class="public-anchor"></span>
   <div class="container">
     <div class="section-head reveal" style="margin-bottom:18px">
-      <div class="kicker">RL-33 Studios • Official Notices</div>
-      <h2>Latest Academic Notifications</h2>
-      <p>Tap any notice to open the complete official letter.</p>
+      <div class="kicker">RL-33 · OFFICIAL ACADEMIC COMMUNICATION</div>
+      <h2>OFFICIAL RL-33 ACADEMIC NOTICE</h2>
+      <p>Important academic announcements, examination updates and official information for RL-33 members. Select a published notice to open its complete official document.</p>
     </div>
     <div class="notice-grid">
       <article class="notice-card reveal" data-modal="examModal" tabindex="0" role="button" aria-label="Open Annual Examination Date Sheet">
@@ -2190,7 +2313,7 @@ body.rl33-menu-open{overflow:hidden}
       <article class="member member-profile reveal"><div class="badge">◉</div><div><h3>Queen Anshika</h3><span class="member-role">ADVISOR</span><p>Vision & Purpose Advisor • Represents long-term purpose, character and future responsibilities.</p></div></article>
       <article class="member member-profile reveal"><div class="badge">♥</div><div><h3>Queen Aarushi</h3><span class="member-role">SOUL MEMBER</span><p>Symbol of innocence & responsibility • Purity, discipline and emotional balance.</p></div></article>
       <article class="member member-profile reveal"><div class="badge">✿</div><div><h3>Queen Devika</h3><span class="member-role">SOUL MEMBER</span><p>Symbol of compassion & simplicity • Kindness, patience, humility and softness.</p></div></article>
-      <article class="member member-profile reveal"><div class="badge">★</div><div><h3>Queen Pihu</h3><span class="member-role">SOUL MEMBER</span><p>Symbol of hope & resilience • Courage after setbacks, optimism and persistence.</p></div></article>
+      <article class="member member-profile reveal"><div class="badge">★</div><div><h3>Queen Shreya</h3><span class="member-role">SOUL MEMBER</span><p>Symbol of hope & resilience • Courage after setbacks, optimism and persistence.</p></div></article>
       <article class="member member-profile reveal"><div class="badge">✦</div><div><h3>Queen Pragya</h3><span class="member-role">SOUL MEMBER</span><p>Symbol of wisdom & curiosity • Learning, thoughtful thinking and intellectual growth.</p></div></article>
       <article class="member member-profile reveal"><div class="badge">⬟</div><div><h3>Manish Gupta</h3><span class="member-role">CORE MEMBER</span><p>Mission Executor • Converts planning into action through discipline, consistency and continuous improvement.</p></div></article>
     </div>
