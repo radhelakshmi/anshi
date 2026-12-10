@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /institute-portal/
+
+Sitemap: https://radhelakshmi.github.io/anshi/sitemap.xml
