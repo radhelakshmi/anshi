@@ -3248,6 +3248,72 @@ body{background:linear-gradient(180deg,#f4f1f3 0%,#f8f6f5 48%,#f1eef1 100%);colo
 }
 </style>
 
+
+<style id="rl33-visual-balance-final-fix">
+/* Member section heading: clearer hierarchy and balanced spacing */
+#memberPortal .member-branch-head{
+  box-sizing:border-box!important;align-items:center!important;gap:18px!important;
+  padding:20px 22px!important;border:1px solid rgba(221,190,133,.72)!important;
+  border-left:5px solid #d8b66e!important;border-radius:19px!important;
+  background:linear-gradient(112deg,#4b1832 0%,#70213f 68%,#98516a 100%)!important;
+  box-shadow:0 10px 24px rgba(62,25,44,.10)!important;
+}
+#memberPortal .member-branch-head>div:first-child{min-width:0;flex:1 1 auto}
+#memberPortal .member-branch-head small{
+  display:block!important;margin:0 0 5px!important;color:#f5dca9!important;
+  -webkit-text-fill-color:#f5dca9!important;font-size:9px!important;
+  font-weight:900!important;letter-spacing:.15em!important;line-height:1.5!important;
+}
+#memberPortal .member-branch-head h2{
+  margin:0!important;color:#fffaf5!important;-webkit-text-fill-color:#fffaf5!important;
+  font:700 clamp(25px,3vw,32px)/1.12 Georgia,serif!important;letter-spacing:-.02em!important;
+}
+#memberPortal .member-branch-head p{
+  margin:7px 0 0!important;color:#f8e9ed!important;-webkit-text-fill-color:#f8e9ed!important;
+  font-size:13px!important;line-height:1.5!important;max-width:720px!important;
+}
+#memberPortal .member-branch-index{
+  flex:0 0 54px!important;width:54px!important;height:54px!important;
+  display:grid!important;place-items:center!important;border-radius:16px!important;
+  background:#fff4e5!important;border:1px solid #e4c98f!important;
+  color:#6c2945!important;-webkit-text-fill-color:#6c2945!important;
+  font:700 22px/1 Georgia,serif!important;box-shadow:0 5px 14px rgba(20,10,10,.14)!important;
+}
+/* Admin IST clock: enforce readable dark text on its light clock panel */
+#adminApp .rl33-dashboard-clock{
+  color:#54172f!important;background:#fff8ef!important;
+  border:1px solid #e5c995!important;box-shadow:0 3px 12px rgba(20,10,10,.12)!important;
+}
+#adminApp .rl33-dashboard-clock .rl33-clock-date,
+#adminApp .rl33-dashboard-clock .rl33-clock-time,
+#adminApp .rl33-dashboard-clock small{
+  color:#54172f!important;-webkit-text-fill-color:#54172f!important;opacity:1!important;
+}
+#adminApp .rl33-dashboard-clock .rl33-clock-time{font-weight:900!important}
+/* Admin RL-33 Members emblem tile: prevent RL-33 from breaking into two lines */
+#adminApp .feature-card .crest-icon{
+  box-sizing:border-box!important;width:62px!important;min-width:62px!important;
+  height:62px!important;min-height:62px!important;padding:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 62px!important;white-space:nowrap!important;word-break:keep-all!important;
+  overflow:visible!important;font-size:20px!important;line-height:1!important;
+  letter-spacing:-.04em!important;border-radius:16px!important;
+}
+@media(max-width:650px){
+ #memberPortal .member-branch-head{align-items:flex-start!important;padding:16px!important;gap:12px!important}
+ #memberPortal .member-branch-head h2{font-size:25px!important}
+ #memberPortal .member-branch-head p{font-size:12px!important}
+ #memberPortal .member-branch-index{flex-basis:46px!important;width:46px!important;height:46px!important;font-size:19px!important}
+ #adminApp .feature-card .crest-icon{width:56px!important;min-width:56px!important;height:56px!important;min-height:56px!important;flex-basis:56px!important;font-size:18px!important}
+}
+@media(max-width:390px){
+ #memberPortal .member-branch-head{padding:14px!important}
+ #memberPortal .member-branch-head small{font-size:8px!important;letter-spacing:.1em!important}
+ #memberPortal .member-branch-head h2{font-size:23px!important}
+ #memberPortal .member-branch-index{flex-basis:42px!important;width:42px!important;height:42px!important}
+}
+</style>
+
 </head><body>
 <div id="loginGate" class="login"><div class="login-card">
 <div class="rl-login-art" role="img" aria-label="Princess illustration in a soft rose floral setting"><span class="rl-login-art-tag">WELCOME TO THE RL-33 WORLD</span></div>
