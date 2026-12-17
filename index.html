@@ -924,6 +924,39 @@ p{text-wrap:pretty}
   }
 }
 
+
+/* RL-33 HEADER BALANCE — remove duplicated inline links; use the existing menu */
+.navin{
+  min-height:82px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:clamp(12px,2vw,28px);
+}
+.rl33-desktop-nav{display:none!important}
+.rl33-live-clock{
+  margin-left:auto;
+  min-width:150px;
+  padding:8px 16px;
+  border-left:1px solid rgba(243,215,160,.32);
+  border-right:1px solid rgba(243,215,160,.32);
+}
+.menu-toggle{margin-left:clamp(4px,1vw,14px);flex:0 0 48px}
+@media(max-width:700px){
+  .navin{min-height:70px;gap:9px}
+  .rl33-live-clock{min-width:0;padding:5px 8px}
+}
+@media(max-width:420px){
+  .brand{gap:8px}
+  .brand-mark{width:36px;height:36px}
+  .brand small{letter-spacing:1px}
+  .rl33-live-clock{padding:4px 6px}
+  .rl33-clock-date{font-size:.48rem}
+  .rl33-clock-time{font-size:.72rem;letter-spacing:.2px}
+  .rl33-live-clock small{font-size:.34rem;letter-spacing:.45px}
+  .menu-toggle{width:40px;height:40px;flex-basis:40px}
+}
+
 </style>
 <meta name="author" content="RL-33 Central Administration">
 <meta name="robots" content="index, follow, max-image-preview:large">
