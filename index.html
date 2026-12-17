@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#4a1028">
+<link rel="icon" type="image/webp" href="assets/rl33-logo.webp">
+<link rel="shortcut icon" href="assets/rl33-logo.webp">
 
 <title>RL-33 | Academic Organisation &amp; Mission LP-2030</title>
 
@@ -1553,6 +1555,20 @@ p{color:var(--rl33-muted)}
 }
 
 .rl33-directory-subtitle{color:#142B50;font-weight:800;font-size:1rem;line-height:1.6;margin:9px 0 5px}
+
+/* RL-33 header clock and total visit counter */
+.rl33-live-clock{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:112px;padding:7px 10px;border-left:1px solid rgba(243,215,160,.25);border-right:1px solid rgba(243,215,160,.25);color:#fff7f3;text-align:center;line-height:1.25}
+.rl33-clock-date{font-size:.62rem;font-weight:700;letter-spacing:.35px;color:#f3d7a0;white-space:nowrap}
+.rl33-clock-time{font:700 .96rem/1.2 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.7px;color:#fff}
+.rl33-live-clock small{font-size:.48rem;letter-spacing:1.1px;color:#e8c9d2;font-weight:800}
+.rl33-visitor-counter{display:inline-flex;align-items:center;gap:11px;margin-top:24px;padding:10px 15px;border:1px solid rgba(243,215,160,.35);border-radius:12px;background:rgba(45,8,24,.24);box-shadow:0 8px 24px rgba(30,5,16,.12);color:#fff7f3}
+.rl33-counter-label{font-size:.62rem;font-weight:800;letter-spacing:1.25px;color:#f3d7a0}
+.rl33-visitor-counter strong{font:700 1.3rem/1 Georgia,serif;color:#fff}
+.rl33-visitor-counter small{font-size:.68rem;color:#f4dfe6}
+@media(max-width:1120px){.rl33-live-clock{min-width:98px;padding-inline:7px}.rl33-clock-date{font-size:.56rem}.rl33-clock-time{font-size:.88rem}.rl33-live-clock small{font-size:.43rem}}
+@media(max-width:900px){.navin{gap:10px}.rl33-live-clock{margin-left:auto;min-width:106px}.rl33-clock-date{font-size:.59rem}.rl33-clock-time{font-size:.9rem}}
+@media(max-width:480px){.rl33-live-clock{min-width:0;padding:5px 7px}.rl33-clock-date{font-size:.52rem}.rl33-clock-time{font-size:.8rem}.rl33-live-clock small{font-size:.38rem;letter-spacing:.7px}.rl33-visitor-counter{flex-wrap:wrap;gap:6px 10px;padding:9px 11px}.rl33-visitor-counter small{flex-basis:100%}.rl33-counter-label{font-size:.56rem}}
+
 </style>
 
 </head>
@@ -1565,6 +1581,12 @@ p{color:var(--rl33-muted)}
       <span>RL-33 <small>MISSION LP-2030</small></span>
     </a>
 
+    <div class="rl33-live-clock" aria-label="Current date and time in India">
+      <span class="rl33-clock-date" id="rl33CurrentDate">Loading date…</span>
+      <strong class="rl33-clock-time" id="rl33CurrentTime">--:--:--</strong>
+      <small>INDIA STANDARD TIME</small>
+    </div>
+
     <nav class="rl33-desktop-nav" aria-label="Primary navigation">
       <a href="#home">Home</a>
       <a href="#overview">About RL-33</a>
@@ -1573,6 +1595,7 @@ p{color:var(--rl33-muted)}
       <a href="#achievements">Achievements</a>
       <a href="#members">Members</a>
       <a href="#notice-board">Notice Board</a>
+      <a href="https://radhelakshmi.github.io/PAGS/" target="_blank" rel="noopener noreferrer">Our Extended Vision ↗</a>
     </nav>
 
     <div class="quick-links" aria-label="Featured links">
@@ -1616,6 +1639,7 @@ p{color:var(--rl33-muted)}
       <a class="member-dashboard-nav" href="institute-portal/">Member Dashboard Login <span>↗</span></a>
       <a href="#rl33-manifesto">RL-33 Manifesto <span>→</span></a>
       <a href="#contact">Contact <span>→</span></a>
+      <a href="https://radhelakshmi.github.io/PAGS/" target="_blank" rel="noopener noreferrer">Our Extended Vision — PAGS <span>↗</span></a>
     </div>
     <div class="side-contact">
       <div class="side-kicker">DIRECT CONTACT</div>
@@ -1640,6 +1664,11 @@ p{color:var(--rl33-muted)}
         <a class="btn primary" href="#mission">Explore Mission LP-2030 →</a>
         <a class="btn secondary" href="#members">Meet the Squad</a>
         <a class="btn member-login-btn" href="institute-portal/" aria-label="Open RL-33 Member Dashboard Login">Member Dashboard Login <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="rl33-visitor-counter" aria-live="polite">
+        <span class="rl33-counter-label">TOTAL WEBSITE VISITS</span>
+        <strong id="rl33TotalVisits">—</strong>
+        <small>Recorded across RL-33 website sessions</small>
       </div>
     </div>
     <div class="hero-art">
@@ -2912,6 +2941,61 @@ if(posterModal) posterModal.addEventListener('click',e=>{if(e.target===posterMod
     document.addEventListener('DOMContentLoaded', initialisePublicUpdates, { once: true });
   } else {
     initialisePublicUpdates();
+  }
+})();
+</script>
+
+
+<script>
+(() => {
+  'use strict';
+  const dateNode = document.getElementById('rl33CurrentDate');
+  const timeNode = document.getElementById('rl33CurrentTime');
+  const countNode = document.getElementById('rl33TotalVisits');
+  const timeZone = 'Asia/Kolkata';
+
+  function updateIndiaClock() {
+    const now = new Date();
+    if (dateNode) dateNode.textContent = new Intl.DateTimeFormat('en-IN', { timeZone, weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).format(now);
+    if (timeNode) timeNode.textContent = new Intl.DateTimeFormat('en-IN', { timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).format(now);
+  }
+  updateIndiaClock();
+  window.setInterval(updateIndiaClock, 1000);
+
+  async function updateVisitCount() {
+    if (!countNode) return;
+    if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+      countNode.textContent = '—';
+      return;
+    }
+    const supabaseUrl = 'https://brlptuyehzdrduslnzeg.supabase.co';
+    const supabasePublicKey = 'sb_publishable_qzyAVRpJJ69mHw9Y3PQ30w_LsIgWgg2';
+    const client = window.supabase.createClient(supabaseUrl, supabasePublicKey);
+    const sessionKey = 'rl33_visit_recorded_v1';
+    let alreadyRecorded = false;
+    try { alreadyRecorded = window.sessionStorage.getItem(sessionKey) === '1'; } catch (_) {}
+
+    try {
+      const result = alreadyRecorded
+        ? await client.rpc('rl33_get_total_visits')
+        : await client.rpc('rl33_record_visit');
+      if (result.error) throw result.error;
+      const total = Number(result.data);
+      if (!Number.isFinite(total) || total < 0) throw new Error('Invalid visitor count returned.');
+      countNode.textContent = new Intl.NumberFormat('en-IN').format(total);
+      if (!alreadyRecorded) {
+        try { window.sessionStorage.setItem(sessionKey, '1'); } catch (_) {}
+      }
+    } catch (error) {
+      console.warn('RL-33 visitor counter could not be updated:', error);
+      countNode.textContent = '—';
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', updateVisitCount, { once: true });
+  } else {
+    updateVisitCount();
   }
 })();
 </script>
