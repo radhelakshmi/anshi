@@ -3408,9 +3408,141 @@ body{background:linear-gradient(180deg,#f4f1f3 0%,#f8f6f5 48%,#f1eef1 100%);colo
 }
 </style>
 
+
+<style id="rl33-royal-princess-final-2026">
+/* RL-33 Royal Princess Edition: login-only presentation layer. */
+#loginGate.login{
+  position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;
+  display:grid;place-items:center;padding:clamp(12px,2.5vw,30px);
+  background:
+    radial-gradient(ellipse at 8% 10%,rgba(255,222,232,.88),transparent 32%),
+    radial-gradient(ellipse at 94% 82%,rgba(239,190,211,.62),transparent 34%),
+    radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.96),transparent 48%),
+    linear-gradient(135deg,#fffaf6 0%,#f9e9ef 52%,#fff7f0 100%)!important;
+  isolation:isolate;
+}
+#loginGate.login:before,#loginGate.login:after{
+  content:"✧  ·  ✿  ·  ✧";position:fixed;z-index:-1;pointer-events:none;
+  color:rgba(190,139,157,.25);font:clamp(18px,3vw,32px) Georgia,serif;
+  letter-spacing:.7em;animation:rl33PetalDrift 13s ease-in-out infinite alternate;
+}
+#loginGate.login:before{top:8%;left:2%;transform:rotate(-18deg)}
+#loginGate.login:after{right:1%;bottom:9%;transform:rotate(15deg);animation-delay:-6s}
+#loginGate .login-card{
+  width:min(620px,100%);max-height:none;overflow:visible;
+  padding:clamp(20px,3.2vw,34px);
+  border:1px solid rgba(190,151,91,.62)!important;border-radius:30px!important;
+  background:linear-gradient(155deg,rgba(255,255,252,.98),rgba(255,248,247,.97))!important;
+  box-shadow:0 28px 85px rgba(92,39,62,.17),0 0 0 7px rgba(207,171,111,.09),inset 0 0 0 1px #fff!important;
+  animation:rl33RoyalEnter .75s cubic-bezier(.2,.75,.25,1) both;
+}
+#loginGate .rl-login-art{
+  width:100%;height:auto!important;aspect-ratio:2.55/1;min-height:0!important;
+  margin:0 0 20px!important;padding:0!important;overflow:hidden!important;
+  border:1px solid rgba(190,151,91,.58)!important;border-radius:22px!important;
+  background:#f9e7ee!important;box-shadow:0 12px 28px rgba(91,38,64,.12),inset 0 0 0 3px rgba(255,255,255,.48)!important;
+}
+#loginGate .rl-login-art .rl33-login-poster{
+  display:block!important;width:100%!important;height:100%!important;min-height:0!important;
+  object-fit:contain!important;object-position:center center!important;
+  border:0!important;border-radius:inherit!important;background:#f9e7ee;
+  animation:rl33PosterArrive 1s ease both;transition:transform .65s ease,filter .5s ease!important;
+}
+#loginGate .rl-login-art:hover .rl33-login-poster{transform:scale(1.012);filter:saturate(1.04)}
+#loginGate .login-brand{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:8px!important;text-align:center!important;
+  padding:4px 4px 10px!important;margin:0!important;
+}
+#loginGate .login-brand img{
+  display:block;width:88px!important;height:88px!important;flex:none!important;
+  object-fit:contain!important;margin:0 auto 5px!important;padding:5px!important;
+  border-radius:50%!important;background:#fffaf5!important;
+  border:2px solid #d7b875!important;
+  box-shadow:0 0 0 6px rgba(207,171,111,.15),0 10px 26px rgba(84,32,58,.14)!important;
+  animation:rl33SealFloat 5s ease-in-out infinite;
+}
+#loginGate .login-anniversary{order:2;color:#97714a!important;font-size:9px!important;font-weight:900!important;letter-spacing:.16em!important;text-align:center!important;line-height:1.6}
+#loginGate .login-brand h1{
+  order:3;margin:4px 0 0!important;color:#193653!important;
+  font-family:Cinzel,Georgia,serif!important;font-size:clamp(32px,5vw,43px)!important;
+  font-weight:700!important;letter-spacing:.035em!important;line-height:1.15!important;
+}
+#loginGate .login-brand h1 span{color:#8a3f60!important}
+#loginGate .login-brand-subtitle{
+  order:4;color:#9a7180!important;font-size:9px!important;font-weight:900!important;
+  letter-spacing:.2em!important;text-align:center!important;
+}
+#loginGate .rl33-login-clock{
+  width:100%!important;max-width:100%!important;margin:15px auto 8px!important;
+  display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;
+  align-items:center;justify-items:center;gap:2px 12px!important;
+  padding:11px 16px!important;border:1px solid rgba(190,151,91,.45)!important;
+  border-radius:15px!important;background:linear-gradient(110deg,#fff9f5,#fff0f3)!important;
+  color:#56233e!important;box-shadow:0 5px 17px rgba(83,37,58,.07)!important;
+}
+#loginGate .rl33-login-clock .rl33-clock-date{grid-column:1;grid-row:1;font-size:11px!important;font-weight:800!important;letter-spacing:.04em;white-space:nowrap}
+#loginGate .rl33-login-clock .rl33-clock-time{grid-column:2;grid-row:1;font-size:18px!important;font-weight:900!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+#loginGate .rl33-login-clock small{grid-column:1/-1;grid-row:2;font-size:8px!important;font-weight:900!important;letter-spacing:.17em!important;color:#9b7584!important}
+#loginGate .login-role-welcome{padding:18px 8px 12px!important;text-align:center!important}
+#loginGate .login-role-kicker{color:#a47a43!important;font-size:9px!important;font-weight:900!important;letter-spacing:.2em!important}
+#loginGate .login-role-welcome h2{color:#51213a!important;font-family:"Cormorant Garamond",Georgia,serif!important;font-size:clamp(29px,4.5vw,36px)!important;font-weight:700!important;margin:5px 0!important}
+#loginGate .login-role-welcome p{color:#82717c!important;font-size:13px!important;line-height:1.6!important;max-width:440px!important}
+#loginGate .tabs{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:7px!important;margin:13px 0 20px!important;padding:6px!important;
+  border:1px solid #ecd9df!important;border-radius:17px!important;
+  background:linear-gradient(120deg,#f8edf0,#f4e6ec)!important;
+  box-shadow:0 7px 20px rgba(76,35,54,.055)!important;
+}
+#loginGate .tabs button{min-width:0;min-height:47px;padding:10px 6px!important;border:1px solid rgba(220,194,204,.55)!important;border-radius:12px!important;background:#fffdfd!important;color:#6e4057!important;font-weight:800!important;transition:transform .2s ease,box-shadow .2s ease,background .2s ease!important}
+#loginGate .tabs button.active{background:linear-gradient(125deg,#6d2346,#a54f70)!important;border-color:#d6b16d!important;color:#fff!important;box-shadow:0 7px 17px rgba(112,43,76,.2)!important}
+#loginGate .tabs button:hover{transform:translateY(-1px)}
+#loginGate #loginForm label{display:block;margin:11px 0 6px!important;color:#79566a!important;font-size:10px!important;font-weight:900!important;letter-spacing:.1em!important;text-transform:uppercase}
+#loginGate #loginForm .field{min-height:49px!important;padding:12px 15px!important;border:1px solid #e4cfd7!important;border-radius:13px!important;background:rgba(255,255,255,.92)!important;color:#45283a!important;outline:none!important;box-shadow:inset 0 1px 2px rgba(80,35,55,.025)!important}
+#loginGate #loginForm .field:focus{border-color:#c69a61!important;box-shadow:0 0 0 4px rgba(190,151,91,.13)!important;transform:translateY(-1px)}
+#loginGate .login-password-wrap{position:relative}
+#loginGate .login-password-wrap .field{padding-right:76px!important}
+#loginGate .password-toggle{right:8px!important;top:50%!important;transform:translateY(-50%);border:0!important;border-radius:8px!important;background:#f8edf1!important;color:#8b4c67!important;font-size:11px!important;font-weight:800!important;padding:7px 10px!important}
+#loginGate #loginForm .btn.primary{
+  min-height:54px!important;margin-top:19px!important;border:1px solid #d9b978!important;
+  border-radius:15px!important;color:#fff!important;
+  background:linear-gradient(110deg,#702543 0%,#a54b6c 52%,#65203f 100%)!important;
+  box-shadow:0 10px 23px rgba(112,43,76,.2),inset 0 1px rgba(255,255,255,.22)!important;
+  font-family:"Cormorant Garamond",Georgia,serif!important;font-size:20px!important;font-weight:700!important;
+  letter-spacing:.04em!important;transition:transform .2s ease,box-shadow .2s ease!important;
+}
+#loginGate #loginForm .btn.primary:hover{transform:translateY(-2px);box-shadow:0 14px 27px rgba(112,43,76,.25),0 0 0 4px rgba(206,174,113,.12)!important}
+#loginGate #loginForm .btn.primary:active{transform:translateY(0) scale(.99)}
+#loginGate .login-back-link{display:inline-block;margin-top:15px!important;color:#89536a!important;text-underline-offset:4px}
+#loginGate .login-footer{margin-top:20px!important;padding-top:14px!important;border-top:1px solid rgba(190,151,91,.28)!important;color:#9b8790!important;font-size:8px!important;font-weight:900!important;letter-spacing:.15em!important;text-align:center!important}
+@keyframes rl33RoyalEnter{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes rl33PosterArrive{from{opacity:.55;transform:scale(1.02)}to{opacity:1;transform:scale(1)}}
+@keyframes rl33SealFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes rl33PetalDrift{from{translate:0 0;opacity:.45}to{translate:10px 16px;opacity:.85}}
+@media(max-width:600px){
+  #loginGate.login{place-items:start center;padding:12px 9px!important}
+  #loginGate .login-card{width:100%;padding:17px 15px 18px!important;border-radius:23px!important;margin:0 auto}
+  #loginGate .rl-login-art{aspect-ratio:2.25/1;margin-bottom:15px!important;border-radius:16px!important}
+  #loginGate .login-brand img{width:72px!important;height:72px!important}
+  #loginGate .login-anniversary{font-size:8px!important;letter-spacing:.09em!important}
+  #loginGate .rl33-login-clock{padding:10px 8px!important;gap:2px 5px!important}
+  #loginGate .rl33-login-clock .rl33-clock-date{font-size:9px!important}
+  #loginGate .rl33-login-clock .rl33-clock-time{font-size:15px!important}
+  #loginGate .rl33-login-clock small{font-size:7px!important}
+  #loginGate .login-role-welcome{padding:14px 3px 10px!important}
+  #loginGate .login-role-welcome p{font-size:12px!important}
+  #loginGate .tabs{margin:11px 0 16px!important;gap:5px!important}
+  #loginGate .tabs button{min-height:43px!important;font-size:12px!important}
+  #loginGate .login-footer{font-size:7px!important;letter-spacing:.1em!important}
+}
+@media(max-height:760px) and (min-width:601px){#loginGate.login{place-items:start center}#loginGate .login-card{margin:10px auto}}
+@media(prefers-reduced-motion:reduce){#loginGate *,#loginGate *:before,#loginGate *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+
 </head><body>
 <div id="loginGate" class="login"><div class="login-card">
-<div class="rl-login-art"><img class="rl33-login-poster" src="assets/images/rl33-login-poster.png" alt="Welcome to the RL-33 World — princess, castle and learning theme" fetchpriority="high"><span class="rl-login-art-tag" aria-hidden="true">WELCOME TO THE RL-33 WORLD</span></div>
+<div class="rl-login-art"><img class="rl33-login-poster" src="assets/images/rl33-login-poster.png" alt="Welcome to the RL-33 World — princess, castle and learning theme" fetchpriority="high"></div>
   <header class="login-brand">
     <img src="logo.png" alt="RL-33 official anniversary emblem">
     <div class="login-anniversary">15 NOVEMBER 2024 — 15 NOVEMBER 2026 · SECOND ANNIVERSARY</div>
