@@ -9,7 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 
 
-<title>RL-33 | Royal Premium Portal</title>
+<title>RL-33 Portal | Captain's Desk</title>
+<link rel="icon" type="image/png" href="logo.png?v=rl33-portal-2026" sizes="any">
+<link rel="apple-touch-icon" href="logo.png?v=rl33-portal-2026">
+<meta name="application-name" content="RL-33 Portal">
 
 <meta name="description" content="RL-33 Second Anniversary 2026 Royal Command Centre provides secure member and institute management for Nursery to Class 8 students in Delhi, with student progress tracking, learning support and educational resources.">
 
@@ -3327,9 +3330,87 @@ body{background:linear-gradient(180deg,#f4f1f3 0%,#f8f6f5 48%,#f1eef1 100%);colo
 }
 </style>
 
+
+
+<style id="rl33-login-premium-finish-2026">
+/* RL-33 Premium Login Finish — visual-only; dashboard and auth logic untouched */
+#loginGate.login{
+  background:
+    radial-gradient(ellipse at 12% 12%,rgba(255,220,231,.86),transparent 34%),
+    radial-gradient(ellipse at 88% 82%,rgba(230,190,207,.72),transparent 34%),
+    linear-gradient(135deg,#fffaf8 0%,#f9edf1 48%,#fff8f2 100%)!important;
+  isolation:isolate;
+}
+#loginGate .login-card{
+  animation:rl33LoginRise .75s cubic-bezier(.2,.75,.25,1) both;
+  border-color:rgba(190,151,91,.62)!important;
+  box-shadow:0 30px 90px rgba(87,35,61,.17),0 0 0 7px rgba(207,171,111,.09),inset 0 0 0 1px rgba(255,255,255,.8)!important;
+}
+#loginGate .rl-login-art{
+  position:relative!important;overflow:hidden!important;
+  background:linear-gradient(120deg,#f8e4ec,#fff5f4)!important;
+  border:1px solid rgba(190,151,91,.48)!important;
+  box-shadow:0 12px 30px rgba(91,38,64,.10),inset 0 0 0 3px rgba(255,255,255,.38)!important;
+  transform:translateZ(0);
+}
+#loginGate .rl-login-art .rl33-login-poster{
+  display:block!important;width:100%!important;height:100%!important;
+  min-height:100%!important;object-fit:cover!important;object-position:center 50%!important;
+  border:0!important;border-radius:inherit!important;
+  animation:rl33PosterReveal 1s ease both;
+  transition:transform .75s cubic-bezier(.2,.7,.2,1),filter .5s ease!important;
+}
+#loginGate .rl-login-art:hover .rl33-login-poster{transform:scale(1.025);filter:saturate(1.04)}
+#loginGate .rl-login-art-tag{
+  left:14px!important;bottom:12px!important;
+  background:rgba(255,250,246,.94)!important;color:#632642!important;
+  border:1px solid rgba(190,151,91,.42)!important;
+  box-shadow:0 5px 16px rgba(50,20,35,.10)!important;
+  backdrop-filter:blur(8px)!important;
+}
+#loginGate .login-brand img{
+  animation:rl33LogoFloat 5s ease-in-out infinite;
+  box-shadow:0 0 0 7px rgba(207,171,111,.13),0 12px 28px rgba(84,32,58,.15)!important;
+}
+#loginGate .tabs{box-shadow:0 7px 20px rgba(76,35,54,.055)!important}
+#loginGate .tabs button{transition:transform .22s ease,box-shadow .22s ease,background .22s ease!important}
+#loginGate .tabs button:hover{transform:translateY(-1px)}
+#loginGate .field{
+  transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease!important;
+}
+#loginGate .field:focus{box-shadow:0 0 0 4px rgba(190,151,91,.13)!important;transform:translateY(-1px)}
+#loginGate #loginForm .btn.primary{
+  position:relative;overflow:hidden;
+  background:linear-gradient(105deg,#102d50 0%,#1c4774 48%,#102d50 100%)!important;
+  background-size:200% 100%!important;
+  border:1px solid rgba(206,174,113,.85)!important;
+  box-shadow:0 10px 22px rgba(16,45,80,.20),inset 0 1px rgba(255,255,255,.18)!important;
+  letter-spacing:.045em;transition:transform .2s ease,box-shadow .2s ease,background-position .5s ease!important;
+}
+#loginGate #loginForm .btn.primary:hover{
+  transform:translateY(-2px);background-position:100% 0!important;
+  box-shadow:0 14px 28px rgba(16,45,80,.25),0 0 0 4px rgba(206,174,113,.12)!important;
+}
+#loginGate #loginForm .btn.primary:active{transform:translateY(0) scale(.99)}
+#loginGate .login-footer{border-top:1px solid rgba(190,151,91,.24);padding-top:15px}
+@keyframes rl33LoginRise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes rl33PosterReveal{from{opacity:.45;transform:scale(1.035)}to{opacity:1;transform:scale(1)}}
+@keyframes rl33LogoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media(max-width:600px){
+  #loginGate.login{padding:14px 10px!important}
+  #loginGate .login-card{border-radius:24px!important;padding:19px 16px!important}
+  #loginGate .rl-login-art{height:clamp(118px,31vw,160px)!important;margin-bottom:15px!important}
+  #loginGate .rl-login-art-tag{font-size:8px!important;letter-spacing:.10em!important;left:9px!important;bottom:8px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #loginGate .login-card,#loginGate .rl-login-art .rl33-login-poster,#loginGate .login-brand img{animation:none!important}
+  #loginGate *,#loginGate *:before,#loginGate *:after{scroll-behavior:auto!important;transition:none!important}
+}
+</style>
+
 </head><body>
 <div id="loginGate" class="login"><div class="login-card">
-<div class="rl-login-art" role="img" aria-label="Princess illustration in a soft rose floral setting"><span class="rl-login-art-tag">WELCOME TO THE RL-33 WORLD</span></div>
+<div class="rl-login-art"><img class="rl33-login-poster" src="assets/images/rl33-login-poster.png" alt="Welcome to the RL-33 World — princess, castle and learning theme" fetchpriority="high"><span class="rl-login-art-tag" aria-hidden="true">WELCOME TO THE RL-33 WORLD</span></div>
   <header class="login-brand">
     <img src="logo.png" alt="RL-33 official anniversary emblem">
     <div class="login-anniversary">15 NOVEMBER 2024 — 15 NOVEMBER 2026 · SECOND ANNIVERSARY</div>
