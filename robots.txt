@@ -1,10 +1,29 @@
 
 User-agent: *
 Allow: /
-Disallow: /institute-portal/
+Disallow: /anshi/institute-portal/
 
+# OpenAI ChatGPT Search
 User-agent: OAI-SearchBot
 Allow: /
-Disallow: /institute-portal/
+Disallow: /anshi/institute-portal/
+
+# ChatGPT user-requested browsing
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /anshi/institute-portal/
+
+# OpenAI model training opt-out
+User-agent: GPTBot
+Disallow: /
+
+# Meta AI Search
+User-agent: Meta-WebIndexer
+Allow: /
+Disallow: /anshi/institute-portal/
+
+# Meta AI training opt-out
+User-agent: Meta-ExternalAgent
+Disallow: /
 
 Sitemap: https://radhelakshmi.github.io/anshi/sitemap.xml
