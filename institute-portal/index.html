@@ -3596,6 +3596,50 @@ body{background:linear-gradient(180deg,#f4f1f3 0%,#f8f6f5 48%,#f1eef1 100%);colo
 .rl33-admin-dossier-panel{border:1px solid #eadcc5!important;border-radius:18px!important;background:linear-gradient(180deg,#fffdfa,#fff8f5)!important;box-shadow:0 12px 30px rgba(62,24,43,.06)!important}
 .rl33-report-kicker{font-size:10px;letter-spacing:.16em;font-weight:900;color:#a17c3d}
 </style>
+
+<style id="rl33-compact-command-centre-v2">
+/* RL-33 Branch 07 + 08: compact, colourful, high-contrast visual layer. No data logic changed. */
+#memberPortal #memberPersonalIntelligence{padding:clamp(14px,2vw,22px)!important;border:1px solid #e7dce4!important;border-radius:22px!important;background:linear-gradient(145deg,#fffefd 0%,#fbf5f8 100%)!important;box-shadow:0 12px 30px rgba(61,24,48,.06)!important}
+#memberPortal #memberPersonalIntelligence:before{content:"07 · PERSONAL COMMAND CENTRE";display:block;margin:0 0 13px;color:#7c294b;font-size:11px;font-weight:900;letter-spacing:.16em}
+#memberPortal .rl33-pi-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;align-items:start!important}
+#memberPortal .rl33-pi-card{--pi-accent:#7046b8;background:#fff!important;border:1px solid #e5dfe9!important;border-top:4px solid var(--pi-accent)!important;border-radius:16px!important;padding:13px 15px!important;box-shadow:0 7px 18px rgba(37,39,65,.055)!important;min-width:0!important;gap:8px!important}
+#memberPortal .rl33-pi-card:nth-child(5n+1){--pi-accent:#7046b8}
+#memberPortal .rl33-pi-card:nth-child(5n+2){--pi-accent:#138574}
+#memberPortal .rl33-pi-card:nth-child(5n+3){--pi-accent:#bd4e79}
+#memberPortal .rl33-pi-card:nth-child(5n+4){--pi-accent:#b17a18}
+#memberPortal .rl33-pi-card:nth-child(5n+5){--pi-accent:#356da4}
+#memberPortal .rl33-pi-card h3{color:#4c2038!important;font-size:15px!important;line-height:1.3!important;margin:0!important;font-weight:800!important}
+#memberPortal .rl33-pi-card p{color:#596477!important;font-size:12px!important;line-height:1.5!important;margin:5px 0 0!important}
+#memberPortal .rl33-pi-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+#memberPortal .rl33-pi-toggle{flex:0 0 auto;border:1px solid color-mix(in srgb,var(--pi-accent) 30%,white)!important;background:color-mix(in srgb,var(--pi-accent) 10%,white)!important;color:var(--pi-accent)!important;border-radius:999px!important;padding:6px 10px!important;font-size:10px!important;font-weight:900!important;letter-spacing:.04em;cursor:pointer}
+#memberPortal .rl33-pi-body{min-width:0;padding-top:8px;border-top:1px solid #eee8ee}
+#memberPortal .rl33-pi-body[hidden]{display:none!important}
+#memberPortal .rl33-pi-field label{color:#4e5362!important;font-weight:800!important}
+#memberPortal .rl33-pi-field input,#memberPortal .rl33-pi-field textarea,#memberPortal .rl33-pi-field select{background:#fff!important;color:#27354b!important;border:1px solid #d9dce5!important;border-radius:10px!important}
+#memberPortal .rl33-pi-empty{background:#f7f5fa!important;color:#536174!important;border:1px solid #e8e3ee!important;border-radius:11px!important;padding:10px 12px!important;font-size:11px!important;line-height:1.5!important}
+#memberPortal .rl33-pi-pending{background:#fff3d9!important;color:#825710!important;border:1px solid #ead4a5!important}
+#memberPortal .rl33-pi-muted{color:#687386!important}
+/* Branch 08 compact academic/routine cards */
+#memberPortal .member-progress-grid{gap:12px!important;align-items:start!important}
+#memberPortal .member-progress-card{padding:15px!important;border-radius:17px!important;background:#fff!important;box-shadow:0 8px 20px rgba(41,36,54,.055)!important}
+#memberPortal .member-progress-card.academic-box{border-top:4px solid #b68a36!important}
+#memberPortal .member-progress-card.character-box{border-top:4px solid #258b78!important}
+#memberPortal .member-progress-title h3{color:#263c58!important;font-size:17px!important}
+#memberPortal .member-progress-title small{color:#657184!important}
+#memberPortal .rl33-branch08-toggle{margin-left:auto;flex:0 0 auto;border:1px solid #d9dfe8;background:#f4f6fa;color:#34465e;border-radius:999px;padding:6px 10px;font-size:10px;font-weight:900;cursor:pointer}
+#memberPortal .rl33-branch08-body[hidden]{display:none!important}
+/* Percentage-based performance fills: colour is set by measured width, not a fixed gradient. */
+#memberPortal .member-score-fill,#memberPortal .rl33-score-fill,#memberPortal .progress-fill,#memberPortal .progress-bar-fill,#memberPortal .member-progress-fill,#memberPortal .rl33-progress-fill{background:var(--rl33-score-colour,#c45b78)!important;transition:width .35s ease,background-color .25s ease!important}
+#memberPortal .member-score-track,#memberPortal .progress-track,#memberPortal .progress-bar-track{overflow:hidden!important;border-radius:999px!important;background:#eee8ed!important}
+#memberPortal .member-average-chart{background:#fff!important;border:1px solid #e6e0e7!important;border-radius:17px!important}
+#memberPortal .member-chart-title b{color:#253b56!important}
+#memberPortal .member-chart-title span,#memberPortal .member-chart-scale{color:#687386!important}
+#memberPortal .member-mini-metrics>div{background:#faf8fb!important;border:1px solid #e7e1e9!important;border-radius:12px!important}
+#memberPortal .member-mini-metrics small{color:#687386!important}
+#memberPortal .member-mini-metrics b{color:#263c58!important}
+@media(max-width:760px){#memberPortal .rl33-pi-grid{grid-template-columns:1fr!important}#memberPortal .rl33-pi-wide{grid-column:auto!important}#memberPortal .member-progress-grid{grid-template-columns:1fr!important}}
+</style>
+
 </head><body>
 <div class="login" id="loginGate"><div class="login-card">
 <div class="rl-login-art"><img alt="Welcome to the RL-33 World — princess, castle and learning theme" class="rl33-login-poster" fetchpriority="high" src="assets/images/rl33-login-poster.png"/></div>
@@ -7747,6 +7791,121 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
 #memberProfileDetails>:nth-child(9),#memberProfileDetails>:nth-child(10){grid-column:1/-1}
 }
 @media screen and (max-width:650px){#memberProfileDetails{grid-template-columns:repeat(2,minmax(0,1fr))!important}#memberProfileDetails>:nth-child(8){grid-column:1/-1}}
+
+/* RL-33 shared assessment presentation: Admin and Member use one visual system */
+@media screen{
+  #adminComprehensiveAssessment #rl33AdminDossierPaper,
+  #memberComprehensiveDossier #rl33MemberDossierPaper{
+    background:#fffdf9!important;border:1px solid #e6d8c4!important;
+    border-radius:20px!important;overflow:hidden!important;
+    box-shadow:0 12px 30px rgba(62,31,48,.07)!important;
+  }
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-cover,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-cover{
+    background:linear-gradient(120deg,#fff3d6 0%,#fde4ee 55%,#e6e9ff 100%)!important;
+    border-radius:18px!important;padding:18px!important;color:#3d1530!important;
+  }
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-brand h2,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-brand h2{
+    color:#3d1530!important;
+  }
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-brand p,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-brand p{
+    color:#6b4a58!important;
+  }
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-brand small,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-brand small{
+    color:#8b6827!important;
+  }
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-member,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-member{
+    display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;
+  }
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-member>div,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-member>div{
+    background:#fff!important;border:1px solid #f0e4e6!important;border-radius:12px!important;padding:10px!important;
+  }
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-member strong,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-member strong{
+    color:#3d1530!important;-webkit-text-fill-color:#3d1530!important;display:block!important;
+  }
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-meta,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-meta{
+    color:#6b4a58!important;border-top-color:#d9c6c9!important;line-height:1.6!important;
+    overflow-wrap:anywhere!important;
+  }
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-section,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-section{
+    --c:#6d3fc4;--t:#f3eefe;
+    border:1px solid var(--c)!important;border-left-width:6px!important;
+    border-radius:16px!important;margin:10px 12px!important;padding:12px!important;background:#fff!important;
+  }
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-section:nth-of-type(4n+2),
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-section:nth-of-type(4n+2){--c:#0f7b6c;--t:#e7f6f3}
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-section:nth-of-type(4n+3),
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-section:nth-of-type(4n+3){--c:#b4376a;--t:#fdecf3}
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-section:nth-of-type(4n),
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-section:nth-of-type(4n){--c:#a86a0c;--t:#fff4df}
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-section-title,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-section-title{
+    display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;
+    align-items:center!important;gap:12px!important;width:100%!important;min-width:0!important;
+    box-sizing:border-box!important;background:var(--t)!important;border:0!important;
+    border-radius:10px!important;padding:12px!important;margin:0!important;color:var(--c)!important;
+    line-height:1.35!important;
+  }
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-section-title>span,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-section-title>span{
+    flex:1 1 auto!important;min-width:0!important;text-align:left!important;
+  }
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-section-title>b,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-section-title>b{
+    flex:0 0 auto!important;white-space:nowrap!important;text-align:right!important;
+    color:var(--c)!important;font-size:9px!important;letter-spacing:.06em!important;
+  }
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-kpis,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-kpis{
+    display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;margin:12px 0!important;
+  }
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-kpis>div,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-kpis>div{
+    background:var(--t,#fff8ed)!important;border:0!important;border-top:3px solid var(--c,#b68a4c)!important;
+    border-radius:12px!important;padding:10px!important;min-width:0!important;
+  }
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-kpis strong,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-kpis strong{
+    color:#3d1530!important;font-size:clamp(16px,2vw,22px)!important;overflow-wrap:anywhere!important;
+  }
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .tablewrap,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .tablewrap{max-height:320px;overflow:auto}
+  #adminComprehensiveAssessment #rl33AdminDossierPaper th,
+  #memberComprehensiveDossier #rl33MemberDossierPaper th{
+    background:#243b5a!important;color:#fff!important;position:sticky;top:0;
+  }
+  #adminComprehensiveAssessment #rl33AdminDossierPaper tbody tr:nth-child(even) td,
+  #memberComprehensiveDossier #rl33MemberDossierPaper tbody tr:nth-child(even) td{background:#f7f1f5}
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-footer,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-footer{background:#fbf5ed!important}
+}
+@media screen and (max-width:760px){
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-member,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-member{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-kpis,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-section-title,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-section-title{gap:7px!important;padding:10px!important}
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-section-title>span,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-section-title>span{font-size:10px!important}
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-section-title>b,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-section-title>b{font-size:8px!important}
+}
+@media screen and (max-width:420px){
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-section-title,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-section-title{align-items:flex-start!important}
+  #adminComprehensiveAssessment #rl33AdminDossierPaper .rl33-dossier-section-title>b,
+  #memberComprehensiveDossier #rl33MemberDossierPaper .rl33-dossier-section-title>b{white-space:nowrap!important;padding-top:1px}
+}
+
 </style>
 <script>
 (function(){
@@ -7762,6 +7921,52 @@ t.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
 new MutationObserver(setup).observe(root,{childList:true,subtree:true});setup();
 })();
 </script>
+
+<script id="rl33-compact-command-centre-behaviour-v2">
+(function(){
+  const root=document.getElementById('memberPortal'); if(!root) return;
+  const scoreColour=p=>p>=90?'#16845f':p>=80?'#168f9b':p>=60?'#bd8a22':p>=40?'#d87932':'#c34d70';
+  function decoratePiCards(){
+    root.querySelectorAll('#memberPersonalIntelligence .rl33-pi-card').forEach((card)=>{
+      if(card.dataset.compactReady==='1') return;
+      const heading=card.querySelector(':scope > h3'); if(!heading) return;
+      const row=document.createElement('div'); row.className='rl33-pi-toggle-row';
+      heading.parentNode.insertBefore(row,heading); row.appendChild(heading);
+      const button=document.createElement('button'); button.type='button'; button.className='rl33-pi-toggle'; button.textContent='Show details'; button.setAttribute('aria-expanded','false');
+      row.appendChild(button);
+      const body=document.createElement('div'); body.className='rl33-pi-body';
+      const nodes=Array.from(card.childNodes).filter(n=>n!==row);
+      nodes.forEach(n=>body.appendChild(n)); card.appendChild(body); body.hidden=true;
+      button.addEventListener('click',()=>{const open=body.hidden;body.hidden=!open;button.textContent=open?'Hide details':'Show details';button.setAttribute('aria-expanded',String(open));});
+      card.dataset.compactReady='1';
+    });
+  }
+  function decorateProgressCards(){
+    root.querySelectorAll('.member-progress-card').forEach(card=>{
+      if(card.dataset.compactReady==='1') return;
+      const title=card.querySelector(':scope > .member-progress-title'); if(!title) return;
+      const button=document.createElement('button');button.type='button';button.className='rl33-branch08-toggle';button.textContent='Show details';button.setAttribute('aria-expanded','false');title.appendChild(button);
+      const body=document.createElement('div');body.className='rl33-branch08-body';
+      const nodes=Array.from(card.childNodes).filter(n=>n!==title);nodes.forEach(n=>body.appendChild(n));card.appendChild(body);body.hidden=true;
+      button.addEventListener('click',()=>{const open=body.hidden;body.hidden=!open;button.textContent=open?'Hide details':'Show details';button.setAttribute('aria-expanded',String(open));});
+      card.dataset.compactReady='1';
+    });
+  }
+  function colourBars(){
+    root.querySelectorAll('.member-score-fill,.rl33-score-fill,.progress-fill,.progress-bar-fill,.member-progress-fill,.rl33-progress-fill,[role="progressbar"]').forEach(el=>{
+      let raw=el.getAttribute('aria-valuenow')||el.dataset.progress||el.dataset.percent||'';
+      if(!raw){const w=(el.style.width||'').trim();if(w.endsWith('%'))raw=w.slice(0,-1);}
+      if(!raw){const txt=(el.textContent||'').trim().match(/(\d+(?:\.\d+)?)\s*%/);if(txt)raw=txt[1];}
+      const n=Number(raw);if(Number.isFinite(n)&&raw!==''){const c=scoreColour(Math.max(0,Math.min(100,n)));if(el.style.getPropertyValue('--rl33-score-colour')!==c)el.style.setProperty('--rl33-score-colour',c);}
+    });
+  }
+  function refresh(){decoratePiCards();decorateProgressCards();colourBars();}
+  refresh();
+  const observer=new MutationObserver(()=>refresh());observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['style','aria-valuenow','data-progress','data-percent']});
+  document.addEventListener('click',()=>setTimeout(colourBars,80),true);
+})();
+</script>
+
 </body></html>
 <style id="rl33-progress-board-premium">
 #memberPortal .rl33-pi{background:linear-gradient(145deg,#fff 0%,#f8fafd 58%,#fff7fa 100%);border:1px solid #dce4ef;box-shadow:0 18px 48px #172f4c12}
