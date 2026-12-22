@@ -7720,6 +7720,48 @@ table tbody tr:nth-child(even) td{background:#fbf0f3!important}
   #memberPortal .premium-portal-top .member-top-identity span{font-size:7px!important;white-space:normal!important}
 }
 </style>
+<style id="rl33-finish">
+#memberComprehensiveDossier .rl33-dossier-member strong{color:#3d1530!important;-webkit-text-fill-color:#3d1530;display:block}
+#memberComprehensiveDossier .rl33-dossier-meta,#memberComprehensiveDossier .rl33-dossier-meta *{color:#6b4a58!important;-webkit-text-fill-color:#6b4a58}
+@media screen{
+#memberComprehensiveDossier .rl33-dossier-cover{background:linear-gradient(120deg,#fff3d6,#fde4ee 55%,#e6e9ff)!important;border-radius:18px;padding:16px!important}
+#memberComprehensiveDossier .rl33-dossier-member{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+#memberComprehensiveDossier .rl33-dossier-member>div{background:#fff;border-radius:12px;padding:10px}
+#memberComprehensiveDossier .rl33-dossier-section{--c:#6d3fc4;--t:#f3eefe;border:1px solid var(--c)!important;border-left-width:6px!important;border-radius:16px;margin:10px 0!important;padding:12px!important;background:#fff}
+#memberComprehensiveDossier .rl33-dossier-section:nth-of-type(4n+2){--c:#0f7b6c;--t:#e7f6f3}
+#memberComprehensiveDossier .rl33-dossier-section:nth-of-type(4n+3){--c:#b4376a;--t:#fdecf3}
+#memberComprehensiveDossier .rl33-dossier-section:nth-of-type(4n){--c:#a86a0c;--t:#fff4df}
+#memberComprehensiveDossier .rl33-dossier-section-title{cursor:pointer;background:var(--t);border:0!important;border-radius:10px;padding:12px!important;margin:0!important;color:var(--c)}
+#memberComprehensiveDossier .rl33-dossier-section-title::after{content:"▲";margin-left:10px;color:var(--c)}
+#memberComprehensiveDossier .rlc-closed>.rl33-dossier-section-title::after{content:"▼"}
+#memberComprehensiveDossier .rlc-closed>:not(.rl33-dossier-section-title){display:none!important}
+#memberComprehensiveDossier .rl33-dossier-kpis{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+#memberComprehensiveDossier .rl33-dossier-kpis>*{background:var(--t)!important;border:0!important;border-top:3px solid var(--c)!important;border-radius:12px;padding:10px!important}
+#memberComprehensiveDossier .tablewrap{max-height:320px;overflow:auto}
+#memberComprehensiveDossier th{background:var(--c)!important;position:sticky;top:0}
+#memberComprehensiveDossier tbody tr:nth-child(even) td{background:var(--t)}
+#memberProfileDetails{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+#memberProfileDetails>*{min-height:0!important;padding:10px 14px!important}
+#memberProfileDetails small{display:block;font-size:11px!important;letter-spacing:.04em!important;margin:0 0 4px!important}
+#memberProfileDetails b,#memberProfileDetails strong{font:600 15px/1.45 Manrope,system-ui,sans-serif!important;margin:0!important;overflow-wrap:anywhere}
+#memberProfileDetails>:nth-child(9),#memberProfileDetails>:nth-child(10){grid-column:1/-1}
+}
+@media screen and (max-width:650px){#memberProfileDetails{grid-template-columns:repeat(2,minmax(0,1fr))!important}#memberProfileDetails>:nth-child(8){grid-column:1/-1}}
+</style>
+<script>
+(function(){
+var root=document.getElementById('memberComprehensiveDossier');if(!root)return;
+function setup(){root.querySelectorAll('.rl33-dossier-section:not([data-rlc])').forEach(function(sec,i){
+var t=sec.querySelector(':scope>.rl33-dossier-section-title');if(!t)return;
+sec.dataset.rlc=1;if(i)sec.classList.add('rlc-closed');
+t.tabIndex=0;t.setAttribute('role','button');t.setAttribute('aria-expanded',!i);
+function flip(){t.setAttribute('aria-expanded',!sec.classList.toggle('rlc-closed'))}
+t.addEventListener('click',flip);
+t.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}});
+});}
+new MutationObserver(setup).observe(root,{childList:true,subtree:true});setup();
+})();
+</script>
 </body></html>
 <style id="rl33-progress-board-premium">
 #memberPortal .rl33-pi{background:linear-gradient(145deg,#fff 0%,#f8fafd 58%,#fff7fa 100%);border:1px solid #dce4ef;box-shadow:0 18px 48px #172f4c12}
