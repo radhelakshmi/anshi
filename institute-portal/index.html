@@ -4268,183 +4268,44 @@ function mins(v){
 }
 
 function renderProgressInto(id,target,period='all',rangeOverride=null){
-  let m=D.members.find(x=>x.id===id);
-  if(!m)return;
-
-  let q=reportRange(period,rangeOverride);
-  if(!q){
-    $(target).innerHTML='<p class="muted">Please select valid From and To dates. From date must not be after To date.</p>';
-    return;
-  }
-
-  let p=progressStats(id,period,D.reports,rangeOverride);
-
-  // Apply the SAME selected report date range to every test record.
-  // test_date is stored as YYYY-MM-DD, so compare date keys (not UTC timestamps).
-  const dateKey=d=>[
-    d.getFullYear(),
-    String(d.getMonth()+1).padStart(2,'0'),
-    String(d.getDate()).padStart(2,'0')
-  ].join('-');
+  const m=D.members.find(x=>x.id===id); if(!m)return;
+  const q=reportRange(period,rangeOverride);
+  if(!q){$(target).innerHTML='<p class="muted">Please select valid From and To dates. From date must not be after To date.</p>';return;}
+  const p=progressStats(id,period,D.reports,rangeOverride);
+  const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   const fromKey=dateKey(q.start),toKey=dateKey(q.end);
-  let tests=D.memberTests.filter(x=>{
-    if(x.member_id!==id||!x.test_date)return false;
-    const testDate=String(x.test_date).slice(0,10);
-    return period==='all'||(testDate>=fromKey&&testDate<=toKey);
-  });
-  let school=tests.filter(x=>x.test_type==='School Test');
-  let rl=tests.filter(x=>x.test_type==='RL-33 Test');
-  let avg=a=>a.length?a.reduce((s,x)=>s+(Number(x.total_marks)>0?Number(x.marks_obtained)/Number(x.total_marks)*100:0),0)/a.length:null;
-  const testRows=a=>a.length?a.slice().sort((x,y)=>String(y.test_date).localeCompare(String(x.test_date))).map(x=>{
-    const pct=Number(x.total_marks)>0?(Number(x.marks_obtained)/Number(x.total_marks)*100).toFixed(1)+'%':'—';
-    return `<tr><td>${esc(x.test_date)}</td><td>${esc(x.subject||'—')}</td><td>${esc(x.test_name||'—')}</td><td>${esc(x.marks_obtained)}/${esc(x.total_marks)}</td><td>${pct}</td><td>${esc(x.remark||'—')}</td></tr>`;
-  }).join(''):'<tr><td colspan="6" class="muted">No Test Conducted · No Attempt recorded in this period.</td></tr>';
-  let mis=D.missions.filter(x=>x.member_id===id&&x.status==='Active');
-  let academic=mis.filter(x=>(x.category||'Academic')==='Academic');
-  let character=mis.filter(x=>x.category==='Character');
-
-  let label=period==='weekly'?'WEEKLY • MONDAY–SUNDAY':
-    period==='monthly'?'MONTHLY • FULL CALENDAR MONTH':
-    period==='custom'?'CUSTOM DATE RANGE':'OVERALL MISSION RECORD';
-
-  let rangeText=`${q.start.toLocaleDateString('en-IN')} – ${q.end.toLocaleDateString('en-IN')}`;
-  let records=[...p.r].sort((a,b)=>String(b.report_date).localeCompare(String(a.report_date)));
-
+  const tests=D.memberTests.filter(x=>x.member_id===id&&x.test_date&&(period==='all'||(String(x.test_date).slice(0,10)>=fromKey&&String(x.test_date).slice(0,10)<=toKey)));
+  const school=tests.filter(x=>x.test_type==='School Test'),rl=tests.filter(x=>x.test_type==='RL-33 Test');
+  const avg=a=>a.length?a.reduce((s,x)=>s+(Number(x.total_marks)>0?Number(x.marks_obtained)/Number(x.total_marks)*100:0),0)/a.length:null;
   const schoolAvg=avg(school),rlAvg=avg(rl);
+  const testRows=a=>a.length?a.slice().sort((x,y)=>String(y.test_date).localeCompare(String(x.test_date))).map(x=>`<tr><td>${esc(x.test_date)}</td><td>${esc(x.subject||'—')}</td><td>${esc(x.test_name||'—')}</td><td>${esc(x.marks_obtained)}/${esc(x.total_marks)}</td><td>${Number(x.total_marks)>0?(Number(x.marks_obtained)/Number(x.total_marks)*100).toFixed(1)+'%':'—'}</td><td>${esc(x.remark||'—')}</td></tr>`).join(''):'<tr><td colspan="6" class="rl-progress-empty">No test recorded in this reporting period.</td></tr>';
+  const missions=D.missions.filter(x=>x.member_id===id&&x.status==='Active');
+  const academic=missions.filter(x=>(x.category||'Academic')==='Academic'),character=missions.filter(x=>x.category==='Character');
+  const label=period==='weekly'?'WEEKLY · MONDAY–SUNDAY':period==='monthly'?'MONTHLY · CALENDAR MONTH':period==='custom'?'CUSTOM DATE RANGE':'OVERALL MISSION RECORD';
+  const rangeText=`${q.start.toLocaleDateString('en-IN')} – ${q.end.toLocaleDateString('en-IN')}`;
   const selectedMonth=rangeOverride?.month||$('progressMonth')?.value||'';
-  const periodDetail=period==='monthly'&&selectedMonth
-    ?new Date(selectedMonth+'-01T12:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'})
-    :rangeText;
-  const chartRows=[
-    {name:'Sessions',value:p.sess},
-    {name:'Revision',value:p.rev},
-    {name:'English',value:p.eng},
-    {name:'Targets',value:p.tar}
-  ];
-  const chartHtml=chartRows.map(x=>`<div class="rl-chart-row"><span>${x.name}</span><div class="rl-chart-track"><div class="rl-chart-fill" style="width:${Math.max(0,Math.min(100,x.value))}%"></div></div><b>${x.value.toFixed(0)}%</b></div>`).join('');
-
+  const periodDetail=period==='monthly'&&selectedMonth?new Date(selectedMonth+'-01T12:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'}):rangeText;
+  const records=[...p.r].sort((a,b)=>String(b.report_date).localeCompare(String(a.report_date)));
+  const tone=v=>v>=100?'excellent':v>=80?'strong':v>=60?'steady':v>=40?'developing':'low';
+  const bar=(name,value)=>{const n=Math.max(0,Math.min(100,Number(value)||0));return `<div class="rlp-bar-row"><span>${name}</span><div class="rlp-track"><i class="rlp-fill ${tone(n)}" style="width:${n}%"></i></div><b>${n.toFixed(0)}%</b></div>`;};
+  const testTable=(title,a)=>`<div class="rlp-subtable"><h4>${title} <span>${a.length} ${a.length===1?'record':'records'}</span></h4><div class="tablewrap"><table class="rl-progress-data-table"><thead><tr><th>Date</th><th>Subject</th><th>Test</th><th>Score</th><th>%</th><th>Remark</th></tr></thead><tbody>${testRows(a)}</tbody></table></div></div>`;
+  const missionRows=a=>a.length?a.map(x=>`<tr><td>${esc(x.title)}</td><td><strong>${missionDays(x).left??'—'} days left</strong></td></tr>`).join(''):'<tr><td colspan="2" class="rl-progress-empty">No active mission in this category.</td></tr>';
   $(target).innerHTML=`
-    <div class="rl-print-masthead">
-      <img src="logo.png" alt="RL-33 Official Logo" onerror="this.style.display='none'">
-      <div><strong>RL-33</strong><span>ONE MISSION · NINE SOULS · ONE LEGACY</span><small>ESTABLISHED 2024 · CENTRAL MANAGEMENT · MEMBER PERFORMANCE DIVISION</small><small>${esc(m.full_name)} · ${esc(m.id)} · ${esc(periodDetail)}</small></div>
-      <div class="rl-print-document-tag">OFFICIAL<br>MEMBER PROGRESS REPORT</div>
+  <div class="rlp-report">
+    <header class="rlp-cover"><div class="rlp-brand"><img src="logo.png" alt="RL-33 emblem" onerror="this.style.display='none'"><div><b>RL-33</b><span>MEMBER MISSION CENTRE · ESTABLISHED 2024</span><small>ONE MISSION · NINE SOULS · ONE LEGACY</small></div></div><div class="rlp-cover-title"><small>OFFICIAL MEMBER PERFORMANCE RECORD</small><h1>Member Progress Report</h1><p>${label} · ${esc(periodDetail)}</p></div><div class="rlp-identity"><div><small>MEMBER NAME</small><b>${esc(m.full_name||'—')}</b></div><div><small>MEMBER ID</small><b>${esc(m.id||'—')}</b></div><div><small>POSITION / DESIGNATION</small><b>${esc(m.position||'Member')} · ${esc(m.designation||'—')}</b></div><div><small>REPORTING PERIOD</small><b>${esc(periodDetail)}</b></div></div><div class="rlp-verified">VERIFIED DATA · ADMIN-APPROVED DAILY REPORTS ONLY</div></header>
+    <div class="rlp-kpis"><div class="rlp-kpi c-rose"><small>Study days</small><b>${p.studyDays}</b><span>Approved records</span></div><div class="rlp-kpi c-gold"><small>Holidays</small><b>${p.holidayDays}</b><span>Approved declarations</span></div><div class="rlp-kpi c-blue"><small>School tests</small><b>${school.length}</b><span>${schoolAvg===null?'No test recorded':schoolAvg.toFixed(1)+'% average'}</span></div><div class="rlp-kpi c-green"><small>RL-33 tests</small><b>${rl.length}</b><span>${rlAvg===null?'No test recorded':rlAvg.toFixed(1)+'% average'}</span></div></div>
+    <section class="rlp-overview"><div class="rlp-score"><small>AVERAGE REPORT SCORE</small><strong>${p.r.length?p.score.toFixed(1):'—'}<em>/10</em></strong><b>${p.r.length?(p.score*10).toFixed(0)+'%':'No approved score'}</b></div><div class="rlp-bars"><h3>Performance Overview</h3>${bar('Session attendance',p.sess)}${bar('Revision completion',p.rev)}${bar('English practice',p.eng)}${bar('Daily target completion',p.tar)}</div></section>
+    <div class="rlp-quickstats"><div><small>Sessions</small><b>${p.sessions}/${p.possible}</b></div><div><small>Targets</small><b>${p.targets}/${p.targetPossible}</b></div><div><small>Average study</small><b>${p.r.length?mins(p.study):'—'}</b></div><div><small>Average screen</small><b>${p.r.length?mins(p.screen):'—'}</b></div></div>
+    <div class="rlp-details">
+      <details open><summary><span class="num">01</span><b>Official Member Profile</b><small>Identity · career · personal mission</small></summary><div class="rlp-detail-body"><div class="rlp-profile-grid">${[['Member name',m.full_name],['Member ID',m.id],['Position',m.position],['Designation',m.designation],['Aim / Career goal',m.aim],['Session',m.session],['Joining date',m.joining_date],['Inspired by',m.inspired_by],['Devotee of',m.devotee_of],['Primary responsibility',m.responsibility],['Dream',m.dream],['Why / Purpose',m.why]].map(([k,v])=>`<div><small>${k}</small><b>${esc(v||'—')}</b></div>`).join('')}</div></div></details>
+      <details><summary><span class="num">02</span><b>Academic Mission Progress</b><small>Attendance · revision · tests · active missions</small></summary><div class="rlp-detail-body"><div class="tablewrap"><table class="rl-progress-data-table"><thead><tr><th>Academic indicator</th><th>Recorded achievement</th></tr></thead><tbody><tr><td>Study session attendance</td><td><b>${p.sess.toFixed(0)}%</b></td></tr><tr><td>Revision completion</td><td><b>${p.rev.toFixed(0)}%</b></td></tr><tr><td>English practice</td><td><b>${p.eng.toFixed(0)}%</b></td></tr><tr><td>Daily target completion</td><td><b>${p.tar.toFixed(0)}%</b></td></tr><tr><td>School test average</td><td><b>${schoolAvg===null?'No test conducted':schoolAvg.toFixed(1)+'%'}</b></td></tr><tr><td>RL-33 test average</td><td><b>${rlAvg===null?'No test conducted':rlAvg.toFixed(1)+'%'}</b></td></tr>${missionRows(academic)}</tbody></table></div></div></details>
+      <details><summary><span class="num">03</span><b>Character & Routine Progress</b><small>Study balance · responsibility · missions</small></summary><div class="rlp-detail-body"><div class="tablewrap"><table class="rl-progress-data-table"><thead><tr><th>Routine indicator</th><th>Recorded achievement</th></tr></thead><tbody><tr><td>Average study time</td><td><b>${p.r.length?mins(p.study):'—'}</b></td></tr><tr><td>Average screen time</td><td><b>${p.r.length?mins(p.screen):'—'}</b></td></tr><tr><td>Better-work consistency</td><td><b>${p.better.toFixed(0)}%</b></td></tr>${missionRows(character)}</tbody></table></div></div></details>
+      <details><summary><span class="num">04</span><b>School Examination Records</b><small>${school.length} test records · separate school assessment</small></summary><div class="rlp-detail-body">${testTable('School tests',school)}</div></details>
+      <details><summary><span class="num">05</span><b>RL-33 Test Records</b><small>${rl.length} test records · internal assessment</small></summary><div class="rlp-detail-body">${testTable('RL-33 tests',rl)}</div></details>
+      <details><summary><span class="num">06</span><b>Approved Daily Records</b><small>${p.r.length} study records · ${p.holidays.length} holidays</small></summary><div class="rlp-detail-body"><div class="rlp-record-mini"><b>Study records (${records.length})</b><div class="tablewrap"><table class="rl-progress-data-table"><thead><tr><th>Date</th><th>Sessions</th><th>Targets</th><th>Study</th><th>Screen</th><th>Score</th></tr></thead><tbody>${records.length?records.map(x=>`<tr><td>${esc(x.report_date)}</td><td>${[x.session_1,x.session_2,x.session_3].filter(Boolean).length}/3</td><td>${Number(x.targets_completed??(x.target_status==='Completed'?3:x.target_status==='Partial'?1:0))}/3</td><td>${mins(x.study_minutes||0)}</td><td>${mins(x.screen_minutes||0)}</td><td>${x.score??'—'}/10</td></tr>`).join(''):'<tr><td colspan="6">No approved study records.</td></tr>'}</tbody></table></div></div><div class="rlp-record-mini"><b>Holiday declarations (${p.holidays.length})</b><div class="tablewrap"><table class="rl-progress-data-table"><thead><tr><th>Date</th><th>Reason</th><th>Approval</th></tr></thead><tbody>${p.holidays.length?p.holidays.map(x=>`<tr><td>${esc(x.report_date)}</td><td>${esc(x.reflection||'Not recorded')}</td><td>${x.approved_at?new Date(x.approved_at).toLocaleDateString('en-IN'):'Approved'}</td></tr>`).join(''):'<tr><td colspan="3">No approved holiday declarations.</td></tr>'}</tbody></table></div></div></div></details>
     </div>
-    <div class="rl-report-hero">
-      <div class="eyebrow">RL-33 • CENTRAL MANAGEMENT</div>
-      <h1>Member Progress Report</h1>
-      <p>${label} · ${esc(periodDetail)}</p>
-      <div class="rl-report-pills">
-        <span class="rl-report-pill">${esc(m.full_name)}</span>
-        <span class="rl-report-pill">${esc(m.position||'Member')} · ${esc(m.designation||'')}</span>
-        <span class="rl-report-pill">Approved records only</span>
-      </div>
-    </div>
-
-    <div class="rl-report-kpis">
-      <div class="rl-report-kpi"><small>Study report days</small><strong>${p.studyDays}</strong><span>Captain-approved study records</span></div>
-      <div class="rl-report-kpi"><small>Holiday days</small><strong>${p.holidayDays}</strong><span>Captain-approved declarations</span></div>
-      <div class="rl-report-kpi"><small>Total reported days</small><strong>${p.totalReportedDays}</strong><span>Study + approved holidays</span></div>
-      <div class="rl-report-kpi"><small>School tests</small><strong>${school.length}</strong><span>${schoolAvg===null?'No test conducted':schoolAvg.toFixed(1)+'% average'}</span></div>
-      <div class="rl-report-kpi"><small>RL-33 tests</small><strong>${rl.length}</strong><span>${rlAvg===null?'No test conducted':rlAvg.toFixed(1)+'% average'}</span></div>
-      <div class="rl-report-kpi"><small>Study average</small><strong>${p.r.length?mins(p.study):'—'}</strong><span>${p.r.length?'Per approved daily record':'No approved records'}</span></div>
-    </div>
-
-    <div class="rl-member-profile-print">
-      <div class="rl-profile-print-heading"><span>01</span><div><b>OFFICIAL MEMBER PROFILE</b><small>Identity, career direction and personal mission</small></div></div>
-      <div class="rl-profile-print-grid">
-        <div><small>MEMBER NAME</small><b>${esc(m.full_name||'—')}</b></div>
-        <div><small>MEMBER ID</small><b>${esc(m.id||'—')}</b></div>
-        <div><small>POSITION</small><b>${esc(m.position||'Member')}</b></div>
-        <div><small>DESIGNATION</small><b>${esc(m.designation||'—')}</b></div>
-        <div><small>AIM / CAREER GOAL</small><b>${esc(m.aim||'—')}</b></div>
-        <div><small>SESSION</small><b>${esc(m.session||'—')}</b></div>
-        <div><small>JOINING DATE</small><b>${esc(m.joining_date||'—')}</b></div>
-        <div><small>INSPIRED BY</small><b>${esc(m.inspired_by||'—')}</b></div>
-        <div><small>DEVOTEE OF</small><b>${esc(m.devotee_of||'—')}</b></div>
-        <div class="wide"><small>PRIMARY RESPONSIBILITY</small><b>${esc(m.responsibility||'—')}</b></div>
-        <div class="wide"><small>DREAM</small><b>${esc(m.dream||'—')}</b></div>
-        <div class="wide"><small>WHY / PURPOSE</small><b>${esc(m.why||'—')}</b></div>
-      </div>
-    </div>
-
-    <div class="rl-report-section">
-      <h3>Performance Overview</h3>
-      <div class="rl-report-chart">${chartHtml}</div>
-    </div>
-
-    <div class="rl-report-section rl-report-day-summary"><h3>Study & Holiday Summary</h3><div class="rl-report-day-grid"><div><small>STUDY REPORT DAYS</small><strong>${p.studyDays}</strong></div><div><small>APPROVED HOLIDAYS</small><strong>${p.holidayDays}</strong></div><div><small>TOTAL REPORTED DAYS</small><strong>${p.totalReportedDays}</strong></div><div><small>HOLIDAY SHARE</small><strong>${p.totalReportedDays?Math.round(p.holidayDays/p.totalReportedDays*100):0}%</strong></div></div></div>
-    <div class="report-summary">
-      <div>Sessions<b>${p.sessions}/${p.possible}</b><span class="muted">${p.sess.toFixed(0)}% attendance</span></div>
-      <div>Targets<b>${p.targets}/${p.targetPossible}</b><span class="muted">Daily 3-target record</span></div>
-      <div>Revision<b>${p.rev.toFixed(0)}%</b></div>
-      <div>English<b>${p.eng.toFixed(0)}%</b></div>
-      <div>Avg Study<b>${mins(p.study)}</b></div>
-      <div>Avg Screen<b>${mins(p.screen)}</b></div>
-    </div>
-
-    <section class="rl-progress-table-section academic-progress-table">
-      <div class="rl-progress-table-heading"><span>02</span><div><h3>Academic Mission Progress</h3><small>ACADEMIC PERFORMANCE · TESTS · ACTIVE MISSIONS</small></div></div>
-      <table class="rl-progress-data-table"><thead><tr><th>Academic Indicator</th><th>Recorded Achievement</th></tr></thead><tbody>
-        <tr><td>Study Session Attendance</td><td><strong>${p.sess.toFixed(0)}%</strong></td></tr>
-        <tr><td>Revision Completion</td><td><strong>${p.rev.toFixed(0)}%</strong></td></tr>
-        <tr><td>English Practice</td><td><strong>${p.eng.toFixed(0)}%</strong></td></tr>
-        <tr><td>Daily Target Completion</td><td><strong>${p.tar.toFixed(0)}%</strong></td></tr>
-        <tr><td>School Test Performance</td><td><strong>${schoolAvg===null?'No Test Conducted':schoolAvg.toFixed(1)+'%'}</strong><span>${school.length} test record(s)</span></td></tr>
-        <tr><td>RL-33 Test Performance</td><td><strong>${rlAvg===null?'No Test Conducted':rlAvg.toFixed(1)+'%'}</strong><span>${rl.length} test record(s)</span></td></tr>
-        ${academic.map(x=>`<tr><td>Mission · ${esc(x.title)}</td><td><strong>${missionDays(x).left??'—'} days remaining</strong></td></tr>`).join('')||'<tr><td colspan="2" class="rl-progress-empty">No active academic mission.</td></tr>'}
-      </tbody></table>
-      <p class="rl-progress-footnote">Test records are limited to the selected reporting period.</p>
-    </section>
-
-    <section class="rl-progress-table-section character-progress-table">
-      <div class="rl-progress-table-heading"><span>03</span><div><h3>Character &amp; Routine Progress</h3><small>PERSONAL DISCIPLINE · DAILY ROUTINE · ACTIVE MISSIONS</small></div></div>
-      <table class="rl-progress-data-table"><thead><tr><th>Routine Indicator</th><th>Recorded Achievement</th></tr></thead><tbody>
-        <tr><td>Average Study Time</td><td><strong>${mins(p.study)}</strong></td></tr>
-        <tr><td>Average Screen Time</td><td><strong>${mins(p.screen)}</strong></td></tr>
-        <tr><td>Better-work Consistency</td><td><strong>${p.better.toFixed(0)}%</strong></td></tr>
-        ${character.map(x=>`<tr><td>Mission · ${esc(x.title)}</td><td><strong>${missionDays(x).left??'—'} days remaining</strong></td></tr>`).join('')||'<tr><td colspan="2" class="rl-progress-empty">No active character mission.</td></tr>'}
-      </tbody></table>
-    </section>
-
-    <h3>School Test Records (${school.length})</h3>
-    <div class="tablewrap">
-      <table>
-        <tr><th>Date</th><th>Subject</th><th>Test</th><th>Score</th><th>Percentage</th><th>Remark</th></tr>
-        ${testRows(school)}
-      </table>
-    </div>
-
-    <h3>RL-33 Test Records (${rl.length})</h3>
-    <div class="tablewrap">
-      <table>
-        <tr><th>Date</th><th>Subject</th><th>Test</th><th>Score</th><th>Percentage</th><th>Remark</th></tr>
-        ${testRows(rl)}
-      </table>
-    </div>
-
-    <h3>Approved Holiday Declarations (${p.holidays.length})</h3>
-    <div class="tablewrap"><table><tr><th>Date</th><th>Record Type</th><th>Member's Reason</th><th>Captain Approval</th></tr>
-      ${p.holidays.length?p.holidays.slice().sort((a,b)=>String(b.report_date).localeCompare(String(a.report_date))).map(x=>`<tr><td>${esc(x.report_date)}</td><td><span class="rl-holiday-status-pill">HOLIDAY</span></td><td>${esc(x.reflection||'Reason not recorded')}</td><td>${x.approved_at?new Date(x.approved_at).toLocaleDateString('en-IN'):'Approved'}</td></tr>`).join(''):'<tr><td colspan="4">No approved holiday declarations in this period.</td></tr>'}
-    </table></div>
-
-    <h3>Approved Study Records (${p.r.length})</h3>
-    <div class="tablewrap">
-      <table>
-        <tr><th>Date</th><th>Sessions</th><th>Targets</th><th>Study</th><th>Screen</th><th>Score</th></tr>
-        ${records.length?records.map(x=>`<tr>
-          <td>${esc(x.report_date)}</td>
-          <td>${[x.session_1,x.session_2,x.session_3].filter(Boolean).length}/3</td>
-          <td>${Number(x.targets_completed??(x.target_status==='Completed'?3:x.target_status==='Partial'?1:0))}/3</td>
-          <td>${mins(x.study_minutes||0)}</td>
-          <td>${mins(x.screen_minutes||0)}</td>
-          <td>${x.score??'—'}/10</td>
-        </tr>`).join(''):'<tr><td colspan="6">No approved daily records in this period.</td></tr>'}
-      </table>
-    </div>
-    <div class="rl-report-footer">
-      <div><b>RL-33 CENTRAL MANAGEMENT</b><span>Official member progress record · Generated from approved entries</span></div>
-      <div class="rl-signature"><img src="sign.png" alt="Captain Signature" onerror="this.style.display='none'"><span>CAPTAIN · RL-33</span></div>
-    </div>`;
+    <footer class="rlp-footer"><div><b>RL-33 · CENTRAL MANAGEMENT</b><span>Confidential member progress record · Generated from approved entries</span></div><div class="rlp-sign"><img src="sign.png" alt="Captain signature" onerror="this.style.display='none'"><b>CAPTAIN · RL-33</b></div></footer>
+  </div>`;
 }
 
 async function loadStudent(id){
@@ -8393,4 +8254,50 @@ new MutationObserver(setup).observe(root,{childList:true,subtree:true});setup();
  .rl-progress-data-table td:first-child{width:57%!important}.rl-progress-data-table td:last-child{width:43%!important}
  .rl-progress-data-table tbody tr:nth-child(even){background:#fbf2f5!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
 }
+
+/* RL-33 PREMIUM MEMBER PROGRESS REPORT · shared admin + member renderer */
+.rlp-report{--wine:#4b1832;--rose:#8c3457;--gold:#c59a4d;--navy:#193957;--ink:#302735;--muted:#786d75;color:var(--ink);background:#fffdfa;border:1px solid #eadfd9;border-radius:20px;overflow:hidden;box-shadow:0 14px 38px #45203712;padding:16px}
+.rlp-cover{padding:20px;border-radius:16px;color:#fff;background:radial-gradient(circle at 92% 5%,#a65a70 0,transparent 29%),linear-gradient(118deg,#351326,#702442 65%,#936b36)}
+.rlp-brand{display:flex;align-items:center;gap:12px;border-bottom:1px solid #ffffff38;padding-bottom:12px}.rlp-brand img{width:52px;height:52px;object-fit:contain;border-radius:50%;background:#fff8ed;padding:3px;border:2px solid #d9bd7c}.rlp-brand div{display:grid;gap:2px}.rlp-brand b{font:700 25px Georgia,serif;letter-spacing:.05em}.rlp-brand span{font-size:9px;letter-spacing:.13em;font-weight:900;color:#f3d99f}.rlp-brand small{font-size:8px;letter-spacing:.1em;color:#f5e8e9}.rlp-cover-title{padding:17px 0 12px}.rlp-cover-title small{font-size:9px;font-weight:900;letter-spacing:.16em;color:#f3d99f}.rlp-cover-title h1{font:700 clamp(24px,3vw,34px)/1.1 Georgia,serif;margin:6px 0;color:#fff}.rlp-cover-title p{margin:0;color:#f6e8ed;font-size:12px}.rlp-identity{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.rlp-identity>div{padding:10px;border:1px solid #ffffff38;border-radius:10px;background:#ffffff12;min-width:0}.rlp-identity small{display:block;font-size:8px;letter-spacing:.1em;color:#f1dba9;font-weight:900;margin-bottom:5px}.rlp-identity b{font-size:12px;color:#fff;overflow-wrap:anywhere}.rlp-verified{margin-top:12px;font-size:8px;letter-spacing:.14em;font-weight:900;color:#f8e4b7}
+.rlp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:13px 0}.rlp-kpi{border:1px solid #eee1e3;border-top:3px solid var(--rose);border-radius:12px;padding:12px;background:#fff;min-width:0}.rlp-kpi small,.rlp-kpi span{display:block;color:var(--muted);font-size:10px}.rlp-kpi b{display:block;font:700 25px Georgia,serif;color:var(--wine);margin:4px 0}.rlp-kpi.c-gold{border-top-color:#bd9145}.rlp-kpi.c-blue{border-top-color:#5879b8}.rlp-kpi.c-green{border-top-color:#39947c}
+.rlp-overview{display:grid;grid-template-columns:180px 1fr;gap:12px;margin:12px 0}.rlp-score{display:flex;flex-direction:column;justify-content:center;padding:15px;border-radius:14px;background:linear-gradient(145deg,#4b1832,#873a59);color:#fff}.rlp-score small{font-size:9px;letter-spacing:.12em;color:#f3d99f;font-weight:900}.rlp-score strong{font:700 38px Georgia,serif;margin:4px 0}.rlp-score em{font:500 12px Arial,sans-serif;font-style:normal}.rlp-score>b{font-size:12px;color:#f7e8c5}.rlp-bars{padding:13px 15px;border:1px solid #e9e1dd;border-radius:14px;background:#fff}.rlp-bars h3{margin:0 0 12px;font:700 17px Georgia,serif;color:#243b54}.rlp-bar-row{display:grid;grid-template-columns:125px minmax(40px,1fr) 42px;align-items:center;gap:9px;margin:10px 0;font-size:11px}.rlp-bar-row>b{text-align:right;color:#473442}.rlp-track{height:10px;border-radius:99px;background:#eee9eb;overflow:hidden}.rlp-fill{display:block;height:100%;border-radius:99px;transition:width .3s ease}.rlp-fill.low{background:linear-gradient(90deg,#bd5264,#df8b76)}.rlp-fill.developing{background:linear-gradient(90deg,#d0803c,#e7b85c)}.rlp-fill.steady{background:linear-gradient(90deg,#c59a4d,#e4c878)}.rlp-fill.strong{background:linear-gradient(90deg,#268c83,#6dc5aa)}.rlp-fill.excellent{background:linear-gradient(90deg,#386bb0,#7199d5)}
+.rlp-quickstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 15px}.rlp-quickstats>div{padding:10px;border:1px solid #eae1de;border-radius:11px;background:#fff9f6}.rlp-quickstats small{display:block;font-size:9px;letter-spacing:.06em;color:#806d76;text-transform:uppercase;font-weight:800}.rlp-quickstats b{display:block;margin-top:4px;color:#4b1832;font-size:15px}
+.rlp-details{display:grid;gap:9px}.rlp-details details{border:1px solid #e8dce0;border-radius:13px;background:#fff;overflow:hidden}.rlp-details details:nth-child(6n+1){border-left:4px solid #7650b4}.rlp-details details:nth-child(6n+2){border-left:4px solid #31917d}.rlp-details details:nth-child(6n+3){border-left:4px solid #bd9145}.rlp-details details:nth-child(6n+4){border-left:4px solid #c15a82}.rlp-details details:nth-child(6n+5){border-left:4px solid #4e78b8}.rlp-details details:nth-child(6n){border-left:4px solid #9a6c39}.rlp-details summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;padding:12px 14px;background:#fbf7f8}.rlp-details summary::-webkit-details-marker{display:none}.rlp-details summary .num{display:grid;place-items:center;width:29px;height:29px;border-radius:8px;background:#4b1832;color:#fff;font:700 12px Georgia,serif;flex:0 0 29px}.rlp-details summary>b{font-size:13px;color:#49263a}.rlp-details summary>small{margin-left:auto;color:#8c7480;font-size:9px;text-align:right}.rlp-details details[open] summary{background:#f5e9ee;border-bottom:1px solid #ead8df}.rlp-detail-body{padding:13px}.rlp-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rlp-profile-grid>div{padding:9px 10px;border:1px solid #eee4e1;border-radius:9px;background:#fffaf8;min-width:0}.rlp-profile-grid small{display:block;font-size:8px;letter-spacing:.09em;text-transform:uppercase;color:#927d86;font-weight:900;margin-bottom:4px}.rlp-profile-grid b{font-size:11px;color:#3e3039;overflow-wrap:anywhere}.rlp-subtable h4{display:flex;justify-content:space-between;color:#4b1832;font:700 15px Georgia,serif}.rlp-subtable h4 span{font:700 10px Arial,sans-serif;color:#8b7780}.rlp-record-mini+.rlp-record-mini{margin-top:15px}.rlp-record-mini> b{display:block;margin-bottom:7px;color:#51263e}.rlp-report .rl-progress-data-table{width:100%;min-width:0;border-collapse:collapse}.rlp-report .rl-progress-data-table th{background:#183957;color:#fff;font-size:9px;padding:9px;text-align:left}.rlp-report .rl-progress-data-table td{font-size:10px;padding:8px;border-bottom:1px solid #eee7e7;color:#4c4148}.rlp-report .rl-progress-data-table tbody tr:nth-child(even){background:#fbf5f6}.rlp-footer{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-top:15px;padding:13px 5px 2px;border-top:1px solid #e9dfe0}.rlp-footer>div:first-child{display:grid;gap:4px}.rlp-footer b{font-size:10px;color:#51233c}.rlp-footer span{font-size:9px;color:#81717a}.rlp-sign{display:grid;justify-items:center;gap:3px}.rlp-sign img{max-width:105px;max-height:40px;object-fit:contain}.rlp-sign b{font-size:8px;letter-spacing:.1em}
+/* Compact Personal Command Centre: five clean expandable panels */
+#memberPersonalIntelligence{margin:14px 0!important;padding:13px!important;border-radius:18px!important;background:linear-gradient(135deg,#fffaf7,#f8edf1)!important;border:1px solid #ead9df!important}.rl33-pi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.rl33-pi-card{padding:13px!important;border-radius:13px!important;box-shadow:0 5px 16px #59223a0a!important}.rl33-pi-card h3{font-size:14px!important;margin:0!important;color:#52223c!important}.rl33-pi-card>p{font-size:10px!important;margin:3px 0 7px!important;line-height:1.35!important}.rl33-pi-card .rl33-pi-list,.rl33-pi-card .rl33-pi-meta,.rl33-pi-card .rl33-pi-empty{font-size:10px!important}.rl33-pi-card .rl33-pi-row{padding:7px 0!important}.rl33-pi-card .rl33-pi-field{margin-top:6px!important}.rl33-pi-card .rl33-pi-field input,.rl33-pi-card .rl33-pi-field textarea,.rl33-pi-card .rl33-pi-field select{padding:8px!important;font-size:11px!important}.rl33-pi-card button{padding:8px 11px!important;font-size:10px!important}.rl33-pi-card .rl33-pi-muted{line-height:1.4!important}.rl33-pi-card:nth-child(1){border-top-color:#b88c45!important}.rl33-pi-card:nth-child(2){border-top-color:#4776ae!important}.rl33-pi-card:nth-child(3){border-top-color:#318f7b!important}.rl33-pi-card:nth-child(4){border-top-color:#9a60aa!important}.rl33-pi-card:nth-child(5){border-top-color:#c15b7e!important}.rl33-pi-grid>.rl33-pi-card:last-child:nth-child(odd){grid-column:1/-1}
+@media(max-width:700px){.rlp-report{padding:9px}.rlp-cover{padding:14px}.rlp-identity{grid-template-columns:repeat(2,minmax(0,1fr))}.rlp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rlp-overview{grid-template-columns:1fr}.rlp-score{min-height:110px}.rlp-quickstats{grid-template-columns:repeat(2,minmax(0,1fr))}.rlp-bar-row{grid-template-columns:95px minmax(30px,1fr) 36px;font-size:10px}.rlp-details summary{gap:7px;padding:10px}.rlp-details summary>small{max-width:105px}.rlp-profile-grid{grid-template-columns:1fr 1fr}.rl33-pi-grid{grid-template-columns:1fr!important}}
+@media print{.rlp-report{box-shadow:none!important;border:0!important;padding:0!important}.rlp-details details{break-inside:avoid}.rlp-details details:not([open])>.rlp-detail-body{display:none!important}.rlp-cover,.rlp-kpi,.rlp-score,.rlp-details summary,.rlp-report .rl-progress-data-table th{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
+</style>
+<script>
+/* RL-33 UI-only enhancements: compact expandable personal panels + score bands. */
+(function(){
+  function scoreBand(n){return n>=100?'excellent':n>=80?'strong':n>=60?'steady':n>=40?'developing':'low';}
+  function enhance(){
+    document.querySelectorAll('#memberPersonalIntelligence .rl33-pi-card:not(.rl33-pi-accordion)').forEach(card=>{
+      const heading=card.querySelector('h3'); if(!heading)return;
+      const desc=card.querySelector(':scope > p');
+      const details=document.createElement('details');
+      details.className=card.className+' rl33-pi-accordion';
+      const summary=document.createElement('summary');
+      summary.className='rl33-pi-accordion-summary';
+      const title=document.createElement('b'); title.textContent=heading.textContent;
+      const arrow=document.createElement('span'); arrow.className='rl33-pi-chevron'; arrow.textContent='＋';
+      summary.append(title,arrow);
+      if(desc){const copy=document.createElement('small');copy.textContent=desc.textContent;summary.append(copy);}
+      const body=document.createElement('div');body.className='rl33-pi-accordion-body';
+      Array.from(card.children).forEach(node=>{if(node!==heading&&node!==desc)body.append(node);});
+      details.append(summary,body);card.replaceWith(details);
+      details.addEventListener('toggle',()=>{arrow.textContent=details.open?'−':'＋';});
+    });
+    const score=document.getElementById('memberScoreBar');
+    if(score){const n=parseFloat(score.style.width)||0;score.classList.remove('low','developing','steady','strong','excellent');score.classList.add(scoreBand(n));}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',enhance);else enhance();
+  const observer=new MutationObserver(()=>enhance());
+  if(document.documentElement)observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['style']});
+})();
+</script>
+<style>
+.rl33-pi-accordion{display:block!important;padding:0!important}.rl33-pi-accordion-summary{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 10px;cursor:pointer;list-style:none;padding:12px 14px!important}.rl33-pi-accordion-summary::-webkit-details-marker{display:none}.rl33-pi-accordion-summary>b{font-size:13px;color:#51223b}.rl33-pi-accordion-summary>small{grid-column:1;color:#826d78;font-size:10px;font-weight:500;line-height:1.35}.rl33-pi-chevron{grid-column:2;grid-row:1/3;display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#f2e4e9;color:#78314f;font-weight:900}.rl33-pi-accordion-body{padding:0 13px 13px}.rl33-pi-accordion[open]>.rl33-pi-accordion-summary{border-bottom:1px solid #ead8df;background:#f8edf1}.rl33-pi-accordion[open] .rl33-pi-accordion-body{padding-top:12px}.member-score-fill.low{background:linear-gradient(90deg,#bd5264,#df8b76)!important}.member-score-fill.developing{background:linear-gradient(90deg,#d0803c,#e7b85c)!important}.member-score-fill.steady{background:linear-gradient(90deg,#c59a4d,#e4c878)!important}.member-score-fill.strong{background:linear-gradient(90deg,#268c83,#6dc5aa)!important}.member-score-fill.excellent{background:linear-gradient(90deg,#386bb0,#7199d5)!important}
+@media print{.rl33-pi-accordion{display:block!important}.rl33-pi-accordion>.rl33-pi-accordion-body{display:block!important}}
 </style>
