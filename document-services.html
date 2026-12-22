@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
+<meta name="theme-color" content="#4a1028">
+<link rel="manifest" href="/anshi/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/anshi/assets/rl33-app-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#4b1730">
@@ -82,5 +89,15 @@ const number='919625706356';
 function wa(service){const msg=`Hello EDH Digital Hub, I want to request: ${service}. Please confirm availability, required documents and final service charge.`;return `https://wa.me/${number}?text=${encodeURIComponent(msg)}`;}
 document.querySelectorAll('[data-service]').forEach(el=>{el.href=wa(el.dataset.service);el.target='_blank';el.rel='noopener';});
 document.getElementById('sendRequest').addEventListener('click',()=>{const value=document.getElementById('requestText').value.trim();if(!value){alert('Please type your service requirement first.');return;}const msg=`Hello EDH Digital Hub, I want to request a service.\n\nMy requirement:\n${value}\n\nPlease confirm availability and final service charge.`;window.open(`https://wa.me/${number}?text=${encodeURIComponent(msg)}`,'_blank');});
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/anshi/sw.js", { scope: "/anshi/" }).catch((error) => {
+      console.warn("RL-33 offline support registration failed:", error);
+    });
+  });
+}
 </script>
 </body></html>

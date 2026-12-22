@@ -1,0 +1,33 @@
+{
+  "id": "/anshi/",
+  "name": "RL-33 Official",
+  "short_name": "RL-33",
+  "description": "RL-33 Official Application \u2014 One Mission \u2022 Nine Souls \u2022 One Legacy",
+  "lang": "en-IN",
+  "start_url": "/anshi/",
+  "scope": "/anshi/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff7f8",
+  "theme_color": "#4a1028",
+  "icons": [
+    {
+      "src": "assets/rl33-app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/rl33-app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/rl33-app-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

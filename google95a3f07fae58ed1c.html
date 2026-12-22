@@ -1,1 +1,10 @@
 google-site-verification: google95a3f07fae58ed1c.html
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/anshi/sw.js", { scope: "/anshi/" }).catch((error) => {
+      console.warn("RL-33 offline support registration failed:", error);
+    });
+  });
+}
+</script>

@@ -1,1 +1,12 @@
-
+{
+  "appId": "com.rl33.official",
+  "appName": "RL-33 Official",
+  "webDir": ".",
+  "server": {
+    "url": "https://radhelakshmi.github.io/anshi/",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

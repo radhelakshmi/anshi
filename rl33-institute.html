@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
+<meta name="theme-color" content="#4a1028">
+<link rel="manifest" href="/anshi/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/anshi/assets/rl33-app-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#45172f">
@@ -184,5 +191,15 @@ footer{padding:34px clamp(24px,7vw,104px);background:#351227;color:#e9dce2;displ
 })();
 </script>
 <script src="script.js"></script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/anshi/sw.js", { scope: "/anshi/" }).catch((error) => {
+      console.warn("RL-33 offline support registration failed:", error);
+    });
+  });
+}
+</script>
 </body>
 </html>
