@@ -1,51 +1,35 @@
 name: Build RL-33 Official Android APK
-
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
-
       - name: Install Android SDK packages
-        run: |
-          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-
+        run: sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
-
       - name: Create RL-33 Android project
         shell: bash
         run: |
-          mkdir -p app/src/main/java/com/rl33/official
-          mkdir -p app/src/main/res/values
-          mkdir -p app/src/main/res/mipmap-mdpi
-          mkdir -p app/src/main/res/mipmap-hdpi
-          mkdir -p app/src/main/res/mipmap-xhdpi
-          mkdir -p app/src/main/res/mipmap-xxhdpi
-          mkdir -p app/src/main/res/mipmap-xxxhdpi
+          mkdir -p app/src/main/java/com/rl33/official app/src/main/res/values
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p "app/src/main/res/mipmap-$density"; done
 
           cat > settings.gradle <<'EOF'
-          pluginManagement {
-              repositories { google(); mavenCentral(); gradlePluginPortal() }
-          }
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement {
               repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
               repositories { google(); mavenCentral() }
@@ -55,9 +39,7 @@ jobs:
           EOF
 
           cat > build.gradle <<'EOF'
-          plugins {
-              id 'com.android.application' version '8.5.2' apply false
-          }
+          plugins { id 'com.android.application' version '8.5.2' apply false }
           EOF
 
           cat > app/build.gradle <<'EOF'
@@ -69,8 +51,8 @@ jobs:
                   applicationId 'com.rl33.official'
                   minSdk 23
                   targetSdk 34
-                  versionCode 1
-                  versionName '1.0'
+                  versionCode 2
+                  versionName '1.1'
               }
           }
           EOF
@@ -78,6 +60,7 @@ jobs:
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <application
                   android:label="RL-33 Official"
                   android:icon="@mipmap/ic_launcher"
@@ -114,20 +97,46 @@ jobs:
           package com.rl33.official;
 
           import android.app.Activity;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.graphics.Color;
+          import android.net.ConnectivityManager;
+          import android.net.Network;
+          import android.net.NetworkCapabilities;
+          import android.net.Uri;
+          import android.os.Build;
           import android.os.Bundle;
+          import android.view.Gravity;
+          import android.view.View;
           import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceRequest;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
+          import android.widget.Button;
+          import android.widget.FrameLayout;
+          import android.widget.ImageView;
+          import android.widget.LinearLayout;
+          import android.widget.ProgressBar;
+          import android.widget.TextView;
+          import android.widget.Toast;
 
           public class MainActivity extends Activity {
+              private static final String HOME_URL = "https://radhelakshmi.github.io/anshi/";
+              private static final String HOME_HOST = "radhelakshmi.github.io";
               private WebView webView;
+              private View splash;
+              private View offlinePanel;
+              private ProgressBar pageProgress;
+              private TextView splashStatus;
 
               @Override
-              protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  webView = new WebView(this);
-                  setContentView(webView);
+              protected void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  getWindow().setStatusBarColor(Color.rgb(74, 16, 40));
+                  getWindow().setNavigationBarColor(Color.rgb(74, 16, 40));
+                  buildScreen();
+
                   WebSettings settings = webView.getSettings();
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
@@ -135,37 +144,223 @@ jobs:
                   settings.setLoadWithOverviewMode(true);
                   settings.setUseWideViewPort(true);
                   settings.setSupportZoom(false);
-                  webView.setWebChromeClient(new WebChromeClient());
-                  webView.setWebViewClient(new WebViewClient());
-                  webView.loadUrl("https://radhelakshmi.github.io/anshi/");
+                  settings.setBuiltInZoomControls(false);
+                  settings.setDisplayZoomControls(false);
+                  settings.setMediaPlaybackRequiresUserGesture(true);
+
+                  webView.setWebChromeClient(new WebChromeClient() {
+                      @Override public void onProgressChanged(WebView view, int progress) {
+                          pageProgress.setProgress(progress);
+                          pageProgress.setVisibility(progress >= 100 ? View.GONE : View.VISIBLE);
+                          if (splash.getVisibility() == View.VISIBLE)
+                              splashStatus.setText("Loading RL-33 • " + progress + "%");
+                      }
+                  });
+
+                  webView.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                          return routeUrl(request.getUrl().toString());
+                      }
+                      @Override
+                      public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                          return routeUrl(url);
+                      }
+                      @Override public void onPageFinished(WebView view, String url) {
+                          splash.setVisibility(View.GONE);
+                          offlinePanel.setVisibility(View.GONE);
+                      }
+                      @Override
+                      public void onReceivedError(WebView view, WebResourceRequest request,
+                                                  android.webkit.WebResourceError error) {
+                          if (request.isForMainFrame() && !isOnline()) showOffline();
+                      }
+                  });
+
+                  if (state != null && webView.restoreState(state) != null) {
+                      splash.setVisibility(View.GONE);
+                  } else {
+                      loadHome();
+                  }
               }
 
-              @Override
-              public void onBackPressed() {
-                  if (webView != null && webView.canGoBack()) webView.goBack();
-                  else super.onBackPressed();
+              private void buildScreen() {
+                  FrameLayout root = new FrameLayout(this);
+                  webView = new WebView(this);
+                  root.addView(webView, new FrameLayout.LayoutParams(-1, -1));
+
+                  pageProgress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+                  pageProgress.setMax(100);
+                  pageProgress.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(200, 154, 85)));
+                  root.addView(pageProgress, new FrameLayout.LayoutParams(-1, dp(3), Gravity.TOP));
+
+                  LinearLayout intro = new LinearLayout(this);
+                  intro.setOrientation(LinearLayout.VERTICAL);
+                  intro.setGravity(Gravity.CENTER);
+                  intro.setBackgroundColor(Color.rgb(74, 16, 40));
+
+                  ImageView logo = new ImageView(this);
+                  logo.setImageResource(R.mipmap.ic_launcher);
+                  logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(104), dp(104));
+                  lp.bottomMargin = dp(22);
+                  intro.addView(logo, lp);
+
+                  TextView heading = new TextView(this);
+                  heading.setText("RL-33 OFFICIAL");
+                  heading.setTextColor(Color.WHITE);
+                  heading.setTextSize(23);
+                  heading.setLetterSpacing(0.12f);
+                  heading.setGravity(Gravity.CENTER);
+                  intro.addView(heading);
+
+                  TextView motto = new TextView(this);
+                  motto.setText("ONE MISSION • NINE SOULS • ONE LEGACY");
+                  motto.setTextColor(Color.rgb(230, 204, 160));
+                  motto.setTextSize(11);
+                  motto.setGravity(Gravity.CENTER);
+                  LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(-1, -2);
+                  mp.setMargins(dp(20), dp(10), dp(20), dp(26));
+                  intro.addView(motto, mp);
+
+                  ProgressBar spinner = new ProgressBar(this);
+                  intro.addView(spinner, new LinearLayout.LayoutParams(dp(34), dp(34)));
+
+                  splashStatus = new TextView(this);
+                  splashStatus.setText("Connecting to RL-33…");
+                  splashStatus.setTextColor(Color.rgb(230, 204, 160));
+                  splashStatus.setTextSize(11);
+                  splashStatus.setGravity(Gravity.CENTER);
+                  LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-2, -2);
+                  sp.topMargin = dp(18);
+                  intro.addView(splashStatus, sp);
+
+                  TextView version = new TextView(this);
+                  version.setText("Android App • Version 1.1");
+                  version.setTextColor(Color.rgb(230, 204, 160));
+                  version.setTextSize(11);
+                  LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-2, -2);
+                  vp.topMargin = dp(10);
+                  intro.addView(version, vp);
+                  splash = intro;
+                  root.addView(splash, new FrameLayout.LayoutParams(-1, -1));
+
+                  LinearLayout offline = new LinearLayout(this);
+                  offline.setOrientation(LinearLayout.VERTICAL);
+                  offline.setGravity(Gravity.CENTER);
+                  offline.setPadding(dp(28), dp(28), dp(28), dp(28));
+                  offline.setBackgroundColor(Color.rgb(74, 16, 40));
+
+                  TextView offlineTitle = new TextView(this);
+                  offlineTitle.setText("You’re offline");
+                  offlineTitle.setTextColor(Color.WHITE);
+                  offlineTitle.setTextSize(23);
+                  offlineTitle.setGravity(Gravity.CENTER);
+                  offline.addView(offlineTitle);
+
+                  TextView message = new TextView(this);
+                  message.setText("Please check your internet connection and try again.");
+                  message.setTextColor(Color.rgb(230, 204, 160));
+                  message.setTextSize(14);
+                  message.setGravity(Gravity.CENTER);
+                  LinearLayout.LayoutParams msgp = new LinearLayout.LayoutParams(-1, -2);
+                  msgp.setMargins(0, dp(12), 0, dp(22));
+                  offline.addView(message, msgp);
+
+                  Button retry = new Button(this);
+                  retry.setText("TRY AGAIN");
+                  retry.setOnClickListener(v -> loadHome());
+                  offline.addView(retry);
+                  offlinePanel = offline;
+                  offlinePanel.setVisibility(View.GONE);
+                  root.addView(offlinePanel, new FrameLayout.LayoutParams(-1, -1));
+                  setContentView(root);
               }
 
-              @Override
-              protected void onDestroy() {
-                  if (webView != null) webView.destroy();
+              private void loadHome() {
+                  if (!isOnline()) {
+                      splash.setVisibility(View.GONE);
+                      showOffline();
+                      return;
+                  }
+                  offlinePanel.setVisibility(View.GONE);
+                  splash.setVisibility(View.VISIBLE);
+                  splashStatus.setText("Connecting to RL-33…");
+                  webView.loadUrl(HOME_URL);
+              }
+
+              private boolean isOnline() {
+                  ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+                  if (cm == null) return false;
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      Network network = cm.getActiveNetwork();
+                      if (network == null) return false;
+                      NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+                      return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+                  }
+                  android.net.NetworkInfo info = cm.getActiveNetworkInfo();
+                  return info != null && info.isConnected();
+              }
+
+              private void showOffline() {
+                  splash.setVisibility(View.GONE);
+                  offlinePanel.setVisibility(View.VISIBLE);
+              }
+
+              private boolean routeUrl(String raw) {
+                  Uri uri = Uri.parse(raw);
+                  String scheme = uri.getScheme() == null ? "" : uri.getScheme();
+                  String host = uri.getHost() == null ? "" : uri.getHost();
+                  if (("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme))
+                          && HOME_HOST.equalsIgnoreCase(host)) return false;
+                  try {
+                      startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                  } catch (Exception e) {
+                      Toast.makeText(this, "This link cannot be opened.", Toast.LENGTH_SHORT).show();
+                  }
+                  return true;
+              }
+
+              private int dp(int value) {
+                  return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+              }
+
+              @Override protected void onSaveInstanceState(Bundle out) {
+                  super.onSaveInstanceState(out);
+                  if (webView != null) webView.saveState(out);
+              }
+
+              @Override public void onBackPressed() {
+                  if (offlinePanel != null && offlinePanel.getVisibility() == View.VISIBLE) {
+                      offlinePanel.setVisibility(View.GONE);
+                      loadHome();
+                  } else if (webView != null && webView.canGoBack()) {
+                      webView.goBack();
+                  } else {
+                      super.onBackPressed();
+                  }
+              }
+
+              @Override protected void onDestroy() {
+                  if (webView != null) {
+                      webView.stopLoading();
+                      webView.setWebViewClient(null);
+                      webView.destroy();
+                  }
                   super.onDestroy();
               }
           }
           EOF
 
-          cp assets/rl33-app-192.png app/src/main/res/mipmap-mdpi/ic_launcher.png
-          cp assets/rl33-app-192.png app/src/main/res/mipmap-hdpi/ic_launcher.png
-          cp assets/rl33-app-192.png app/src/main/res/mipmap-xhdpi/ic_launcher.png
-          cp assets/rl33-app-192.png app/src/main/res/mipmap-xxhdpi/ic_launcher.png
-          cp assets/rl33-app-192.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp assets/rl33-app-192.png "app/src/main/res/mipmap-$density/ic_launcher.png"
+          done
 
       - name: Build debug APK
         run: gradle assembleDebug
-
       - name: Upload RL-33 Official APK
         uses: actions/upload-artifact@v4
         with:
-          name: RL-33-Official-APK
+          name: RL-33-Official-APK-v1.1
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
