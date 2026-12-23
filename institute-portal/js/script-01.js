@@ -75,14 +75,15 @@ $('memberForm').onsubmit=async e=>{
   if(isEdit){
    const oldId=$('mbEditId').value;
    const row={full_name:$('mbName').value.trim(),position:$('mbPosition').value,designation:$('mbDesignation').value.trim()||null,responsibility:$('mbResponsibility').value.trim()||null,joining_date:$('mbJoin').value||null,status:$('mbStatus').value,...profileFields};
-   const r=await sb.from('members').update(row).eq('id',oldId);
+   const r=await sb.from('members').update(row).eq('id',oldId).select('id');
    if(r.error)throw r.error;
+   if(!r.data?.length)throw new Error('Save nahi hua: Supabase ne update ki ijazat nahi di (members table ki RLS policy check karein).');
   }else{
    const b={memberId:id,password:$('mbPass').value,fullName:$('mbName').value.trim(),position:$('mbPosition').value,designation:$('mbDesignation').value.trim(),responsibility:$('mbResponsibility').value.trim(),joiningDate:$('mbJoin').value||null,status:$('mbStatus').value,...profileFields};
    const r=await sb.functions.invoke('create-member',{body:b});
    if(r.error||r.data?.error)throw new Error(r.data?.error||r.error.message);
   }
-  closeModal('memberModal');e.currentTarget.reset();await loadAdmin();toast(isEdit?'Member profile updated':'Member account created');
+  closeModal('memberModal');$('memberForm').reset();await loadAdmin();toast(isEdit?'Member profile updated':'Member account created');
  }catch(err){toast(err.message||'Could not save member');}
  finally{$('memberSaveButton').disabled=false;$('memberSaveButton').textContent=$('memberForm').dataset.mode==='edit'?'Save Member Changes':'Create Member Account';}
 };
