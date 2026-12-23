@@ -4311,7 +4311,7 @@ function renderProgressInto(id,target,period='all',rangeOverride=null){
   if(!q){$(target).innerHTML='<p class="muted">Please select valid From and To dates. From date must not be after To date.</p>';return;}
   const p=progressStats(id,period,D.reports,rangeOverride);
   const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-  const fromKey=dateKey(q.start),toKey=dateKey(q.end);
+  const fromKey=q.start.toISOString().slice(0,10),toKey=q.end.toISOString().slice(0,10);
   const tests=D.memberTests.filter(x=>x.member_id===id&&x.test_date&&(period==='all'||(String(x.test_date).slice(0,10)>=fromKey&&String(x.test_date).slice(0,10)<=toKey)));
   const school=tests.filter(x=>x.test_type==='School Test'),rl=tests.filter(x=>x.test_type==='RL-33 Test');
   const avg=a=>a.length?a.reduce((s,x)=>s+(Number(x.total_marks)>0?Number(x.marks_obtained)/Number(x.total_marks)*100:0),0)/a.length:null;
@@ -4320,7 +4320,7 @@ function renderProgressInto(id,target,period='all',rangeOverride=null){
   const missions=D.missions.filter(x=>x.member_id===id&&x.status==='Active');
   const academic=missions.filter(x=>(x.category||'Academic')==='Academic'),character=missions.filter(x=>x.category==='Character');
   const label=period==='weekly'?'WEEKLY · MONDAY–SUNDAY':period==='monthly'?'MONTHLY · CALENDAR MONTH':period==='custom'?'CUSTOM DATE RANGE':'OVERALL MISSION RECORD';
-  const rangeText=`${q.start.toLocaleDateString('en-IN')} – ${q.end.toLocaleDateString('en-IN')}`;
+  const rangeText=`${q.start.toLocaleDateString('en-IN',{timeZone:'UTC'})} – ${q.end.toLocaleDateString('en-IN',{timeZone:'UTC'})}`;
   const selectedMonth=rangeOverride?.month||$('progressMonth')?.value||'';
   const periodDetail=period==='monthly'&&selectedMonth?new Date(selectedMonth+'-01T12:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'}):rangeText;
   const records=[...p.r].sort((a,b)=>String(b.report_date).localeCompare(String(a.report_date)));
@@ -7902,7 +7902,7 @@ new MutationObserver(setup).observe(root,{childList:true,subtree:true});setup();
 @media(max-width:700px){.rlp-report .rlp-identity{grid-template-columns:repeat(2,minmax(0,1fr))!important}.rlp-report .rlp-bar-row{grid-template-columns:105px minmax(30px,1fr) 38px!important}}
 @media print{.rlp-report .rlp-cover,.rlp-report .rlp-cover *,.rlp-report .rlp-fill,.rlp-report .rlp-details summary,.rlp-report .rl-progress-data-table th{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.rlp-report .rlp-cover :is(h1,h2,h3,p,b,strong,span,small,em){color:#fff!important}}
 </style>
-</body></html>
+
 <style id="rl33-progress-board-premium">
 #memberPortal .rl33-pi{background:linear-gradient(145deg,#fff 0%,#f8fafd 58%,#fff7fa 100%);border:1px solid #dce4ef;box-shadow:0 18px 48px #172f4c12}
 #memberPortal .rl33-pi-head{padding:4px 4px 20px;margin-bottom:20px}
@@ -8375,3 +8375,148 @@ new MutationObserver(setup).observe(root,{childList:true,subtree:true});setup();
 .rl33-pi-accordion{display:block!important;padding:0!important}.rl33-pi-accordion-summary{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 10px;cursor:pointer;list-style:none;padding:12px 14px!important}.rl33-pi-accordion-summary::-webkit-details-marker{display:none}.rl33-pi-accordion-summary>b{font-size:13px;color:#51223b}.rl33-pi-accordion-summary>small{grid-column:1;color:#826d78;font-size:10px;font-weight:500;line-height:1.35}.rl33-pi-chevron{grid-column:2;grid-row:1/3;display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#f2e4e9;color:#78314f;font-weight:900}.rl33-pi-accordion-body{padding:0 13px 13px}.rl33-pi-accordion[open]>.rl33-pi-accordion-summary{border-bottom:1px solid #ead8df;background:#f8edf1}.rl33-pi-accordion[open] .rl33-pi-accordion-body{padding-top:12px}.member-score-fill.low{background:linear-gradient(90deg,#bd5264,#df8b76)!important}.member-score-fill.developing{background:linear-gradient(90deg,#d0803c,#e7b85c)!important}.member-score-fill.steady{background:linear-gradient(90deg,#c59a4d,#e4c878)!important}.member-score-fill.strong{background:linear-gradient(90deg,#268c83,#6dc5aa)!important}.member-score-fill.excellent{background:linear-gradient(90deg,#386bb0,#7199d5)!important}
 @media print{.rl33-pi-accordion{display:block!important}.rl33-pi-accordion>.rl33-pi-accordion-body{display:block!important}}
 </style>
+<style id="rl33-final-fixes-dec2026">
+/* Member report text visibility (same as admin) */
+#memberPrintable .rlp-cover :is(h1,p,b,span):not(#_){color:#fff8f0!important;-webkit-text-fill-color:#fff8f0!important;opacity:1!important}
+#memberPrintable .rlp-cover :is(small,.rlp-verified):not(#_){color:#f4d99b!important;-webkit-text-fill-color:#f4d99b!important;opacity:1!important}
+#memberPrintable .rlp-score :is(small,b,strong,em):not(#_){color:#fbe7b5!important;-webkit-text-fill-color:#fbe7b5!important;opacity:1!important}
+#memberPrintable .rlp-score strong:not(#_){color:#fff!important;-webkit-text-fill-color:#fff!important}
+#memberPrintable .rlp-bars h3:not(#_){font:700 21px 'Cormorant Garamond',Georgia,serif!important;color:#3d1530!important}
+/* Login */
+#loginGate .rl-login-art{height:auto!important;min-height:0!important;padding:0!important;position:relative;overflow:hidden}
+#loginGate .rl33-login-poster{display:block;width:100%!important;height:auto!important}
+#loginGate .rl-login-art::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#fff9 50%,transparent 60%);transform:translateX(-120%);animation:rlShine 6s ease-in-out infinite;pointer-events:none}
+#loginGate .password-toggle:not(#_){background:#5a1d42!important;color:#fff!important;-webkit-text-fill-color:#fff;opacity:1!important}
+#loginGate .rl33-login-clock{display:flex!important;flex-direction:column!important;align-items:center!important;gap:3px!important;text-align:center}
+.rl-live{font:800 11px Arial,sans-serif;color:#7a2448;margin-top:6px;text-align:center}
+.rl-live i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1f9d63;margin-right:6px;animation:rlPulse 1.6s infinite}
+.rl-ring{position:relative;display:inline-block;padding:6px}
+.rl-ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#c99a35,#fff3cf,#a3476a,#c99a35);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0);animation:rlSpin 7s linear infinite}
+#loginGate{position:relative;overflow-x:hidden}
+#loginGate .login-card{position:relative;z-index:1;animation:rlRise .8s ease-out both}
+.rl-petal{position:fixed;top:-20px;width:12px;height:15px;border-radius:80% 10% 70% 10%;background:#e58aa8;opacity:.55;pointer-events:none;animation:rlFall linear infinite}
+.rl-petal:nth-of-type(3n){background:#d8b66f;width:7px;height:7px;border-radius:50%}
+#loginForm [type=submit],#loginForm button:not(.password-toggle){position:relative;overflow:hidden}
+#loginForm button:not(.password-toggle)::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#ffe2a066 50%,transparent 65%);transform:translateX(-120%);animation:rlShine 3.5s infinite}
+#loginForm.rl-busy button:not(.password-toggle)::before{content:"";display:inline-block;width:15px;height:15px;margin-right:10px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:rlSpin .7s linear infinite;vertical-align:-2px}
+#loginRoleTitle.rl-fade{animation:rlRise .45s ease-out}
+@keyframes rlShine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+@keyframes rlSpin{to{transform:rotate(360deg)}}
+@keyframes rlPulse{50%{opacity:.25}}
+@keyframes rlRise{from{opacity:0;transform:translateY(16px)}}
+@keyframes rlFall{to{transform:translate(60px,110vh) rotate(420deg)}}
+@media(prefers-reduced-motion:reduce){#loginGate *,#loginGate *::after{animation:none!important}.rl-petal{display:none}}
+/* One clean print path for member report and both assessments */
+@media print{
+ html body.rlx-print .rlx-chain>:not(.rlx-chain):not(.rlx-target):not(#_):not(#_){display:none!important}
+ html body.rlx-print .rlx-chain:not(#_):not(#_){display:block!important;visibility:visible!important;position:static!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:#fff!important;width:100%!important;max-width:none!important;min-height:0!important;height:auto!important;overflow:visible!important;transform:none!important;animation:none!important}
+ html body.rlx-print .rlx-target:not(#_):not(#_){display:block!important;position:static!important;margin:0!important;width:100%!important;max-width:none!important;overflow:visible!important}
+ html body.rlx-print .rlx-target:not(#_),html body.rlx-print .rlx-target *:not(#_){visibility:visible!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ body.rlx-print .rlx-target .tablewrap:not(#_):not(#_){max-height:none!important;overflow:visible!important}
+ body.rlx-print .rlx-target th:not(#_):not(#_){position:static!important}
+ body.rlx-print .rlx-target tr{break-inside:avoid}
+ body.rlx-print .rlx-target :is(.rl33-dossier-section,details):not(#_):not(#_){break-inside:auto!important;page-break-inside:auto!important}
+ body.rlx-print .rlx-target :is(summary,h3,h4,.rl33-dossier-section-title){break-after:avoid}
+ body.rlx-print .rl33-dossier-cover:not(#_):not(#_){background:linear-gradient(120deg,#fff3d6,#fde4ee 55%,#e6e9ff)!important;border-radius:14px;padding:14px!important}
+ body.rlx-print .rl33-dossier-meta:not(#_):not(#_),body.rlx-print .rl33-dossier-meta *:not(#_):not(#_){color:#5b3c4a!important;-webkit-text-fill-color:#5b3c4a!important;opacity:1!important}
+ body.rlx-print .rl33-dossier-section:not(#_):not(#_){--c:#6d3fc4;--t:#f3eefe;border:1px solid var(--c)!important;border-left-width:5px!important;border-radius:12px;padding:10px!important;margin:10px 0!important}
+ body.rlx-print .rl33-dossier-section:nth-of-type(4n+2):not(#_):not(#_){--c:#0f7b6c;--t:#e7f6f3}
+ body.rlx-print .rl33-dossier-section:nth-of-type(4n+3):not(#_):not(#_){--c:#b4376a;--t:#fdecf3}
+ body.rlx-print .rl33-dossier-section:nth-of-type(4n):not(#_):not(#_){--c:#a86a0c;--t:#fff4df}
+ body.rlx-print .rl33-dossier-section-title:not(#_):not(#_){background:var(--t)!important;color:var(--c)!important;border-radius:8px;padding:9px!important}
+ body.rlx-print .rl33-dossier-kpis>*:not(#_):not(#_){background:var(--t)!important;border-top:3px solid var(--c)!important}
+ body.rlx-print .rl33-dossier-section th:not(#_):not(#_){background:var(--c)!important;color:#fff!important}
+}
+</style>
+<script id="rl33-final-fixes-dec2026-js">
+(function(){
+ let undo=[];
+ function reset(){undo.forEach(f=>f());undo=[];document.body.classList.remove('rlx-print');document.querySelectorAll('.rlx-chain,.rlx-target').forEach(e=>e.classList.remove('rlx-chain','rlx-target'))}
+ function printOnly(t){
+  reset();t.classList.add('rlx-target');
+  for(let e=t.parentElement;e&&e!==document.documentElement;e=e.parentElement)e.classList.add('rlx-chain');
+  document.body.classList.add('rlx-print');
+  t.querySelectorAll('details:not([open])').forEach(d=>{d.open=true;undo.push(()=>d.open=false)});
+  t.querySelectorAll('.rlc-closed').forEach(s=>{s.classList.remove('rlc-closed');undo.push(()=>s.classList.add('rlc-closed'))});
+  setTimeout(()=>{window.print();setTimeout(()=>document.addEventListener('click',reset,{once:true}),3000)},150);
+ }
+ window.printMemberProgress=function(){const t=document.getElementById('memberPrintable');if(!t||!t.innerHTML.trim())return toast('Generate the Progress Report first');printOnly(t)};
+ window.printRl33Dossier=function(mode){const t=document.getElementById(mode==='admin'?'rl33AdminDossierPaper':'rl33MemberDossierPaper');if(!t||!t.innerHTML.trim())return toast('Generate the report first');printOnly(t)};
+
+ const gate=document.getElementById('loginGate');if(!gate)return;
+ const h=Number(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'Asia/Kolkata'}).format(new Date()));
+ const hi=h<12?'Good Morning':h<17?'Good Afternoon':'Good Evening';
+ loginRoleCopy.admin.title=hi+', Captain.';loginRoleCopy.student.title=hi+', Scholar.';loginRoleCopy.member.title=hi+', Member.';
+ const title=document.getElementById('loginRoleTitle');title.textContent=loginRoleCopy[role].title;
+ gate.querySelectorAll('[data-role]').forEach(b=>b.addEventListener('click',()=>{title.classList.remove('rl-fade');void title.offsetWidth;title.classList.add('rl-fade')}));
+ const clock=gate.querySelector('.rl33-login-clock');
+ if(clock){const day=Math.floor((Date.now()+19800000-Date.UTC(2024,10,15))/86400000)+1;clock.insertAdjacentHTML('afterend','<div class="rl-live"><i></i>LIVE · Day '+day+' of the RL-33 journey</div>')}
+ const logo=gate.querySelector('.login-brand img');
+ if(logo){const w=document.createElement('span');w.className='rl-ring';logo.before(w);w.append(logo)}
+ for(let i=0;i<16;i++){const p=document.createElement('span');p.className='rl-petal';p.style.cssText=`left:${(i*6.4)%100}%;animation-duration:${9+i%6*2}s;animation-delay:-${i*1.3}s`;gate.append(p)}
+ const msg=document.getElementById('loginMsg'),form=document.getElementById('loginForm');
+ new MutationObserver(()=>form.classList.toggle('rl-busy',msg.textContent.startsWith('Signing'))).observe(msg,{childList:true,characterData:true,subtree:true});
+})();
+</script>
+<style id="rl33-princess-royal">
+#loginGate:not(#_):not(#_){background:linear-gradient(160deg,#fff7ef,#fbe0ea 50%,#eee4fa)!important;padding:18px 12px!important;display:flex;justify-content:center;align-items:flex-start;min-height:100vh}
+#loginGate.hidden:not(#_):not(#_){display:none!important}
+#loginGate .login-card:not(#_):not(#_){width:100%!important;max-width:760px!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;display:flex;flex-direction:column;gap:14px}
+#loginGate .login-card::before,#loginGate .login-card::after{display:none!important}
+#loginGate :is(.rl-login-art,.login-brand,.login-role-welcome,.pr-card,.login-footer,.rl33-login-clock>span,.rl33-login-clock>strong):not(#_):not(#_){background:#fffdf9!important;border:1.5px solid #d9b56d!important;border-radius:22px!important;box-shadow:0 10px 28px #8a3d6318!important;margin:0!important}
+#loginGate .login-brand:not(#_){padding:16px!important;text-align:center}
+#loginGate .rl33-login-clock:not(#_):not(#_){display:grid!important;grid-template-columns:1fr 1fr;gap:14px!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+#loginGate .rl33-login-clock>:is(span,strong):not(#_):not(#_){display:flex!important;align-items:center;justify-content:center;min-height:68px;padding:8px!important;color:#4b1838!important;font-weight:800;text-align:center}
+#loginGate .rl33-login-clock>strong:not(#_){font-size:22px!important}
+#loginGate .rl33-login-clock>small{grid-column:2;text-align:center;color:#8a5a70}
+#loginGate .rl-live{margin:-6px 0!important}
+#loginGate .login-role-welcome:not(#_){padding:18px!important;text-align:center;min-height:150px}
+#loginGate .tabs:not(#_):not(#_){display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:14px!important;background:none!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
+#loginGate .tabs button:not(#_):not(#_){display:flex!important;flex-direction:column;align-items:center;gap:7px;height:100%;min-height:208px!important;padding:14px 10px!important;border-radius:22px!important;border:2px solid #e6cf9b!important;background:linear-gradient(170deg,#fffdf9,var(--tint))!important;color:#3d1530!important;-webkit-text-fill-color:#3d1530;transition:transform .25s,box-shadow .25s}
+#loginGate .tabs button:hover:not(#_){transform:translateY(-4px)}
+#loginGate .tabs button.active:not(#_):not(#_){border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent),0 14px 30px #6b254830!important}
+.pr-face{position:relative;width:84px;height:84px;border-radius:50%;background:#fff;border:2px solid #d9b56d;display:grid;place-items:center;font-size:40px;overflow:hidden;animation:prFloat 4s ease-in-out infinite}
+.pr-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pr-name{font:700 20px 'Cormorant Garamond',Georgia,serif;color:var(--accent);-webkit-text-fill-color:var(--accent)}
+.pr-msg{font-size:11.5px;line-height:1.5;font-weight:500}
+#loginGate .pr-card:not(#_){padding:22px!important}
+.pr-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0;font-size:13px;color:#5b3348}
+.pr-row input{accent-color:#a3476a}.pr-row a{color:#8a2f5a;font-weight:800}
+#loginGate .login-footer:not(#_){padding:16px!important;text-align:center;line-height:2;color:#6b2a4a!important;font-weight:800}
+@keyframes prFloat{50%{transform:translateY(-6px)}}
+@media(max-width:600px){#loginGate .tabs:not(#_):not(#_){grid-template-columns:1fr!important}#loginGate .tabs button:not(#_):not(#_){min-height:150px!important}}
+@media(prefers-reduced-motion:reduce){.pr-face{animation:none}}
+</style>
+<script id="rl33-princess-royal-js">
+(function(){
+ const gate=document.getElementById('loginGate');if(!gate)return;
+ const $g=id=>document.getElementById(id),card=gate.querySelector('.login-card'),form=$g('loginForm');
+ const roles={
+  admin:['👑','Captain','Lead with Wisdom, Guide with Grace.','#7a2448','#fbe3ea','captain'],
+  student:['📚','Student','Learn Today, Achieve Tomorrow.','#a62f66','#fde0ee','student'],
+  member:['🌸','Member','Together We Shine.','#6a4a9c','#ece2fa','member']};
+ gate.querySelectorAll('[data-role]').forEach(b=>{const r=roles[b.dataset.role];if(!r)return;
+  b.style.setProperty('--accent',r[3]);b.style.setProperty('--tint',r[4]);
+  b.innerHTML=`<span class="pr-face">${r[0]}<img alt="" src="assets/images/role-${r[5]}.png" onerror="this.remove()"></span><span class="pr-name">${r[1]}</span><span class="pr-msg">${r[2]}</span>`;
+  loginRoleCopy[b.dataset.role].subtitle=r[2];});
+ const box=document.createElement('div');box.className='pr-card';form.before(box);
+ box.append(form,$g('loginMsg'));const back=gate.querySelector('.login-back-link');if(back)box.append(back);
+ const row=document.createElement('div');row.className='pr-row';
+ row.innerHTML='<label><input type="checkbox" id="prRemember"> Remember my ID</label><a target="_blank" rel="noopener" href="https://wa.me/919625706356?text=RL-33%20Portal%3A%20I%20forgot%20my%20password.">Forgot password?</a>';
+ form.querySelector('.login-password-wrap').after(row);
+ const submit=[...form.querySelectorAll('button')].find(b=>b.id!=='toggleLoginPassword');if(submit)submit.textContent='👑 Royal Sign In';
+ const key=()=>'rl33-id-'+role,remember=$g('prRemember');
+ const fill=()=>{let v='';try{v=localStorage.getItem(key())||''}catch(e){}$g('loginId').value=v;remember.checked=!!v};
+ gate.querySelectorAll('[data-role]').forEach(b=>b.addEventListener('click',()=>{$g('loginPassword').value='';fill()}));
+ form.addEventListener('submit',()=>{try{remember.checked?localStorage.setItem(key(),$g('loginId').value.trim()):localStorage.removeItem(key())}catch(e){}});
+ function greet(){
+  const h=Number(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'Asia/Kolkata'}).format(new Date()));
+  const g=h>=5&&h<12?'Good Morning':h>=12&&h<17?'Good Afternoon':h>=17&&h<21?'Good Evening':'Good Night';
+  loginRoleCopy.admin.title=g+', Captain.';loginRoleCopy.student.title=g+', Scholar.';loginRoleCopy.member.title=g+', Member.';
+  $g('loginRoleTitle').textContent=loginRoleCopy[role].title;$g('loginRoleSubtitle').textContent=loginRoleCopy[role].subtitle;}
+ greet();setInterval(greet,60000);fill();
+ const foot=card.querySelector('.login-footer');
+ if(foot){foot.innerHTML='RL-33 • BUILT ON DISCIPLINE<br>DREAM BIGGER • ACHIEVE TOGETHER<br>ESTABLISHED 2024';card.append(foot)}
+})();
+</script>
+</body></html>
