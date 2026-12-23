@@ -1,0 +1,140 @@
+/* ===== Finishing: student + admin dashboard (sabse aakhir me load hota hai) ===== */
+/* 1. Maroon box par text safed */
+#studentPortal .stuS .stuH h2,#adminApp #imHome h2{color:#fff!important}
+#studentPortal .stuS .stuH p,#adminApp #imHome p{color:#fbe9ef!important}
+#studentPortal .stuS .stuH small,#adminApp #imHome small{color:#f6d99f!important}
+
+/* 2. Header */
+#studentPortal .sx-me{display:flex;flex-direction:column;text-align:right;margin-left:auto}
+#studentPortal .sx-me span{font-size:11px;opacity:.85}
+#studentPortal .sx-clock,#studentPortal .sx-clock *{color:#4b1838!important}
+#studentPortal .sx-clock{background:#fff7ea;border-radius:12px;padding:6px 12px;margin-left:auto}
+@media(max-width:760px){
+ #studentPortal .portal-top{flex-wrap:wrap;height:auto}
+ #studentPortal .sx-clock{order:5;flex:1;text-align:center;margin:0}
+ #studentPortal .sx-me{order:6;margin:0}
+ #adminApp header.top{display:flex!important;flex-wrap:wrap;gap:8px;height:auto!important;align-items:center}
+ #adminApp header.top .top-identity{flex:1 1 200px;min-width:0}
+ #adminApp header.top .top-identity b{white-space:normal;font-size:19px;line-height:1.15;word-break:normal;overflow-wrap:normal}
+ #adminApp header.top .admin-top-identity{display:none}
+ #adminApp header.top .rl33-header-clock{order:5;flex:1 1 100%;text-align:center}
+}
+
+/* 3. Admin menu: student aur member alag rang */
+#adminApp .nav .nav-group-label{grid-column:1/-1;width:100%}
+#adminApp .nav .nav-group-label.nav-student{color:#8fe3c4!important}
+#adminApp .nav .nav-group-label.nav-member{color:#ffd98a!important}
+#adminApp .nav button.nav-student:not(.active){border-left:4px solid #3fb590!important}
+#adminApp .nav button.nav-member:not(.active){border-left:4px solid #d9a94f!important}
+#adminApp .quick-grid .sx-group{grid-column:1/-1;margin:14px 0 0;padding:10px 14px;border-radius:12px;background:#f8e9ed;color:#4b1838!important}
+
+/* 4. Institute Control: form aur buttons */
+#imPage{background:#f6f3f8!important}
+#imPage #imX{position:sticky;top:0;z-index:2}
+#stuTabsA{flex-wrap:wrap}
+#stuTabsA button.on{background:#73213f!important;color:#fff!important}
+#imBody{max-width:1000px;margin:0 auto}
+#imBody .card{border-radius:18px;border-top:4px solid #873456;background:#fff;padding:18px}
+#imBody h3{color:#4b1838;margin-top:0}
+.im-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.im-form label{display:flex;flex-direction:column;gap:5px;font-weight:800;font-size:13px;color:#4b1838}
+.im-form .field{width:100%;min-height:46px;box-sizing:border-box;border:1px solid #cdb9c4;border-radius:12px;padding:0 12px;background:#fff;color:#222;font-size:16px}
+#imBody .im-save{margin-top:14px;min-width:160px;min-height:46px}
+#imBody .im-note{color:#5c4653}
+#imBody .im-act,#imBody [data-s]{border:0;border-radius:10px;padding:8px 14px;background:#e8f0fb;color:#173a63;font-weight:800;margin:2px}
+#imBody .im-del,#imBody [data-s="Rejected"],#imBody [data-s="Returned"]{background:#fdeaea;color:#98262f}
+#imBody [data-s="Approved"]{background:#e3f6ec;color:#12603c}
+
+/* 5. Student cards, graphs */
+.sx-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px}
+.sx-tile{border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:4px;border-top:5px solid}
+#studentPortal .sx-tile small{font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:10px;color:#3d3340!important}
+.sx-tile b{font-size:27px}.sx-tile span{font-size:12px;color:#3d3340}
+.sx-tile.t1{background:#e5f6ee;border-color:#2f907a;color:#14614c}
+.sx-tile.t2{background:#ece9fb;border-color:#6877c8;color:#3c478f}
+.sx-tile.t3{background:#fdeaf0;border-color:#c35f86;color:#8c2f55}
+.sx-tile.t4{background:#fdf2dc;border-color:#bf8b35;color:#7d5414}
+.sx-bar{display:grid;grid-template-columns:minmax(70px,26%) 1fr 46px;gap:10px;align-items:center;margin:11px 0;font-size:13px}
+.sx-bar>span{overflow-wrap:anywhere}
+.sx-bar i{display:block;height:14px;border-radius:9px;background:#eee7ea;overflow:hidden}
+.sx-bar em{display:block;height:100%;border-radius:9px}
+.sx-bar em.g,.sx-bar em.c0{background:linear-gradient(90deg,#2f907a,#8ad0b2)}
+.sx-bar em.c1{background:linear-gradient(90deg,#6877c8,#a6afea)}
+.sx-bar em.c2{background:linear-gradient(90deg,#c35f86,#edb4c9)}
+.sx-bar em.c3{background:linear-gradient(90deg,#bf8b35,#e9ca7a)}
+.sx-note{border-left:4px solid #bf8b35;background:#fff8ea;border-radius:10px;padding:10px 12px;margin:8px 0}.sx-note p{margin:4px 0 0}
+.sx-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.sx-days span{border-radius:12px;padding:8px 4px;text-align:center;font-size:11px;display:flex;flex-direction:column}
+.sx-Present{background:#e3f6ec;color:#12603c}.sx-Absent{background:#fdeaea;color:#98262f}.sx-Late{background:#fdf2dc;color:#7d5414}.sx-Leave{background:#e8f0fb;color:#173a63}
+#stuLeave input{display:block;width:100%;box-sizing:border-box;min-height:46px;margin:6px 0;border-radius:12px;font-size:16px;padding:0 12px}
+#stuLeave #lvSend{width:100%;min-height:46px}
+#studentPortal .stuB table.rc th,#imBody table.rc th{background:#641d38!important;color:#fff!important}
+#studentPortal table.rc,#imBody table.rc{min-width:0!important}
+
+/* 6. Event Branch */
+#page-eventbranch>.rl-admin-grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start}
+#page-eventbranch .card{border-top:4px solid #873456}
+#page-eventbranch .field{width:100%;box-sizing:border-box;min-height:46px;font-size:15px}
+#page-eventbranch textarea.field{min-height:96px}
+#page-eventbranch .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#page-eventbranch .toolbar .btn{flex:1 1 140px;min-height:46px}
+#page-eventbranch .rl-check-list{list-style:none;padding:0}
+#page-eventbranch .rl-check-list li{background:#fbf0f3;border-left:4px solid #c35f86;border-radius:10px;padding:8px 12px;margin:8px 0;line-height:1.5}
+@media(max-width:900px){#page-eventbranch>.rl-admin-grid{grid-template-columns:1fr}}
+@media(max-width:600px){
+ #page-eventbranch .rl-page-hero{flex-direction:column;align-items:flex-start}
+ /* table ki har row ek card */
+ table.rc:not(.sx-pair):not(#rcCard table),table.rc:not(.sx-pair):not(#rcCard table) :is(tbody,tr,td),#page-eventbranch table.rl-branch-table,#page-eventbranch .rl-branch-table tbody,#page-eventbranch .rl-branch-table tr,#page-eventbranch .rl-branch-table td{display:block!important;width:100%!important;min-width:0!important;box-sizing:border-box}
+ table.rc:not(.sx-pair):not(#rcCard table) tr:has(th),#page-eventbranch .rl-branch-table thead{display:none!important}
+ table.rc:not(.sx-pair):not(#rcCard table) tr,#page-eventbranch .rl-branch-table tr{border:1px solid #ead3dc;border-radius:14px;margin:0 0 10px;overflow:hidden;background:#fff}
+ table.rc td[data-label],#page-eventbranch .rl-branch-table td[data-label]{display:flex!important;justify-content:space-between;gap:12px;text-align:right;white-space:normal}
+ table.rc td[data-label]::before,#page-eventbranch .rl-branch-table td[data-label]::before{content:attr(data-label);font-weight:800;color:#73213f;text-align:left}
+}
+
+#rcCard table.rc td,#rcCard table.rc th{padding:6px 3px!important;font-size:10px!important;white-space:normal!important;letter-spacing:0!important;overflow-wrap:anywhere}
+#adminApp .side .nav button.nav-student[data-page]:not(.active),#adminApp .side .nav #navInstituteControl{border-left:5px solid #3fb590!important}
+#adminApp .side .nav button.nav-member[data-page]:not(.active){border-left:5px solid #e8b54f!important}
+#adminApp .side .nav .nav-group-label.nav-student{color:#8fe3c4!important}
+#page-eventbranch .rl-signature-panel img{filter:brightness(0) saturate(100%);opacity:.75}
+/* purane !important rules se upar */
+#studentPortal#studentPortal .stuS .stuH small,#adminApp#adminApp #imHome#imHome small{color:#f6d99f!important;-webkit-text-fill-color:#f6d99f}
+#studentPortal#studentPortal .stuS .stuH :is(h2,p),#adminApp#adminApp #imHome#imHome :is(h2,p){color:#fff!important;-webkit-text-fill-color:#fff}
+#adminApp#adminApp .side .nav button.nav-student:not(.active){border-left:5px solid #3fb590!important}
+#adminApp#adminApp .side .nav button.nav-member:not(.active){border-left:5px solid #e8b54f!important}
+#adminApp#adminApp .side .nav .nav-group-label.nav-student{color:#8fe3c4!important}
+/* homepage par ek hi set cards */
+#studentPortal #studentStats>*{display:none!important}
+/* padhne layak gehra text */
+#studentPortal#studentPortal .stuB :is(p,td,.sx-bar span,.sx-bar b,.sx-days span){color:#2b2230!important}
+#studentPortal#studentPortal .sx-tile.t1 :is(b,span){color:#14614c!important}
+#studentPortal#studentPortal .sx-tile.t2 :is(b,span){color:#3c478f!important}
+#studentPortal#studentPortal .sx-tile.t3 :is(b,span){color:#8c2f55!important}
+#studentPortal#studentPortal .sx-tile.t4 :is(b,span){color:#7d5414!important}
+@media(max-width:600px){
+ #studentPortal#studentPortal table.rc:not(.sx-pair) td[data-label],#imPage#imPage table.rc td[data-label]{display:flex!important;justify-content:space-between!important;text-align:right}
+ #studentPortal#studentPortal #rcCard table.rc td{display:table-cell!important}
+}
+
+/* 7. Premium */
+.px-hello{display:flex;gap:14px;align-items:center;border-radius:20px;padding:16px;margin-bottom:14px;background:linear-gradient(115deg,#fdf2dc,#fdeaf0);border:1px solid #d9b56a}
+.px-hello img{width:74px;height:86px;object-fit:cover;border-radius:14px;border:3px solid #fff}
+.px-hello p{margin:5px 0}
+.px-task{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;background:#f4f1fb;margin:8px 0}
+.px-task input{width:22px;height:22px;flex:0 0 22px}
+.px-in{display:block;width:100%;box-sizing:border-box;margin:8px 0 12px;min-height:46px;border-radius:12px;padding:10px 12px;font-size:16px}
+.px-id{max-width:330px;margin:0 auto 12px;text-align:center;border:2px solid #d9b56a;border-radius:20px;padding:16px;background:linear-gradient(180deg,#fff7ea,#fff)}
+.px-photo{width:110px;height:130px;object-fit:cover;border-radius:12px;border:3px solid #d9b56a}
+.px-nophoto{width:110px;height:130px;margin:auto;border-radius:12px;border:2px dashed #d9b56a;display:grid;place-content:center;font-size:12px}
+.px-badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.px-badges div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 8px;border-radius:16px;background:#f1eef0;border:2px dashed #cfc5ca}
+.px-badges div.on{background:#fdf2dc;border:2px solid #bf8b35}
+.px-badges i{font-style:normal;font-size:34px;color:#c9c0c4}.px-badges .on i{color:#d99a2b}
+.px-badges span{font-size:11px}
+.px-good,.px-work{border-radius:20px;padding:3px 10px;font-weight:800;font-size:12px;background:#e3f6ec;color:#12603c}
+.px-work{background:#fdf2dc;color:#7d5414}
+.px-btn,.px-wa{display:inline-block;border:0;border-radius:10px;padding:8px 14px;background:#e8f0fb;color:#173a63!important;font-weight:800;text-decoration:none}
+.px-wa{background:#1f8f55;color:#fff!important}
+.px-clockbig{font-size:40px;font-weight:800;margin:0 0 10px}
+.px-muted{font-size:12px;opacity:.75}
+#imHome .px-home{padding:15px 10px;border:0;border-radius:14px;background:#d9f2e8;color:#14503f;font-weight:800}
+#imPage#imPage .btn.gold,#imPage#imPage #pxMake{color:#fff!important;-webkit-text-fill-color:#fff}
