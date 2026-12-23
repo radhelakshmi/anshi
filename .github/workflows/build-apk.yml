@@ -49,10 +49,10 @@ jobs:
               compileSdk 34
               defaultConfig {
                   applicationId 'com.rl33.official'
-                  minSdk 23
+                  minSdk 24
                   targetSdk 34
-                  versionCode 2
-                  versionName '1.1'
+                  versionCode 3
+                  versionName '2.0'
               }
           }
           EOF
@@ -120,6 +120,9 @@ jobs:
           import android.widget.ProgressBar;
           import android.widget.TextView;
           import android.widget.Toast;
+          import android.webkit.ServiceWorkerController;
+          import android.webkit.ValueCallback;
+          import android.webkit.WebResourceResponse;
 
           public class MainActivity extends Activity {
               private static final String HOME_URL = "https://radhelakshmi.github.io/anshi/";
@@ -129,6 +132,8 @@ jobs:
               private View offlinePanel;
               private ProgressBar pageProgress;
               private TextView splashStatus;
+              private boolean failed;
+              private ValueCallback<Uri[]> fileCallback;
 
               @Override
               protected void onCreate(Bundle state) {
@@ -146,9 +151,20 @@ jobs:
                   settings.setSupportZoom(false);
                   settings.setBuiltInZoomControls(false);
                   settings.setDisplayZoomControls(false);
+                  settings.setTextZoom(100);
+                  webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+                  webView.setVerticalScrollBarEnabled(false);
+                  ServiceWorkerController.getInstance().getServiceWorkerWebSettings().setBlockNetworkLoads(true);
                   settings.setMediaPlaybackRequiresUserGesture(true);
 
                   webView.setWebChromeClient(new WebChromeClient() {
+                      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                          if (fileCallback != null) fileCallback.onReceiveValue(null);
+                          fileCallback = cb;
+                          try { startActivityForResult(params.createIntent(), 1); }
+                          catch (Exception e) { fileCallback = null; return false; }
+                          return true;
+                      }
                       @Override public void onProgressChanged(WebView view, int progress) {
                           pageProgress.setProgress(progress);
                           pageProgress.setVisibility(progress >= 100 ? View.GONE : View.VISIBLE);
@@ -166,14 +182,21 @@ jobs:
                       public boolean shouldOverrideUrlLoading(WebView view, String url) {
                           return routeUrl(url);
                       }
+                      @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                          return local(request.getUrl());
+                      }
+                      @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
+                          failed = false;
+                      }
                       @Override public void onPageFinished(WebView view, String url) {
+                          view.evaluateJavascript("(function(){var m=document.querySelector('meta[name=viewport]');if(m)m.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no';var c=document.createElement('style');c.textContent='*{-webkit-tap-highlight-color:transparent}a,button,img{-webkit-user-select:none;-webkit-touch-callout:none}html,body{overflow-x:hidden}';document.head.appendChild(c)})()", null);
                           splash.setVisibility(View.GONE);
-                          offlinePanel.setVisibility(View.GONE);
+                          if (!failed) offlinePanel.setVisibility(View.GONE);
                       }
                       @Override
                       public void onReceivedError(WebView view, WebResourceRequest request,
                                                   android.webkit.WebResourceError error) {
-                          if (request.isForMainFrame() && !isOnline()) showOffline();
+                          if (request.isForMainFrame()) { failed = true; showOffline(); }
                       }
                   });
 
@@ -236,7 +259,7 @@ jobs:
                   intro.addView(splashStatus, sp);
 
                   TextView version = new TextView(this);
-                  version.setText("Android App • Version 1.1");
+                  version.setText("Android App • Version 2.0");
                   version.setTextColor(Color.rgb(230, 204, 160));
                   version.setTextSize(11);
                   LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-2, -2);
@@ -269,7 +292,7 @@ jobs:
 
                   Button retry = new Button(this);
                   retry.setText("TRY AGAIN");
-                  retry.setOnClickListener(v -> loadHome());
+                  retry.setOnClickListener(v -> { offlinePanel.setVisibility(View.GONE); webView.reload(); });
                   offline.addView(retry);
                   offlinePanel = offline;
                   offlinePanel.setVisibility(View.GONE);
@@ -278,11 +301,6 @@ jobs:
               }
 
               private void loadHome() {
-                  if (!isOnline()) {
-                      splash.setVisibility(View.GONE);
-                      showOffline();
-                      return;
-                  }
                   offlinePanel.setVisibility(View.GONE);
                   splash.setVisibility(View.VISIBLE);
                   splashStatus.setText("Connecting to RL-33…");
@@ -305,6 +323,27 @@ jobs:
               private void showOffline() {
                   splash.setVisibility(View.GONE);
                   offlinePanel.setVisibility(View.VISIBLE);
+              }
+
+              private WebResourceResponse local(Uri uri) {
+                  String path = uri.getPath();
+                  if (!HOME_HOST.equals(uri.getHost()) || path == null || !path.startsWith("/anshi/")) return null;
+                  String file = path.substring(7);
+                  if (file.isEmpty()) file = "index.html";
+                  try {
+                      String ext = file.substring(file.lastIndexOf('.') + 1);
+                      String type = ext.equals("js") ? "application/javascript" : android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
+                      return new WebResourceResponse(type, "UTF-8", getAssets().open("site/" + file));
+                  } catch (java.io.IOException e) {
+                      return null;
+                  }
+              }
+
+              @Override protected void onActivityResult(int code, int result, Intent data) {
+                  if (code == 1 && fileCallback != null) {
+                      fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+                      fileCallback = null;
+                  }
               }
 
               private boolean routeUrl(String raw) {
@@ -356,11 +395,19 @@ jobs:
             cp assets/rl33-app-192.png "app/src/main/res/mipmap-$density/ic_launcher.png"
           done
 
+      - name: Bundle website for offline use
+        run: |
+          mkdir -p app/src/main/assets/site
+          cp -r ./*.html ./*.css assets app/src/main/assets/site/
+          find app/src/main/assets/site/assets -name '*.png' -o -name '*.webp' | while read -r f; do
+            mogrify -resize '1200x1200>' -quality 80 "$f"
+          done
+
       - name: Build debug APK
         run: gradle assembleDebug
       - name: Upload RL-33 Official APK
         uses: actions/upload-artifact@v4
         with:
-          name: RL-33-Official-APK-v1.1
+          name: RL-33-Official-APK-v2.0
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
