@@ -1611,6 +1611,22 @@ p{color:var(--rl33-muted)}
 
 </style>
 
+<style id="rl33-finishing">
+#members .members{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:16px}
+#members .members>.member{grid-column:span 2;display:flex!important;flex-direction:column;align-items:center!important;text-align:center}
+#members .members>.member:nth-child(1),#members .members>.member:nth-child(9){grid-column:1/-1}
+#members .members>.member:nth-child(1){border:5px double #c89a55!important;background:linear-gradient(160deg,#4a1028,#8b2348)!important}
+#members .members>.member:nth-child(1) :is(h3,p){color:#f3d7a0!important}#members .members>.member:nth-child(1) .badge::before{content:"♛ "}
+#members .members>.member:nth-child(n+5):nth-child(-n+8){grid-column:span 3;background:#fff3f6!important}
+#members .members .badge{display:flex!important;align-items:center;justify-content:center;width:68px!important;height:68px!important;border-radius:50%!important;border:4px double #c89a55!important;font:700 1.6rem 'Cormorant Garamond',serif!important;margin:0 auto 10px}
+@media(max-width:620px){#members .members>.member:nth-child(n){grid-column:1/-1}}
+.event-card .event-label{display:block;padding-right:64px}
+.event-card ul{padding-left:20px;margin:8px 0}.event-card li{font-size:.9rem;line-height:1.6;margin-bottom:6px}
+.journey-doctrine p,.journey-doctrine p strong{color:#f3d7a0!important;opacity:1!important;-webkit-text-fill-color:#f3d7a0}
+h4{margin-top:22px;padding-top:16px;border-top:1px solid #e3c896;margin-bottom:6px}
+.event-card h4{border-top:0;padding-top:0}
+@media(min-width:600px){.rl33-six{display:grid!important;grid-template-columns:repeat(3,1fr)!important}}
+</style>
 </head>
 
 <body>
@@ -2089,7 +2105,7 @@ p{color:var(--rl33-muted)}
 </section>
 
 <section class="anniv-event-strip" id="anniversary-event">
-  <div class="container event-mini">
+  <div class="rl33-six container event-mini">
     <div><strong>01 • ANNIVERSARY ADDRESS</strong><span>The Journey & Real Growth · Captain Lakshmi</span></div>
     <div><strong>02 • LEADERSHIP INSTALLATION</strong><span>Queen Pranshi appointed Vice-Captain</span></div>
     <div><strong>03 • OFFICIAL OATHS</strong><span>Captain, Vice-Captain & Collective Membership</span></div>
@@ -2564,16 +2580,17 @@ p{color:var(--rl33-muted)}
     </div>
 
     <div class="members">
-      <article class="member member-profile reveal"><div class="badge">♛</div><div><h3>Shree Lakshmi Gupta</h3><span class="member-role">CAPTAIN</span><p>Supreme Leader • Vision, constitutional protection, final decision-making and mission guidance.</p></div></article>
-      <article class="member member-profile reveal"><div class="badge">♕</div><div><h3>Queen Pranshi</h3><span class="member-role">VICE CAPTAIN</span><p>Executive Leader • Supports leadership, execution and organizational stability.</p></div></article>
-      <article class="member member-profile reveal"><div class="badge">◆</div><div><h3>Queen Priya Gupta</h3><span class="member-role">ADVISOR</span><p>Discipline & Performance Advisor • Planning, monitoring, accountability and execution tracking.</p></div></article>
-      <article class="member member-profile reveal"><div class="badge">◉</div><div><h3>Queen Anshika</h3><span class="member-role">ADVISOR</span><p>Vision & Purpose Advisor • Represents long-term purpose, character and future responsibilities.</p></div></article>
-      <article class="member member-profile reveal"><div class="badge">♥</div><div><h3>Queen Aarushi</h3><span class="member-role">SOUL MEMBER</span><p>Symbol of innocence & responsibility • Purity, discipline and emotional balance.</p></div></article>
-      <article class="member member-profile reveal"><div class="badge">✿</div><div><h3>Queen Devika</h3><span class="member-role">SOUL MEMBER</span><p>Symbol of compassion & simplicity • Kindness, patience, humility and softness.</p></div></article>
-      <article class="member member-profile reveal"><div class="badge">★</div><div><h3>Queen Shreya</h3><span class="member-role">SOUL MEMBER</span><p>Symbol of hope & resilience • Courage after setbacks, optimism and persistence.</p></div></article>
-      <article class="member member-profile reveal"><div class="badge">✦</div><div><h3>Queen Pragya</h3><span class="member-role">SOUL MEMBER</span><p>Symbol of wisdom & curiosity • Learning, thoughtful thinking and intellectual growth.</p></div></article>
-      <article class="member member-profile reveal"><div class="badge">⬟</div><div><h3>Manish Gupta</h3><span class="member-role">CORE MEMBER</span><p>Mission Executor • Converts planning into action through discipline, consistency and continuous improvement.</p></div></article>
+      <article class="member member-profile reveal"><div class="badge">L</div><div><h3>Shree Lakshmi Gupta</h3><span class="member-role">CAPTAIN</span><p>Institutional Leader • Vision, constitutional protection, final decision-making and mission guidance.</p></div></article>
+      <article class="member member-profile reveal"><div class="badge">P</div><div><h3>Queen Pranshi</h3><span class="member-role">VICE CAPTAIN</span><p>Executive Leader • Supports leadership, execution and organizational stability.</p></div></article>
+      <article class="member member-profile reveal"><div class="badge">P</div><div><h3>Queen Priya Gupta</h3><span class="member-role">ADVISOR</span><p>Discipline & Performance Advisor • Planning, monitoring, accountability and execution tracking.</p></div></article>
+      <article class="member member-profile reveal"><div class="badge">A</div><div><h3>Queen Anshika</h3><span class="member-role">ADVISOR</span><p>Vision & Purpose Advisor • Represents long-term purpose, character and future responsibilities.</p></div></article>
+      <article class="member member-profile reveal"><div class="badge">A</div><div><h3>Queen Aarushi</h3><span class="member-role">SOUL MEMBER</span><p>Symbol of innocence & responsibility • Purity, discipline and emotional balance.</p></div></article>
+      <article class="member member-profile reveal"><div class="badge">D</div><div><h3>Queen Devika</h3><span class="member-role">SOUL MEMBER</span><p>Symbol of compassion & simplicity • Kindness, patience, humility and softness.</p></div></article>
+      <article class="member member-profile reveal"><div class="badge">S</div><div><h3>Queen Shreya</h3><span class="member-role">SOUL MEMBER</span><p>Symbol of hope & resilience • Courage after setbacks, optimism and persistence.</p></div></article>
+      <article class="member member-profile reveal"><div class="badge">P</div><div><h3>Queen Pragya</h3><span class="member-role">SOUL MEMBER</span><p>Symbol of wisdom & curiosity • Learning, thoughtful thinking and intellectual growth.</p></div></article>
+      <article class="member member-profile reveal"><div class="badge">M</div><div><h3>Manish Gupta</h3><span class="member-role">CORE MEMBER</span><p>Mission Executor • Converts planning into action through discipline, consistency and continuous improvement.</p></div></article>
     </div>
+    <p style="text-align:center;margin-top:28px"><a class="btn primary" href="constitution.html#article-6">📜 Member Roles — Article 6</a></p>
   </div>
 </section>
 
