@@ -29,7 +29,8 @@ async function load(){
  history=[];
  if(!r.error&&r.data.length)history=r.data.reverse().map(x=>({me:x.from_user,text:x.body,at:x.created_at}));
  else try{history=JSON.parse(localStorage.getItem(key()))||[]}catch(e){}
- q('stLog').textContent='';history.forEach(draw);return true;
+history=history.filter(m=>Date.now()-Date.parse(m.at)<30*864e5);
+q('stLog').textContent='';history.forEach(draw);return true;
 }
 /* Sirf base tables (RLS wali) padhte hain */
 const get=async p=>{const r=await p;if(r.error)console.warn('Shree:',r.error.message);return r.error?null:r.data};
