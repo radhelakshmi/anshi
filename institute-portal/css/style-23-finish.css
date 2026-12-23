@@ -138,3 +138,15 @@
 .px-muted{font-size:12px;opacity:.75}
 #imHome .px-home{padding:15px 10px;border:0;border-radius:14px;background:#d9f2e8;color:#14503f;font-weight:800}
 #imPage#imPage .btn.gold,#imPage#imPage #pxMake{color:#fff!important;-webkit-text-fill-color:#fff}
+
+/* 8. Student header: naam aur Sign out alag */
+#studentPortal#studentPortal .portal-top{display:flex!important;flex-wrap:wrap;align-items:center;gap:10px 14px;height:auto!important}
+#studentPortal#studentPortal .portal-top-brand{order:1;margin-right:auto;min-width:0}
+#studentPortal#studentPortal .sx-clock{order:2;margin:0}
+#studentPortal#studentPortal .sx-me{order:3;margin:0;min-width:0;max-width:220px;overflow-wrap:anywhere}
+#studentPortal#studentPortal .portal-top-actions{order:4;margin:0;flex:0 0 auto}
+@media(max-width:900px){
+ #studentPortal#studentPortal .portal-top-actions{order:2}
+ #studentPortal#studentPortal .sx-clock{order:3;flex:1 1 180px;text-align:center}
+ #studentPortal#studentPortal .sx-me{order:4;margin-left:auto}
+}
