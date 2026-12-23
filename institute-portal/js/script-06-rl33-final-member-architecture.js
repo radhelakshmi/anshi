@@ -84,18 +84,16 @@
     if(!nav||nav.dataset.organised==='yes')return;
     const buttons={};nav.querySelectorAll('button[data-page]').forEach(b=>buttons[b.dataset.page]=b);
     const groups=[
-      ['MAIN WORKSPACE',['home']],
-      ['MEMBER & MISSION MANAGEMENT',['members','missions']],
-      ['ACADEMIC & EXAMINATION CENTRE',['cbsebranch','schoolbranch','rlexambranch','membertests','studenttests']],
-      ['EVENTS & NOTICES',['eventbranch','notices']],
-      ['REPORTS, REVIEWS & ACCOUNTABILITY',['memberreports','studentreports','reviews','accountability']],
-      ['INSTITUTE MANAGEMENT',['institute','students','attendance','fees']]
+      ['MAIN WORKSPACE',['home'],'main'],
+      ['STUDENT SECTION · RL-INSTITUTE',['institute','students','attendance','fees','studenttests','studentreports'],'student'],
+      ['MEMBER SECTION · RL-33',['members','missions','reviews','accountability','membertests','memberreports','cbsebranch','schoolbranch','rlexambranch'],'member'],
+      ['COMMON · EVENTS & NOTICES',['eventbranch','notices'],'common']
     ];
     nav.innerHTML='';
     groups.forEach((group,i)=>{
       if(i)nav.append(document.createElement('hr'));
-      const label=document.createElement('span');label.className='nav-group-label';label.textContent=group[0];nav.append(label);
-      group[1].forEach(key=>{if(buttons[key])nav.append(buttons[key]);});
+      const label=document.createElement('span');label.className='nav-group-label nav-'+group[2];label.textContent=group[0];nav.append(label);
+      group[1].forEach(key=>{if(buttons[key]){buttons[key].classList.add('nav-'+group[2]);nav.append(buttons[key]);}});
     });
     nav.dataset.organised='yes';
   }

@@ -31,6 +31,8 @@ function show(t){
 }
 function setup(){
  if($id('sec_home'))return;
+ const actions=document.querySelector('#studentPortal .portal-top-actions');
+ actions.insertAdjacentHTML('beforebegin','<div class="rl33-header-clock sx-clock" data-rl33-clock=""><span class="rl33-clock-date"></span><strong class="rl33-clock-time"></strong><small>IST</small></div><div class="sx-me" id="sxMe"></div>');
  const wrap=$id('studentOverview').parentElement, grid=$id('studentTests').parentElement;
  Object.entries(SEC).forEach(([k,[title,info,ids]],i)=>{
   const s=document.createElement('section');s.id='sec_'+k;s.className='stuS';const no=String(i+1).padStart(2,'0');
@@ -72,18 +74,30 @@ async function render(){
  let fee='<p>Fees ki jaankari abhi uplabdh nahi hai.</p>';
  if(d){
   const msg=`Namaste, main ${st.full_name} (${st.class_name}, ID ${id}). Fees ke baare me baat karni hai.`;
-  fee=(d.list.length?`<p style="color:#c0392b;font-weight:800">⚠️ ${money(d.total)} due hai. Due date: ${d.list.map(dt).join(', ')}</p>`:'<p>✅ Record ke hisaab se koi fees due nahi.</p>')+`<p>Agli due date: <b>${dt(d.next)}</b></p><a class="btn primary" target="_blank" rel="noopener" href="https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}">💬 WhatsApp par contact karein</a>`;
+  fee=(d.list.length?`<p style="color:#c0392b;font-weight:800">${money(d.total)} due hai. Due date: ${d.list.map(dt).join(', ')}</p>`:'<p>Record ke hisaab se koi fees due nahi.</p>')+`<p>Agli due date: <b>${dt(d.next)}</b></p><a class="btn primary" target="_blank" rel="noopener" href="https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}">WhatsApp par contact karein</a>`;
  }
  const exam=exams[0], count1=exam?`<p style="font-size:30px;font-weight:800;color:#873456">${left(exam.exam_date)?left(exam.exam_date)+' din baaki':'Aaj exam hai!'}</p><p>${esc(exam.subject)} · ${dt(exam.exam_date)}</p>`:`<p>${x.error?'Date sheet load nahi hui.':'Abhi koi exam schedule nahi hai.'}</p>`;
- $id('stuHome').innerHTML=(d&&d.list.length?card('Fees Alert',fee):'')+card('⏳ Agla Exam',count1)
-  +card('👤 My Profile',table(['Detail','Jaankari'],[['Naam',st.full_name],['Student ID',id],['Class',st.class_name],['Parent',st.parent_name||'-'],['Admission date',dt(st.joining_date)],['Monthly fee',money(st.monthly_fee)]]))
-  +card('📢 Notice Board',(n.data||[]).map(y=>`<p><b>${esc(y.title)}</b><br>${esc(y.message||'')}</p>`).join('')||'<p>Koi naya notice nahi.</p>');
- $id('stuFee').innerHTML=card('💰 Fees Status',fee);
+ const pctAtt=att.length?Math.round((att.filter(y=>y.status==='Present'||y.status==='Late').length)*100/att.length):null;
+ const sum=tests.reduce((q,y)=>[q[0]+ +y.marks_obtained,q[1]+ +y.total_marks],[0,0]), pctTest=sum[1]?Math.round(sum[0]*100/sum[1]):null;
+ const tile=(c,l,v,h)=>`<div class="sx-tile ${c}"><small>${l}</small><b>${v}</b><span>${h}</span></div>`;
+ const bar=(l,p,v,c)=>`<div class="sx-bar"><span>${esc(l)}</span><i><em class="${c}" style="width:${Math.max(0,Math.min(100,p))}%"></em></i><b>${v}</b></div>`;
+ const byMonth=[...new Set(att.map(y=>y.attendance_date.slice(0,7)))].slice(0,6).reverse().map(m=>{const l=att.filter(y=>y.attendance_date.startsWith(m)),p=Math.round(l.filter(y=>y.status==='Present'||y.status==='Late').length*100/l.length);return bar(dt(m+'-01').replace(/^0?1 /,''),p,p+'%','g')}).join('');
+ const byTest=tests.slice(0,8).map((y,i)=>{const p=Math.round(y.marks_obtained*100/y.total_marks);return bar(y.test_name,p,p+'%','c'+(i%4))}).join('');
+ $id('stuHome').innerHTML=`<div class="sx-tiles">${tile('t1','Attendance',pctAtt==null?'-':pctAtt+'%',att.length+' din ka record')}${tile('t2','Test average',pctTest==null?'-':pctTest+'%',pctTest==null?'Abhi test nahi':'Grade '+grade(pctTest))}${tile('t3','Fees baaki',d?money(d.total):'-',d&&d.next?'Agli: '+dt(d.next):'Record uplabdh nahi')}${tile('t4','Agla exam',exams[0]?left(exams[0].exam_date)+' din':'-',exams[0]?esc(exams[0].subject):'Schedule nahi')}</div>`
+  +(d&&d.list.length?card('Fees Alert',fee):'')
+  +card('Attendance graph',byMonth||'<p>Abhi koi record nahi.</p>')+card('Test graph',byTest||'<p>Abhi koi record nahi.</p>')
+  +card('My Profile',table(['Detail','Jaankari'],[['Naam',st.full_name],['Student ID',id],['Class',st.class_name],['Parent',st.parent_name||'-'],['Admission date',dt(st.joining_date)],['Monthly fee',money(st.monthly_fee)]]))
+  +card('Notice Board',(n.data||[]).map(y=>`<div class="sx-note"><b>${esc(y.title)}</b><p>${esc(y.message||'')}</p></div>`).join('')||'<p>Koi naya notice nahi.</p>');
+ $id('sTests').innerHTML=(byTest?byTest:'')+table(['Test','Date','Marks','Grade','Remark'],tests.map(y=>[y.test_name,dt(y.test_date),`${y.marks_obtained}/${y.total_marks}`,grade(y.marks_obtained*100/y.total_marks),y.teacher_remark||'-']));
+ $id('sFees').innerHTML=table(['Mahina','Amount'],(f.data||[]).slice().sort((p,q)=>String(q.fee_month).localeCompare(p.fee_month)).map(y=>[dt(y.fee_month).replace(/^0?1 /,''),money(y.amount)]));
+ $id('sAttList').innerHTML=att.length?`<div class="sx-days">${att.slice(0,62).map(y=>`<span class="sx-${esc(y.status)}"><b>${dt(y.attendance_date).replace(/ \d{4}$/,'')}</b>${esc(y.status)}</span>`).join('')}</div>`:'<p>Abhi koi record nahi.</p>';
+ const me=$id('sxMe');if(me)me.innerHTML=`<strong>${esc(st.full_name)}</strong><span>${esc(id)} · ${esc(st.class_name)}</span>`;
+ $id('stuFee').innerHTML=card('Fees Status',fee);
  const months=[...new Set(att.map(y=>y.attendance_date.slice(0,7)))];
  const attRows=months.map(m=>{const l=att.filter(y=>y.attendance_date.startsWith(m)),c=count(l);return [dt(m+'-01').replace(/^1 /,''),c('Present'),c('Late'),c('Absent'),c('Leave'),Math.round((c('Present')+c('Late'))*100/l.length)+'%']});
  const attTable=table(['Mahina','Present','Late','Absent','Leave','%'],attRows);
  $id('stuAtt').innerHTML=card('Mahine ke hisaab se',attTable);
- $id('stuDate').innerHTML=card('📚 Date Sheet',table(['Date','Subject','Exam','Time','Syllabus','Baaki'],exams.map(y=>[dt(y.exam_date),y.subject,y.exam_name,(y.start_time||'-').slice(0,5),y.syllabus||'-',left(y.exam_date)+' din'])));
+ $id('stuDate').innerHTML=(exams.length?`<div class="sx-tiles">${exams.slice(0,4).map((y,i)=>`<div class="sx-tile t${i%4+1}"><small>${esc(y.exam_name||'Exam')}</small><b>${left(y.exam_date)} din</b><span>${esc(y.subject)} · ${dt(y.exam_date)}</span></div>`).join('')}</div>`:'')+card('Date Sheet',table(['Date','Subject','Exam','Time','Syllabus','Baaki'],exams.map(y=>[dt(y.exam_date),y.subject,y.exam_name,(y.start_time||'-').slice(0,5),y.syllabus||'-',left(y.exam_date)+' din'])));
  const got=tests.reduce((q,y)=>q+ +y.marks_obtained,0), max=tests.reduce((q,y)=>q+ +y.total_marks,0), p=max?got*100/max:null;
  $id('rcWrap').innerHTML=`<div class="card pad" id="rcCard" style="border:3px double #873456;background:#fff;color:#222">
  <div style="text-align:center"><img src="logo.png" alt="" style="width:74px"><h2>RL-INSTITUTE</h2><p><b>STUDENT REPORT CARD</b><br>Jaari: ${dt(today())}</p></div>
@@ -92,7 +106,7 @@ async function render(){
  <p><b>Total: ${got}/${max}${p==null?'':` · ${p.toFixed(1)}% · Grade ${grade(p)}`}</b></p>
  <h3>Attendance</h3>${attTable}
  <div style="display:flex;justify-content:space-between;margin-top:30px"><span>Parent ke hastakshar: ________</span><span style="text-align:center"><img src="sign.png" alt="" style="width:110px"><br>Captain</span></div></div>
- <button class="btn primary" id="rcPrint">🖨️ Print / PDF save</button>`;
+ <button class="btn primary" id="rcPrint">Print / PDF save</button>`;
  $id('rcPrint').onclick=printCard;
  if(a.error||t.error)$id('rcWrap').innerHTML=card('Report Card','<p>Data poora load nahi hua, refresh karein.</p>');
  await window.rlExtra?.(id,st);
