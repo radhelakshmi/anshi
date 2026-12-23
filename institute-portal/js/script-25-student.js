@@ -7,10 +7,11 @@ const dt=d=>d?new Date(String(d).slice(0,10)+'T00:00:00Z').toLocaleDateString('e
 const left=d=>Math.round((Date.parse(d)-Date.parse(today()))/864e5);
 const table=(head,rows)=>rows.length?`<div style="overflow-x:auto"><table class="rc"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`:'<p>Abhi koi record nahi.</p>';
 const grade=p=>p>=90?'A+':p>=80?'A':p>=70?'B':p>=60?'C':p>=40?'D':'E';
-document.head.insertAdjacentHTML('beforeend',`<style>#stuTabs{display:flex;gap:8px;overflow-x:auto;margin:14px 0}#stuTabs button{white-space:nowrap;border:1px solid #87345655;border-radius:22px;padding:10px 16px;background:#fff;color:#4b1838;font-weight:700}#stuTabs button.on{background:#873456;color:#fff}
-.stu-off{display:none!important}table.rc{width:100%;border-collapse:collapse}table.rc td,table.rc th{border:1px solid #ccc;padding:7px;text-align:left}
-@media print{body.rc-print *{visibility:hidden}body.rc-print #rcCard,body.rc-print #rcCard *{visibility:visible}body.rc-print #rcCard{position:absolute;left:0;top:0;width:100%;margin:0}}</style>`);
-window.addEventListener('afterprint',()=>document.body.classList.remove('rc-print'));
+document.head.insertAdjacentHTML('beforeend',`<style>.stu-off{display:none!important}
+.stuS{margin:18px 0}.stuH{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 22px;border-radius:20px;border-left:6px solid #d9b56a;background:linear-gradient(110deg,#4b1838,#73213f 65%,#96536a);color:#fff;box-shadow:0 8px 22px #0002}
+.stuH h2{color:#fff;margin:4px 0}.stuH p{margin:0 0 10px}.stuH small{font-weight:800;letter-spacing:.1em}.stuH>b{background:#fff3e3;color:#73213f;border-radius:14px;padding:12px 16px;font-size:22px}.stuK{border:0;border-radius:24px;padding:10px 18px;background:#fff7ea;color:#4b1838;font-weight:800}
+.stuB{display:none;padding-top:12px}.stuS.open .stuB{display:block}.stuB .card{border-radius:18px;border-top:4px solid #873456;margin:0 0 12px;overflow-wrap:anywhere}
+table.rc{width:100%;border-collapse:collapse}table.rc td,table.rc th{border-bottom:1px solid #eadde2;padding:10px 8px;text-align:left;overflow-wrap:normal}table.rc th{background:#f8edf1;color:#4b1838}</style>`);
 function dues(st,paid){
  const fee=+st.monthly_fee||0, join=String(st.joining_date||'');
  if(!fee||!join||st.status!=='Active')return null;
@@ -24,27 +25,32 @@ function dues(st,paid){
  }
  return {list,total,next};
 }
-const TABS={home:'🏠 Home',att:'🗓️ Attendance',test:'📝 Tests',fee:'💰 Fees',date:'📚 Date Sheet',hw:'📒 Homework',time:'⏰ Timetable',mat:'📂 Material',leave:'🙏 Leave',card:'🎓 Report Card'};
-let tab='home';
-function parts(){return {home:['studentOverview','studentStats','stuHome','studentContact'],att:['studentAttendance','stuAtt'],test:['studentTests'],fee:['stuFee','studentFees'],date:['stuDate'],card:['rcWrap'],hw:['stuHw'],time:['stuTime'],mat:['stuMat'],leave:['stuLeave']}}
+const SEC={home:['Homepage','Attendance, marks, profile aur notices',['studentStats','stuHome']],att:['Attendance','Mahine aur din ke hisaab se haaziri',['stuAtt','studentAttendance']],test:['Tests & Marks','Aapke test ke number',['studentTests']],hw:['Homework','Date ke hisaab se kaam aur approval',['stuHw']],date:['Date Sheet','Exam ki date aur countdown',['stuDate']],time:['Batch & Timetable','Timing, timetable aur chhuttiyan',['stuTime']],mat:['Study Material','Notes aur practice',['stuMat']],fee:['Fees','Due date aur payment history',['stuFee','studentFees']],leave:['Chhutti Application','Captain ko application bhejein',['stuLeave']],card:['Report Card','Print ya PDF save karein',['rcWrap']],contact:['Official Contact','RL-33 se sampark',['studentContact']]};
 function show(t){
- tab=t;const p=parts();
- Object.entries(p).forEach(([k,ids])=>ids.forEach(i=>$id(i)?.classList.toggle('stu-off',k!==t)));
- $id('studentTests')?.parentElement.classList.toggle('stu-off',t!=='test'&&t!=='fee');
- [...$id('stuTabs').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ const s=$id('sec_'+t);if(!s)return;s.classList.add('open');s.querySelector('.stuK').textContent='▲ Band karein';
 }
 function setup(){
- if($id('stuTabs'))return;
- const wrap=$id('studentOverview').parentElement, nav=document.createElement('div');nav.id='stuTabs';
- Object.entries(TABS).forEach(([k,v])=>{const b=document.createElement('button');b.textContent=v;b.dataset.t=k;b.onclick=()=>show(k);nav.appendChild(b)});
- wrap.prepend(nav);
- ['stuHome','stuAtt','stuFee','stuDate','rcWrap','stuHw','stuTime','stuMat','stuLeave'].forEach(i=>{const d=document.createElement('div');d.id=i;d.style.margin='14px 0';wrap.insertBefore(d,$id('studentContact'))});
- /* purana report panel aur print button chhupao */
+ if($id('sec_home'))return;
+ const wrap=$id('studentOverview').parentElement, grid=$id('studentTests').parentElement;
+ Object.entries(SEC).forEach(([k,[title,info,ids]],i)=>{
+  const s=document.createElement('section');s.id='sec_'+k;s.className='stuS';const no=String(i+1).padStart(2,'0');
+  s.innerHTML=`<div class="stuH"><div><small>RL-33 · STUDENT WORKSPACE · BRANCH ${no}</small><h2>${title}</h2><p>${info}</p><button type="button" class="stuK">▼ Kholen</button></div><b>${no}</b></div><div class="stuB"></div>`;
+  ids.forEach(x=>{let e=$id(x);if(!e){e=document.createElement('div');e.id=x}s.lastElementChild.appendChild(e)});
+  s.querySelector('.stuK').onclick=()=>{const o=s.classList.toggle('open');s.querySelector('.stuK').textContent=o?'▲ Band karein':'▼ Kholen'};
+  wrap.appendChild(s);
+ });
+ grid.classList.add('stu-off');
  $id('studentReportPanel').classList.add('stu-off');$id('studentReportPanel').nextElementSibling?.classList.add('stu-off');
- /* menu / Quick Access se bhi sahi tab khule */
- const map={studentOverview:'home',studentStats:'home',studentContact:'home',studentAttendance:'att',studentTests:'test',studentFees:'fee'};
- Object.entries(map).forEach(([i,t])=>{const e=$id(i);if(e)e.scrollIntoView=function(o){show(t);Element.prototype.scrollIntoView.call(this,o)}});
- $id('studentPortal').addEventListener('click',e=>{const h=e.target.closest('a[href^="#student"]')?.getAttribute('href').slice(1);if(h)show(h==='studentReportPanel'?'card':map[h]||'home')},true);
+ const map={studentStats:'home',studentContact:'contact',studentAttendance:'att',studentTests:'test',studentFees:'fee',studentReportPanel:'card'};
+ Object.entries(map).forEach(([i,t])=>{const e=$id(i);if(e&&i!=='studentReportPanel')e.scrollIntoView=function(o){show(t);Element.prototype.scrollIntoView.call(this,o)}});
+ $id('studentPortal').addEventListener('click',e=>{const h=e.target.closest('a[href^="#student"]')?.getAttribute('href').slice(1);if(map[h]){show(map[h]);if(h==='studentReportPanel')$id('sec_card').scrollIntoView()}},true);
+ show('home');
+}
+function printCard(){
+ const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';
+ f.srcdoc=`<base href="${document.baseURI}"><title>Report Card</title><style>body{font-family:sans-serif;color:#222;margin:12px}#rcCard{border:3px double #873456;padding:16px}table{width:100%;border-collapse:collapse;font-size:12px}td,th{border:1px solid #999;padding:5px;text-align:left}th{background:#f3e4ea}h2,h3{color:#4b1838}tr{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}</style>${$id('rcCard').outerHTML}`;
+ f.onload=()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),60000)};
+ document.body.appendChild(f);
 }
 const card=(title,html)=>`<div class="card pad" style="margin-bottom:12px"><h3>${title}</h3>${html}</div>`;
 async function render(){
@@ -87,16 +93,15 @@ async function render(){
  <h3>Attendance</h3>${attTable}
  <div style="display:flex;justify-content:space-between;margin-top:30px"><span>Parent ke hastakshar: ________</span><span style="text-align:center"><img src="sign.png" alt="" style="width:110px"><br>Captain</span></div></div>
  <button class="btn primary" id="rcPrint">🖨️ Print / PDF save</button>`;
- $id('rcPrint').onclick=()=>{document.body.classList.add('rc-print');window.print()};
+ $id('rcPrint').onclick=printCard;
  if(a.error||t.error)$id('rcWrap').innerHTML=card('Report Card','<p>Data poora load nahi hua, refresh karein.</p>');
  await window.rlExtra?.(id,st);
  window.rlRefresh=render;
- show(tab);
 }
 const on=i=>$id(i)&&!$id(i).classList.contains('hidden');
 let was=false,wasA=false;
 setInterval(()=>{const s=on('studentPortal'),a=on('adminApp');
- if(s&&!was){tab='home';render().catch(e=>console.warn('Student:',e.message))}
+ if(s&&!was){render().catch(e=>console.warn('Student:',e.message))}
  if(!s&&was){['stuHome','stuAtt','stuFee','stuDate','rcWrap','stuHw','stuTime','stuMat','stuLeave'].forEach(i=>{if($id(i))$id(i).textContent=''});window.rlFeeText=''}
  was=s;wasA=a},1000);
 })();

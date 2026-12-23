@@ -8,8 +8,7 @@ const card=(t,h)=>`<div class="card pad" style="margin-bottom:12px"><h3>${t}</h3
 const F=(k,l,t='text',o)=>({k,l,t,o});
 const cls=F('class_name','Class','class'),sub=F('subject','Subject'),stu=F('student_id','Student','student');
 const M={
-'Admission':{t:'students',pk:'id',nodel:1,f:[F('id','Student ID'),F('full_name','Naam'),cls,F('batch_time','Batch timing'),F('joining_date','Admission date','date'),F('monthly_fee','Monthly fee','number'),F('parent_name','Parent'),F('parent_phone','Phone','tel'),F('dob','Janm tithi','date'),F('address','Address'),F('status','Status','select',['Active','Inactive'])]},
-'Login jodein':{t:'profiles',pk:'user_id',fix:{role:'student'},filter:['role','student'],f:[F('user_id','Auth User UID'),F('login_id','Login ID'),stu]},
+'Students / Batch':{t:'students',pk:'id',nodel:1,noadd:1,f:[F('id','Student ID'),F('full_name','Naam'),cls,F('batch_time','Batch timing'),F('joining_date','Admission date','date'),F('monthly_fee','Monthly fee','number'),F('parent_name','Parent'),F('parent_phone','Phone','tel'),F('dob','Janm tithi','date'),F('address','Address'),F('status','Status','select',['Active','Inactive'])]},
 'Homework':{t:'homework',f:[cls,sub,F('title','Kaam'),F('details','Detail'),F('assigned_date','Diya','date'),F('due_date','Jama karna','date')]},
 'Date Sheet':{t:'student_exams',f:[cls,F('exam_name','Exam'),sub,F('exam_date','Date','date'),F('start_time','Time','time'),F('syllabus','Syllabus')]},
 'Timetable':{t:'timetable',f:[cls,F('day','Din','select',['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']),F('time_slot','Time'),sub,F('teacher','Teacher')]},
@@ -18,7 +17,7 @@ const M={
 'Star':{t:'student_stars',f:[F('student_name','Student ka naam'),F('month','Date','date'),F('reason','Kis liye')]}
 };
 const required=['id','full_name','class_name','user_id','login_id','student_id','subject','title','exam_name','exam_date','day','time_slot','link','holiday_date','student_name','month','joining_date'];
-document.body.insertAdjacentHTML('beforeend','<button id="imBtn" hidden style="position:fixed;left:14px;bottom:20px;z-index:9990;border:0;border-radius:30px;padding:13px 18px;background:#4b1838;color:#fff;font-weight:800">🏫 Institute Manager</button><div id="imPage" hidden style="position:fixed;inset:0;z-index:9995;overflow:auto;background:#f7f4f2;color:#222;padding:14px"><button class="btn light" id="imX">✕ Band karein</button><div id="stuTabsA" style="display:flex;gap:6px;overflow-x:auto;margin:10px 0"></div><div id="imBody"></div></div>');
+document.body.insertAdjacentHTML('beforeend','<div id="imPage" hidden style="position:fixed;inset:0;z-index:9995;overflow:auto;background:#f7f4f2;color:#222;padding:14px"><button class="btn light" id="imX">✕ Band karein</button><div id="stuTabsA" style="display:flex;gap:6px;overflow-x:auto;margin:10px 0"></div><div id="imBody"></div></div>');
 let students=[],edit=null,current='Review';
 async function open(name){
  current=name;edit=null;const body=$id('imBody');body.textContent='Load ho raha hai…';
@@ -27,13 +26,13 @@ async function open(name){
  const m=M[name],pk=m.pk||'id';let q=sb.from(m.t).select('*').limit(500);if(m.filter)q=q.eq(...m.filter);
  const r=await q;if(r.error){body.textContent='Error: '+r.error.message+' (SQL run hua hai?)';return}
  const input=f=>f.t==='select'?`<select id="f_${f.k}">${f.o.map(o=>`<option>${o}</option>`).join('')}</select>`:f.t==='student'?`<select id="f_${f.k}"><option value="">Chunein</option>${students.map(s=>`<option value="${esc(s.id)}">${esc(s.full_name)}</option>`).join('')}</select>`:`<input id="f_${f.k}" type="${f.t==='class'?'text':f.t}" ${f.t==='class'?'list="imCls"':''}>`;
- body.innerHTML=card(name,`<datalist id="imCls">${[...new Set(students.map(s=>s.class_name))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>${m.f.map(f=>`<label style="display:block;margin:6px 0">${f.l}<br>${input(f)}</label>`).join('')}<button class="btn gold" id="imSave">Save</button>`)
+ body.innerHTML=card(name,`<datalist id="imCls">${[...new Set(students.map(s=>s.class_name))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>${m.f.map(f=>`<label style="display:block;margin:6px 0">${f.l}<br>${input(f)}</label>`).join('')}<button class="btn gold" id="imSave">Save</button>${m.noadd?'<p>Naya student: Students page → ＋ Add Student. Yahan sirf Edit karein.</p>':''}`)
   +card('List',tbl([...m.f.map(f=>f.l),'Action'],r.data.map((x,i)=>[...m.f.map(f=>td(f.t==='date'?d(x[f.k]):x[f.k])),`<td><button data-e="${i}">Edit</button>${m.nodel?'':` <button data-d="${i}">Delete</button>`}</td>`])));
  body.onclick=async e=>{
   const b=e.target;
   if(b.dataset.e!=null){edit=r.data[b.dataset.e];m.f.forEach(f=>$id('f_'+f.k).value=edit[f.k]??'');$id('imPage').scrollTop=0}
   else if(b.dataset.d!=null&&confirm('Delete karein?')){const x=await sb.from(m.t).delete().eq(pk,r.data[b.dataset.d][pk]);if(x.error)alert(x.error.message);open(name)}
-  else if(b.id==='imSave'){const row={...m.fix};
+  else if(b.id==='imSave'){if(m.noadd&&!edit)return alert('Pehle list me Edit dabayein');const row={...m.fix};
    for(const f of m.f){const v=$id('f_'+f.k).value.trim();if(!v&&required.includes(f.k))return alert(f.l+' bharein');if(v)row[f.k]=v;else if(edit)row[f.k]=null}
    if(edit&&row.monthly_fee===null)delete row.monthly_fee;if(row.assigned_date===null)delete row.assigned_date;
    const x=edit?await sb.from(m.t).update(row).eq(pk,edit[pk]):await sb.from(m.t).insert(row);
@@ -50,8 +49,22 @@ async function review(){
  body.onclick=async e=>{const b=e.target;if(!b.dataset.s)return;const x=await sb.from(b.dataset.t).update({status:b.dataset.s}).eq('id',b.dataset.id);if(x.error)alert(x.error.message);review()};
 }
 ['Review',...Object.keys(M)].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.className='btn light';b.onclick=()=>open(k);$id('stuTabsA').appendChild(b)});
-$id('imBtn').onclick=()=>{$id('imPage').hidden=false;open(current)};$id('imX').onclick=()=>$id('imPage').hidden=true;
-setInterval(()=>{const a=!!$id('adminApp')&&!$id('adminApp').classList.contains('hidden');$id('imBtn').hidden=!a;if(!a){$id('imPage').hidden=true;$id('imBody').textContent=''}},1000);
+$id('imX').onclick=()=>{$id('imPage').hidden=true;counts()};
+const openAt=k=>{$id('imPage').hidden=false;open(k)};
+const LABEL={Review:'✅ Homework / Leave Approve','Homework':'📒 Homework Add','Students / Batch':'🧒 Batch Timing','Date Sheet':'📚 Date Sheet','Timetable':'🗓️ Timetable','Material':'📂 Study Material','Holiday':'🎉 Holiday','Star':'🌟 Star Student'};
+function homeCard(){
+ const page=$id('page-home');if(!page||$id('imHome'))return;
+ const c=document.createElement('div');c.id='imHome';c.style.cssText='margin:16px 0;padding:18px;border-radius:20px;border-left:6px solid #d9b56a;background:linear-gradient(110deg,#4b1838,#873456);color:#fff';
+ c.innerHTML='<small>RL-INSTITUTE</small><h2 style="color:#fff;margin:4px 0">Institute Control</h2><p id="imCount"></p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px"></div>';
+ Object.entries(LABEL).forEach(([k,v])=>{const b=document.createElement('button');b.type='button';b.textContent=v;b.style.cssText='padding:15px 10px;border:0;border-radius:14px;background:#fff7ea;color:#4b1838;font-weight:800';b.onclick=()=>openAt(k);c.lastElementChild.appendChild(b)});
+ const hero=page.querySelector('.admin-identity');hero?hero.after(c):page.prepend(c);
+}
+async function counts(){
+ const [h,l]=await Promise.all([sb.from('homework_submissions').select('id').eq('status','Submitted'),sb.from('leave_requests').select('id').eq('status','Pending')]);
+ if($id('imCount'))$id('imCount').textContent=h.error||l.error?'Pehle INSTITUTE_ALL.sql run karein.':`Approve ke liye pending: ${h.data.length} homework, ${l.data.length} chhutti`;
+}
+let wasA=false;
+setInterval(()=>{const a=!!$id('adminApp')&&!$id('adminApp').classList.contains('hidden');if(a){homeCard();if(!wasA)counts()}else if(wasA){$id('imPage').hidden=true;$id('imBody').textContent=''}wasA=a},1000);
 
 /* ---- student ---- */
 window.rlExtra=async function(id,st){
