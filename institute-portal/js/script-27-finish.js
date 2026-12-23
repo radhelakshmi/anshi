@@ -32,6 +32,17 @@ function labelTables(){
   t.querySelectorAll('tr').forEach(r=>[...r.children].forEach((c,i)=>{if(c.tagName==='TD'&&c.colSpan===1&&!c.dataset.label&&heads[i])c.dataset.label=heads[i]}));
  });
 }
+/* naya student: ID apne aap (RLS03, RLS04 ...) */
+let idOpen=false;
+async function autoId(){
+ const m=$id('studentModal'),f=$id('stId');if(!m||!f)return;
+ const open=m.classList.contains('show');if(open===idOpen)return;idOpen=open;if(!open)return;
+ f.value='';f.readOnly=true;f.placeholder='ID ban rahi hai...';
+ const r=await sb.rpc('rl_next_student_id');
+ if(!r.error&&typeof r.data==='string')f.value=r.data;
+ else{f.readOnly=false;f.placeholder='ID likhein (NEXT_ID.sql run nahi hua)'}
+}
+if($id('studentModal'))new MutationObserver(autoId).observe($id('studentModal'),{attributes:true,attributeFilter:['class']});
 function run(){classSelect();instituteButton();splitTiles();labelTables()}
 let wait=0;new MutationObserver(()=>{clearTimeout(wait);wait=setTimeout(run,60)}).observe(document.body,{childList:true,subtree:true});
 window.addEventListener('load',run);run();
