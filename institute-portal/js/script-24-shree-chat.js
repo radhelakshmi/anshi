@@ -30,7 +30,7 @@ async function load(){
  if(!r.error&&r.data.length)history=r.data.reverse().map(x=>({me:x.from_user,text:x.body,at:x.created_at}));
  else try{history=JSON.parse(localStorage.getItem(key()))||[]}catch(e){}
 history=history.filter(m=>Date.now()-Date.parse(m.at)<30*864e5);
-q('stLog').textContent='';history.forEach(draw);return true;
+ q('stLog').textContent='';history.forEach(draw);return true;
 }
 /* Sirf base tables (RLS wali) padhte hain */
 const get=async p=>{const r=await p;if(r.error)console.warn('Shree:',r.error.message);return r.error?null:r.data};
@@ -108,7 +108,7 @@ async function team(){
 async function student(){
  const [a,t]=await Promise.all([get(sb.from('attendance').select('status')),get(sb.from('test_marks').select('test_name,marks_obtained,total_marks,test_date').order('test_date',{ascending:false}).limit(10))]);
  if(!a||!t)return sorry;
- return `Attendance: ${a.filter(x=>x.status==='Present').length}/${a.length} din present\n`+(t.length?t.map(x=>`📘 ${x.test_name}: ${x.marks_obtained}/${x.total_marks} (${dt(x.test_date)})`).join('\n'):'Abhi koi test marks nahi hain');
+ return (window.rlFeeText?'⚠️ '+window.rlFeeText+'\n':'')+`Attendance: ${a.filter(x=>x.status==='Present').length}/${a.length} din present\n`+(t.length?t.map(x=>`📘 ${x.test_name}: ${x.marks_obtained}/${x.total_marks} (${dt(x.test_date)})`).join('\n'):'Abhi koi test marks nahi hain');
 }
 const acts={'📋 Puri report':full,'🎯 Targets':targets,'📘 Marks':marks,'⏱️ Padhai':study,'📈 Progress':progress,'📚 Date sheet':exams,'📢 Notice':news,'🚀 Mission/Goal':goals};
 async function reply(t){

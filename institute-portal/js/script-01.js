@@ -328,7 +328,7 @@ async function loadStudent(id){
   let st=s.data,att=a.data,tests=t.data,fees=f.data;
   let p=att.filter(x=>['Present','Late'].includes(x.status)).length;
   let avg=tests.length?tests.reduce((q,x)=>q+Number(x.marks_obtained)/Number(x.total_marks)*100,0)/tests.length:0;
-  $('studentName').textContent='Welcome, '+st.full_name;
+  $('studentName').textContent=st.full_name;
   $('studentMeta').textContent=`${st.id} • ${st.class_name}`;
   $('sAttendance').textContent=att.length?Math.round(p/att.length*100)+'%':'—';
   $('sAverage').textContent=tests.length?avg.toFixed(1)+'%':'—';
