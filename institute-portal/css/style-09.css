@@ -1,0 +1,12 @@
+/* --- base --- */
+
+.rl-daily-target-list{display:grid;gap:10px;margin:14px 0}
+.rl-daily-target-item{border:1px solid #ead9df;border-radius:14px;padding:13px;background:#fffaf9;display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.55fr);gap:10px;align-items:center}
+.rl-daily-target-item b{display:block;color:#57203f}.rl-daily-target-item small{color:#8b7882}
+.rl-daily-target-item select,.rl-daily-target-item textarea{width:100%;min-width:0}
+.rl-daily-target-item textarea{grid-column:1/-1;min-height:54px}
+.rl-target-report-summary{padding:13px;border-radius:13px;background:#fbf1f3;border:1px solid #ead9df;margin:12px 0}
+.rl-target-report-summary strong{color:#6c234b}
+.rl-member-pending-targets{border:1px solid #d9c28f;background:#fff9eb;border-left:5px solid #b58a48;border-radius:14px;padding:15px;margin:14px 0;color:#543c24}
+.rl-member-pending-targets h3{margin:0 0 8px;color:#674a26}.rl-member-pending-targets li{margin:5px 0}
+@media(max-width:600px){.rl-daily-target-item{grid-template-columns:1fr}.rl-daily-target-item textarea{grid-column:auto}}

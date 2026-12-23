@@ -1,0 +1,27 @@
+/* --- rl33-requested-layout-refinements --- */
+
+/* School and RL-33 examination tables: full-width vertical stack */
+#memberPortal .rl-schedule-grid{grid-template-columns:minmax(0,1fr)!important;width:100%!important;align-items:stretch}
+#memberPortal .rl-schedule-grid>.rl-date-card{width:100%!important;max-width:none!important;min-width:0!important;grid-column:1/-1!important}
+#memberPortal .rl-schedule-grid .rl-date-table-wrap{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:auto!important}
+#memberPortal .rl-schedule-grid .rl-premium-table{width:100%!important;min-width:760px!important}
+/* Captain daily guidance: aligned two-column metric and guidance rows */
+#memberPortal .rl33-captain-guidance-wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+#memberPortal .rl33-captain-head,#memberPortal .rl33-captain-review-intro{grid-column:1/-1}
+#memberPortal .rl33-captain-guidance{display:grid;grid-template-columns:minmax(115px,.78fr) minmax(0,1.5fr);gap:12px;align-items:center;min-width:0;margin:0;padding:12px;border:1px solid #eadde5;border-radius:12px;background:#fff}
+#memberPortal .rl33-captain-guidance-label{display:grid;gap:7px;align-content:center;min-width:0}
+#memberPortal .rl33-captain-guidance-label>b{color:#55283c;font-size:12px;line-height:1.35}
+#memberPortal .rl33-captain-metric{display:inline-flex;width:max-content;max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:5px 8px;border-radius:999px;background:#f4edf1;color:#75445b;font-size:10px;font-weight:800;line-height:1.35}
+#memberPortal .rl33-captain-metric.good{background:#eaf5ed;color:#326a45}
+#memberPortal .rl33-captain-metric.care{background:#fff2e5;color:#94602d}
+#memberPortal .rl33-captain-message{margin:0;padding-left:12px;border-left:1px solid #eee1e7;color:#5f5360;font-size:12px;line-height:1.55;min-width:0}
+/* Weekly records: one readable, horizontally scrollable table */
+#memberPortal .rl33-weekly-record-list{min-width:0}
+#memberPortal .rl33-weekly-table-wrap{width:100%;max-width:100%;overflow-x:auto;border:1px solid #eadde5;border-radius:12px;background:#fff}
+#memberPortal .rl33-weekly-table{width:100%;min-width:760px;border-collapse:collapse;table-layout:auto}
+#memberPortal .rl33-weekly-table th{padding:12px 13px;text-align:left;background:#f5edf2;color:#63354d;font-size:10px;letter-spacing:.045em;white-space:nowrap;border-bottom:1px solid #eadde5}
+#memberPortal .rl33-weekly-table td{padding:12px 13px;text-align:left;color:#514352;font-size:12px;border-bottom:1px solid #f0e7eb;white-space:nowrap}
+#memberPortal .rl33-weekly-table tbody tr:nth-child(even){background:#fcf8fa}
+#memberPortal .rl33-weekly-table tbody tr:last-child td{border-bottom:0}
+@media(max-width:760px){#memberPortal .rl33-captain-guidance-wrap{grid-template-columns:1fr}#memberPortal .rl33-captain-guidance{grid-template-columns:minmax(105px,.72fr) minmax(0,1.4fr)} }
+@media(max-width:420px){#memberPortal .rl33-captain-guidance{grid-template-columns:1fr;gap:7px}#memberPortal .rl33-captain-message{padding:0;border-left:0}}

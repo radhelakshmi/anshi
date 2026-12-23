@@ -1,0 +1,137 @@
+/* --- rl33-final-visibility-and-profile-fix --- */
+
+/* FINAL FIX — member identity, clean photo frame, and readable academic/report content */
+#memberPortal .portal-top,
+#memberPortal .premium-portal-top{isolation:isolate;overflow:visible!important}
+#memberPortal .portal-top-brand{display:flex!important;align-items:center!important;gap:15px!important;min-width:0!important;flex:1 1 auto!important}
+#memberPortal .portal-top-brand img{display:block!important;visibility:visible!important;opacity:1!important;flex:0 0 68px!important;width:68px!important;height:68px!important;max-width:68px!important;object-fit:contain!important;border-radius:50%!important;background:#fffaf4!important;border:2px solid #d8b978!important;padding:3px!important;box-shadow:0 0 0 3px rgba(255,248,239,.16)!important}
+#memberPortal .portal-top-brand b{display:block!important;visibility:visible!important;opacity:1!important;color:#fffaf4!important;font-family:Cinzel,Georgia,serif!important;font-size:clamp(20px,2.2vw,28px)!important;line-height:1.12!important;letter-spacing:.06em!important;text-shadow:0 1px 2px rgba(30,8,20,.28)!important;overflow-wrap:anywhere!important}
+#memberPortal .portal-top-brand small{display:block!important;visibility:visible!important;opacity:1!important;color:#f4dcae!important;font-size:10px!important;line-height:1.4!important;letter-spacing:.13em!important;font-weight:900!important;margin-top:4px!important;overflow-wrap:anywhere!important}
+
+/* The member's name must remain white on the burgundy identity panel. */
+#memberPortal .member-profile-heading{background:linear-gradient(112deg,#3c142b 0%,#702342 68%,#91465f 100%)!important;color:#fff!important;align-items:center!important;gap:22px!important}
+#memberPortal .member-profile-person{display:flex!important;align-items:center!important;gap:20px!important;min-width:0!important;flex:1 1 auto!important}
+#memberPortal .member-profile-title{display:block!important;min-width:0!important;flex:1 1 220px!important}
+#memberPortal .member-profile-title h1,
+#memberPortal #memName{display:block!important;visibility:visible!important;opacity:1!important;color:#fffaf4!important;-webkit-text-fill-color:#fffaf4!important;font-family:Cinzel,Georgia,serif!important;font-size:clamp(28px,3.4vw,40px)!important;font-weight:700!important;line-height:1.16!important;margin:7px 0 5px!important;text-shadow:0 1px 2px rgba(25,5,15,.22)!important;overflow-wrap:anywhere!important;word-break:normal!important}
+#memberPortal .member-eyebrow{display:block!important;color:#f2d69e!important;opacity:1!important}
+#memberPortal .member-role-line{display:block!important;color:#fff8f2!important;font-weight:700!important;line-height:1.5!important;opacity:1!important}
+#memberPortal .member-heading-meta{color:#f4dcae!important;opacity:1!important}
+
+/* One clean circular photo frame — no stacked or offset circles. */
+#memberPortal .member-profile-avatar-wrap{position:relative!important;display:grid!important;place-items:center!important;flex:0 0 112px!important;width:112px!important;height:112px!important;padding:3px!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+#memberPortal .member-profile-avatar{display:block!important;visibility:visible!important;opacity:1!important;width:104px!important;height:104px!important;max-width:104px!important;max-height:104px!important;object-fit:cover!important;object-position:center!important;border:4px solid #fff8ed!important;border-radius:50%!important;background:#fff8ed!important;box-shadow:0 0 0 2px #d9b66d,0 8px 20px rgba(28,8,20,.22)!important}
+#memberPortal .member-profile-seal{right:-2px!important;bottom:3px!important;z-index:2!important;border:2px solid #fff8ed!important;box-shadow:0 2px 8px rgba(20,5,15,.18)!important}
+
+/* High-contrast academic and character progress cards. */
+#memberPortal .member-progress-card,
+#memberPortal .member-progress-card.academic-box,
+#memberPortal .member-progress-card.character-box{background:#fffdfb!important;color:#382633!important;border:1px solid #e5d5dc!important;border-top:4px solid #c39a55!important;box-shadow:0 10px 26px rgba(55,20,40,.07)!important}
+#memberPortal .member-progress-card.character-box{border-top-color:#4c927b!important}
+#memberPortal .member-progress-card h2,
+#memberPortal .member-progress-card h3,
+#memberPortal .member-progress-card h4,
+#memberPortal .member-progress-title h3{color:#4b1d35!important;font-weight:700!important}
+#memberPortal .member-progress-card p,
+#memberPortal .member-progress-card span,
+#memberPortal .member-progress-card label,
+#memberPortal .member-progress-card small,
+#memberPortal .member-progress-card li{color:#5e4a55!important;opacity:1!important}
+#memberPortal .member-progress-card strong,
+#memberPortal .member-progress-card b{color:#3f1c30!important}
+#memberPortal .member-detail-grid>.member-detail-item,
+#memberPortal .member-detail-grid>div{background:#fffaf8!important;color:#3e2a35!important;border-color:#e8d9de!important}
+#memberPortal .member-detail-grid small{color:#735d68!important;opacity:1!important}
+#memberPortal .member-detail-grid b,
+#memberPortal .member-detail-grid strong{color:#452036!important}
+
+/* Report card, performance, graph labels, and daily history text. */
+#memberPortal #memberAveragePanel,
+#memberPortal #memberReportsSection,
+#memberPortal .member-average-panel,
+#memberPortal .member-report-chart,
+#memberPortal .rl-report-chart,
+#memberPortal .member-daily-history-card{color:#3e2b36!important}
+#memberPortal .member-average-heading h2,
+#memberPortal .member-average-heading h3,
+#memberPortal #memberReportsSection h2,
+#memberPortal #memberReportsSection h3,
+#memberPortal .rl-report-chart h3{color:#4b1d35!important}
+#memberPortal .member-average-heading p,
+#memberPortal .member-average-heading small,
+#memberPortal .member-average-content p,
+#memberPortal .member-average-content small,
+#memberPortal #memberReportsSection p,
+#memberPortal #memberReportsSection small,
+#memberPortal .rl-report-chart small,
+#memberPortal .rl-chart-row,
+#memberPortal .rl-chart-row span,
+#memberPortal .member-daily-history-card p{color:#5f4b56!important;opacity:1!important}
+#memberPortal .member-average-score{color:#fffaf5!important}
+#memberPortal .member-average-score strong,
+#memberPortal .member-average-score b,
+#memberPortal .member-average-score span,
+#memberPortal .member-average-score small{color:#fff5e8!important;opacity:1!important}
+#memberPortal .member-mini-metrics>div{background:#fffdfb!important;border:1px solid #e5d7dd!important;color:#493441!important}
+#memberPortal .member-mini-metrics b,
+#memberPortal .member-mini-metrics strong{color:#452036!important}
+#memberPortal .member-mini-metrics small,
+#memberPortal .member-mini-metrics span{color:#68535f!important}
+#memberPortal .rl-report-chart .rl-chart-row{color:#4d3945!important}
+#memberPortal .rl-report-chart .rl-chart-track{background:#eee5e9!important}
+#memberPortal .rl-report-chart .rl-chart-fill{min-height:9px!important;border-radius:999px!important}
+#memberPortal table th{background:#f7eaf0!important;color:#54233d!important}
+#memberPortal table td{background:#fffdfb!important;color:#493743!important}
+#memberPortal .report-tabs button{color:#51243d!important;background:#fffaf8!important;border-color:#e2cfd7!important}
+#memberPortal .report-tabs button.active{color:#fff8ef!important;background:linear-gradient(110deg,#501a37,#8c365d)!important}
+#memberPortal .member-daily-history-card{background:#fffdfb!important;border-color:#e7d8de!important}
+
+@media(max-width:760px){
+ #memberPortal .portal-top-brand img{width:54px!important;height:54px!important;max-width:54px!important;flex-basis:54px!important}
+ #memberPortal .portal-top-brand b{font-size:21px!important}
+ #memberPortal .member-profile-heading{align-items:flex-start!important}
+ #memberPortal .member-profile-avatar-wrap{width:94px!important;height:94px!important;flex-basis:94px!important}
+ #memberPortal .member-profile-avatar{width:86px!important;height:86px!important;max-width:86px!important;max-height:86px!important}
+ #memberPortal .member-profile-title h1,#memberPortal #memName{font-size:clamp(25px,6vw,34px)!important}
+}
+@media(max-width:560px){
+ #memberPortal .member-profile-heading{flex-direction:column!important;align-items:stretch!important}
+ #memberPortal .member-profile-person{width:100%!important;align-items:center!important}
+ #memberPortal .member-profile-title{flex:1 1 0!important}
+ #memberPortal .member-profile-id-button{width:100%!important}
+ #memberPortal .portal-top-brand{gap:10px!important}
+ #memberPortal .portal-top-brand b{font-size:19px!important}
+ #memberPortal .portal-top-brand small{font-size:8px!important;letter-spacing:.1em!important}
+}
+
+/* --- rl33-accountability-phase2 --- */
+
+/* Phase 2 — additive styles; existing RL-33 styles and modules remain intact. */
+.rl33-p2-card{background:linear-gradient(145deg,#fffefd,#fff7f5);border:1px solid #ead6dc;border-radius:20px;padding:20px;margin:18px 0;box-shadow:0 10px 28px #4b1b330c;color:#3d2033}
+.rl33-p2-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.rl33-p2-head h2,.rl33-p2-head h3{font-family:Georgia,serif;color:#57213f;margin:0 0 5px}
+.rl33-p2-head p{margin:0;color:#826d79;font-size:13px}
+.rl33-p2-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rl33-p2-field label{display:block;font-size:12px;font-weight:800;color:#684457;margin:0 0 6px}
+.rl33-p2-field input{width:100%;min-height:44px;border:1px solid #e6d5da;border-radius:11px;padding:10px 12px;background:#fff;color:#321d2b}
+.rl33-p2-consent{display:flex;gap:10px;align-items:flex-start;padding:13px;background:#fff8e9;border:1px solid #ead8ae;border-radius:12px;margin:14px 0;color:#634b32;font-size:13px}
+.rl33-p2-consent input{margin-top:3px;accent-color:#8a3659}
+.rl33-p2-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.rl33-p2-message{font-size:13px;margin-top:10px;min-height:20px;color:#6e5262}
+.rl33-p2-message.error{color:#b32e4d}.rl33-p2-message.success{color:#24704f}
+.rl33-p2-notice{border:1px solid #eadde0;border-left:4px solid #c69a45;border-radius:12px;padding:13px;margin:10px 0;background:#fff}
+.rl33-p2-notice.unread{border-left-color:#b43d69;background:#fff7f8}
+.rl33-p2-notice p{margin:7px 0;color:#594452;white-space:pre-wrap}
+.rl33-p2-meta{font-size:11px;color:#8b7782;display:flex;gap:9px;flex-wrap:wrap}
+.rl33-p2-alert{background:#fff;border:1px solid #eadde0;border-radius:15px;padding:15px;margin:10px 0}
+.rl33-p2-alert-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rl33-p2-alert h4{margin:7px 0;color:#4e1d39}
+.rl33-p2-alert p{margin:6px 0;color:#655362;white-space:pre-wrap}
+.rl33-p2-chip{display:inline-flex;align-items:center;border-radius:99px;padding:4px 9px;background:#f5e7ec;color:#843553;font-size:10px;font-weight:900}
+.rl33-p2-chip.open{background:#fff1dc;color:#8c5c17}.rl33-p2-chip.reviewed{background:#e9efff;color:#35588e}.rl33-p2-chip.resolved{background:#e7f5ed;color:#236c51}
+.rl33-p2-filter{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.rl33-p2-filter select{min-height:42px;border:1px solid #e6d5da;border-radius:10px;padding:8px;background:#fff;color:#43273a}
+.rl33-p2-empty{padding:18px;text-align:center;border:1px dashed #ddcbd2;border-radius:12px;color:#806c78;background:#fffafa}
+#page-accountability .content{max-width:1500px}
+@media(max-width:650px){.rl33-p2-grid{grid-template-columns:1fr}.rl33-p2-card{padding:15px}.rl33-p2-actions .btn{flex:1 1 100%}}
+@media print{.rl33-p2-card{box-shadow:none}}

@@ -1,0 +1,726 @@
+/* --- rl33-final-text-visibility-audit --- */
+
+/* RL-33 FINAL TEXT VISIBILITY & CONTRAST AUDIT — visual-only, preserves application logic */
+:root{
+  --rl33-text:#172b45;--rl33-muted:#52647a;--rl33-heading:#102b4e;
+  --rl33-border:#d8e1ec;--rl33-orange:#b94f12;--rl33-gold:#8a6425;
+}
+html{color-scheme:light}
+body{color:var(--rl33-text);background:#f3f6fa}
+/* Consistent readable defaults on light content surfaces */
+#adminApp,#studentPortal,#memberPortal{color:var(--rl33-text)}
+#adminApp :is(h1,h2,h3,h4,h5,h6),
+#studentPortal :is(h1,h2,h3,h4,h5,h6),
+#memberPortal :is(h1,h2,h3,h4,h5,h6){color:var(--rl33-heading);-webkit-text-fill-color:currentColor;opacity:1;line-height:1.28}
+#adminApp :is(p,li,label,small,.muted,.hint,.sub),
+#studentPortal :is(p,li,label,small,.muted,.hint,.sub),
+#memberPortal :is(p,li,label,small,.muted,.hint,.sub){opacity:1}
+#adminApp :is(.card,.stat,.kpi,.panel,.box),
+#studentPortal :is(.card,.stat,.kpi,.panel,.box),
+#memberPortal :is(.card,.stat,.kpi,.panel,.box){color:#26384d}
+/* All major dark/coloured banner surfaces: white text, including nested labels. */
+#adminApp .hero,
+#adminApp .rl-page-hero,
+#memberPortal :is(.portal-identity,.member-identity,.member-profile-heading,.mission,.mission-card,.member-notice-header,.notice-premium,.rl-study-hero,.study-progression-hero,.study-hero,.rl-report-hero,.rl-page-hero,.rl-centre-heading,.member-profile-heading,.member-average-heading,.rl-holiday-heading,.daily-target-heading,.rl-centre-banner,.member-branch-heading),
+#studentPortal :is(.portal-identity,.student-identity,.hero,.rl-page-hero,.student-hero){color:#fff!important}
+#adminApp .hero :is(h1,h2,h3,h4,h5,p,small,strong,span,label,li,a),
+#adminApp .rl-page-hero :is(h1,h2,h3,h4,h5,p,small,strong,span,label,li,a),
+#memberPortal :is(.portal-identity,.member-identity,.member-profile-heading,.mission,.mission-card,.member-notice-header,.notice-premium,.rl-study-hero,.study-progression-hero,.study-hero,.rl-report-hero,.rl-page-hero,.rl-centre-heading,.member-average-heading,.rl-holiday-heading,.daily-target-heading,.rl-centre-banner,.member-branch-heading) :is(h1,h2,h3,h4,h5,p,small,strong,span,label,li,a),
+#studentPortal :is(.portal-identity,.student-identity,.hero,.rl-page-hero,.student-hero) :is(h1,h2,h3,h4,h5,p,small,strong,span,label,li,a){color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;text-shadow:none}
+/* Gold over dark banners only; keep it bright enough to read. */
+#memberPortal :is(.portal-identity,.member-identity,.member-profile-heading,.mission,.mission-card,.member-notice-header,.notice-premium,.rl-study-hero,.study-progression-hero,.study-hero,.rl-report-hero,.rl-page-hero,.rl-centre-heading,.member-average-heading,.rl-holiday-heading,.daily-target-heading) :is(.eyebrow,.kicker,.overline,.identity-subtitle,.identity-overline),
+#studentPortal :is(.portal-identity,.student-identity,.hero) :is(.eyebrow,.kicker,.overline){color:#ffe3a6!important;-webkit-text-fill-color:#ffe3a6!important;opacity:1!important}
+/* Light cards and branch headers: dark readable text, even if inherited from a banner rule. */
+#memberPortal :is(.member-section,.member-card,.member-profile-panel,.member-progress-card,.member-detail-item,.member-average-content,.rl33-pi,.rl33-p2-card,.rl33-p2-notice,.rl33-p2-alert,.rl-date-card,.rl-event-card,.rl-events-card,.member-daily-history-card,.member-mini-metrics,.member-contact-card),
+#studentPortal :is(.card,.pad,.stats>div,.portal-contact),
+#adminApp :is(.card,.stat,.kpi,.panel,.form,.table-wrap){background-color:#fff;color:#26384d}
+#memberPortal :is(.member-section,.member-card,.member-profile-panel,.member-progress-card,.member-detail-item,.member-average-content,.rl33-pi,.rl33-p2-card,.rl33-p2-notice,.rl33-p2-alert,.rl-date-card,.rl-event-card,.rl-events-card,.member-daily-history-card,.member-mini-metrics,.member-contact-card) :is(h1,h2,h3,h4,h5,strong,b){color:#173452!important;-webkit-text-fill-color:#173452!important;opacity:1!important}
+#memberPortal :is(.member-section,.member-card,.member-profile-panel,.member-progress-card,.member-detail-item,.member-average-content,.rl33-pi,.rl33-p2-card,.rl33-p2-notice,.rl33-p2-alert,.rl-date-card,.rl-event-card,.rl-events-card,.member-daily-history-card,.member-mini-metrics,.member-contact-card) :is(p,small,label,li,span,td,th){opacity:1}
+/* Section headers that are light/ivory must never inherit white text. */
+#memberPortal .member-branch-head{background:#fff!important;color:#173452!important;border:1px solid #dbe3ed!important}
+#memberPortal .member-branch-head :is(h1,h2,h3,h4,strong,b){color:#173452!important;-webkit-text-fill-color:#173452!important}
+#memberPortal .member-branch-head :is(p,small,span,label){color:#52647a!important;-webkit-text-fill-color:#52647a!important}
+/* Navigation and identity strips */
+#adminApp .side,#adminApp .side :is(a,button,span,b,strong,small),
+#studentPortal .portal-drawer,#studentPortal .portal-drawer :is(a,button,span,b,strong,small),
+#memberPortal .portal-drawer,#memberPortal .portal-drawer :is(a,button,span,b,strong,small){color:#f8fbff}
+#adminApp .nav button.active{color:#fff!important}
+/* Tables: consistent high contrast for all three dashboards */
+:is(#adminApp,#studentPortal,#memberPortal) table{color:#26384d;border-collapse:separate;border-spacing:0}
+:is(#adminApp,#studentPortal,#memberPortal) table thead th,
+:is(#adminApp,#studentPortal,#memberPortal) table tr:first-child th{background:#102b4e!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:800;opacity:1}
+:is(#adminApp,#studentPortal,#memberPortal) table tbody td{color:#26384d!important;-webkit-text-fill-color:#26384d!important;background:#fff}
+:is(#adminApp,#studentPortal,#memberPortal) table tbody tr:nth-child(even) td{background:#f2f5f9}
+/* Forms: labels, entered values, placeholders, select menus and focus states */
+:is(#adminApp,#studentPortal,#memberPortal,#loginGate) :is(input,select,textarea){background:#fff!important;color:#172b45!important;-webkit-text-fill-color:#172b45!important;border-color:#cbd6e3}
+:is(#adminApp,#studentPortal,#memberPortal,#loginGate) :is(input,select,textarea)::placeholder{color:#68788b!important;-webkit-text-fill-color:#68788b!important;opacity:1}
+:is(#adminApp,#studentPortal,#memberPortal,#loginGate) :is(label,.field-label){color:#26384d!important;opacity:1}
+:is(#adminApp,#studentPortal,#memberPortal,#loginGate) :is(input,select,textarea):focus{border-color:#e87532!important;box-shadow:0 0 0 3px #e8753226!important;outline:none}
+/* Buttons: explicit readable text across variants and states */
+:is(#adminApp,#studentPortal,#memberPortal,#loginGate) button{opacity:1}
+:is(#adminApp,#studentPortal,#memberPortal) :is(button,.btn).primary,
+:is(#adminApp,#studentPortal,#memberPortal) :is(button,.btn).gold,
+#loginGate :is(button,.btn){color:#fff!important;-webkit-text-fill-color:#fff!important}
+:is(#adminApp,#studentPortal,#memberPortal) :is(button,.btn).light,
+:is(#adminApp,#studentPortal,#memberPortal) :is(button,.btn).secondary{color:#173452!important;-webkit-text-fill-color:#173452!important}
+:is(#adminApp,#studentPortal,#memberPortal) button:disabled{opacity:.62;cursor:not-allowed}
+/* Status chips and alert cards */
+:is(#adminApp,#studentPortal,#memberPortal) :is(.success,.completed,.resolved,.status-success){background:#eaf7f0;color:#176342!important;-webkit-text-fill-color:#176342!important}
+:is(#adminApp,#studentPortal,#memberPortal) :is(.warning,.pending,.open,.status-pending){background:#fff0e5;color:#8a430e!important;-webkit-text-fill-color:#8a430e!important}
+:is(#adminApp,#studentPortal,#memberPortal) :is(.error,.danger,.urgent,.status-error){background:#fff0f0;color:#a32932!important;-webkit-text-fill-color:#a32932!important}
+/* Login screen: white card on light canvas; explicit readable type. */
+#loginGate.login{background:linear-gradient(135deg,#f3f6fa 0%,#fff7f4 52%,#fceaf0 100%)!important;color:#172b45!important}
+#loginGate .login-card{background:#fff!important;color:#172b45!important;border:1px solid #d6bd87!important;box-shadow:0 22px 60px rgba(16,43,78,.13)!important}
+#loginGate .login-card :is(h1,h2,h3,h4,strong,b){color:#102b4e!important;-webkit-text-fill-color:#102b4e!important;opacity:1!important}
+#loginGate .login-card :is(p,small,span,label,a){color:#52647a!important;-webkit-text-fill-color:#52647a!important;opacity:1!important}
+#loginGate .login-card :is(.login-role-kicker,.login-role-title){color:#102b4e!important}
+#loginGate .login-card .btn.primary,#loginGate .login-card button[type=submit]{background:linear-gradient(110deg,#102b4e,#24568a)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid #d6ae62!important}
+#loginGate .login-card .role-tab.active,#loginGate .login-card [aria-selected=true]{background:#fff!important;color:#102b4e!important;border-color:#d6ae62!important}
+/* Ensure icon glyphs inherit the visible foreground and never disappear. */
+:is(#adminApp,#studentPortal,#memberPortal,#loginGate) svg{opacity:1}
+/* Layout safety for narrow screens; no horizontal page-level overflow. */
+:is(#adminApp,#studentPortal,#memberPortal) :is(.table-wrap,.table-responsive,.table-scroll){max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+:is(#adminApp,#studentPortal,#memberPortal) :is(.card,.panel,.section,.member-branch){min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){
+ #loginGate.login{padding:18px 12px!important}
+ #loginGate .login-card{width:min(100%,560px)!important;padding:clamp(16px,4vw,26px)!important}
+ #memberPortal .portal-top,#studentPortal .portal-top{grid-template-columns:minmax(0,1fr) auto!important;gap:10px!important}
+ #memberPortal .member-top-identity,#studentPortal .member-top-identity{grid-column:1/-1;grid-row:2;border:0;padding:4px 0}
+ :is(#adminApp,#studentPortal,#memberPortal) table{min-width:620px}
+}
+
+
+/* --- rl33-member-visual-fixes --- */
+
+
+/* =========================================================
+   RL-33 MEMBER CENTRE — REQUESTED VISUAL REFINEMENTS
+   CSS-only styling; existing IDs, forms and JS hooks retained.
+   ========================================================= */
+#memberPortal #memberNoticeIdentity{color:#fff!important;font-weight:700!important;opacity:1!important;text-shadow:0 1px 2px rgba(0,0,0,.28)!important}
+#memberPortal #memberReportsSection>.section-head{background:linear-gradient(110deg,#351326 0%,#70294d 68%,#a87838 100%)!important;border:1px solid #d8b46c!important;border-radius:17px!important;padding:16px 18px!important;color:#fff!important}
+#memberPortal #memberReportsSection>.section-head h3,#memberPortal #memberReportsSection>.section-head p{color:#fff!important;opacity:1!important;text-shadow:0 1px 3px rgba(0,0,0,.28)!important}
+#memberPortal #memberReportsSection>.section-head p{color:#fff4e8!important}
+#memberPortal #memberTargetsSection .daily-target-heading .badge{background:#fdf6e7!important;color:#5c1424!important;border:1px solid #d9bd82!important;font-weight:800!important;opacity:1!important;white-space:nowrap!important}
+#memberPortal #memberExamCentre .rl-events-head .rl-event-mark{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:auto!important;min-width:68px!important;min-height:34px!important;padding:7px 10px!important;font:900 10px/1 Inter,Arial,sans-serif!important;letter-spacing:.08em!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important}
+#memberPortal .rl-daily-report-hero{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;margin:0 0 20px!important;padding:18px 20px!important;border:1px solid #bd9862!important;border-radius:16px!important;background:linear-gradient(110deg,#351326 0%,#70294d 68%,#a87838 100%)!important;box-shadow:0 8px 22px rgba(65,12,33,.14)!important}
+#memberPortal .rl-daily-report-hero-copy{min-width:0!important}
+#memberPortal .rl-daily-report-eyebrow{display:block!important;margin:0 0 6px!important;color:#f5d99b!important;font-size:10px!important;font-weight:900!important;letter-spacing:.16em!important;text-transform:uppercase!important}
+#memberPortal .rl-daily-report-hero h3{margin:0 0 5px!important;color:#fff!important;font:800 23px/1.2 Inter,Arial,sans-serif!important;text-shadow:0 1px 3px rgba(0,0,0,.28)!important}
+#memberPortal .rl-daily-report-hero p{margin:0!important;color:#f8e9ec!important;font-size:12px!important;line-height:1.55!important}
+#memberPortal .rl-daily-report-status{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;padding:8px 12px!important;border:1px solid #e3c88f!important;border-radius:999px!important;background:#fdf6e7!important;color:#5c1424!important;font-size:10px!important;line-height:1.2!important;font-weight:900!important;white-space:nowrap!important}
+#memberPortal .rl-date-table-wrap{max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}
+#memberPortal .rl-premium-table{border:1px solid #ead8dc!important;border-collapse:collapse!important}
+#memberPortal .rl-premium-table th,#memberPortal .rl-premium-table td{padding:10px 12px!important;border:1px solid #ead8dc!important}
+#memberPortal .rl-premium-table tbody tr:nth-child(odd) td{background:#fff9fa!important}
+#memberPortal .rl-premium-table tbody tr:nth-child(even) td{background:#fff!important}
+#memberPortal #memberDateSheet .rl-premium-table th:nth-child(4),#memberPortal #memberDateSheet .rl-premium-table td:nth-child(4),#memberPortal #memberExamCentre .rl-date-table-wrap .rl-premium-table th:nth-child(3),#memberPortal #memberExamCentre .rl-date-table-wrap .rl-premium-table td:nth-child(3){min-width:118px!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+#memberPortal .rl33-weekly-bar-track{background:#f2e8ea!important;border:1px solid #ead8dc!important;border-radius:9px!important;overflow:hidden!important}
+#memberPortal .rl33-weekly-bar-fill{background:linear-gradient(180deg,#b52d50 0%,#68152f 100%)!important;border-radius:8px 8px 2px 2px!important}
+#memberPortal .rl33-weekly-bar-item>b,#memberPortal .rl33-weekly-bar-item>small{font-size:11px!important;font-variant-numeric:tabular-nums!important;font-feature-settings:"tnum" 1!important}
+#memberPortal .member-mini-metrics>div{border:1px solid #e6d5d9!important;border-radius:12px!important;background:#fffdfc!important;padding:11px 12px!important}
+#memberPortal .member-mini-metrics b,#memberPortal .member-mini-metrics strong{font-variant-numeric:tabular-nums!important;font-feature-settings:"tnum" 1!important}
+@media(max-width:620px){#memberPortal .rl-daily-report-hero{align-items:flex-start!important;flex-direction:column!important;padding:16px!important}#memberPortal .rl-daily-report-status{align-self:flex-start!important}#memberPortal .rl-events-head{gap:10px!important}#memberPortal #memberExamCentre .rl-events-head .rl-event-mark{min-width:62px!important;padding:7px 8px!important;font-size:10px!important}}
+
+/* --- rl33-final-priority-visual-fix --- */
+
+/* RL-33 FINAL PRIORITY OVERRIDES — appended after all existing CSS */
+
+/* 1) Average Performance maroon score box: every text node forced white */
+html body #memberPortal #memberAveragePanel .member-average-score,
+html body #memberPortal #memberAveragePanel .member-average-score * {
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  opacity:1!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.22)!important;
+}
+html body #memberPortal #memberAveragePanel .member-average-score {
+  background:linear-gradient(145deg,#48182d 0%,#6b2449 70%,#93613f 100%)!important;
+  border:1px solid #d7b66f!important;
+}
+/* Keep the same white treatment on other known dark member banners only. */
+html body #memberPortal :is(.member-average-score,.rl-daily-report-hero,.daily-target-heading,.member-notice-header,.notice-premium,.rl-study-hero,.study-progression-hero,.study-hero,.rl-report-hero,.rl-page-hero,.rl-centre-banner,.member-branch-heading) :is(h1,h2,h3,h4,h5,p,small,strong,span,b,label,li,a,div) {
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+html body #memberPortal :is(.member-average-score,.rl-daily-report-hero,.daily-target-heading,.member-notice-header,.notice-premium,.rl-study-hero,.study-progression-hero,.study-hero,.rl-report-hero,.rl-page-hero,.rl-centre-banner,.member-branch-heading) :is(.eyebrow,.kicker,.overline,.identity-subtitle,.identity-overline,.member-eyebrow,.member-section-kicker,.rl-daily-report-eyebrow) {
+  color:#fdf3d7!important;
+  -webkit-text-fill-color:#fdf3d7!important;
+}
+
+/* 2) Today's Targets: hide only the old static heading; keep generated content */
+html body #memberPortal #memberTargetsSection>h3 {display:none!important;}
+html body #memberPortal #memberTargetsSection {
+  min-width:0!important;overflow:visible!important;
+  padding:16px!important;border:1px solid #e6d2d6!important;
+  border-radius:19px!important;
+  background:linear-gradient(145deg,#fffefd,#fff8f8)!important;
+}
+html body #memberPortal #memberTargetsSection #todayTargets {min-width:0!important;}
+html body #memberPortal #memberTargetsSection .daily-target-panel {
+  padding:0!important;border:0!important;border-radius:14px!important;
+  background:transparent!important;box-shadow:none!important;overflow:visible!important;
+}
+html body #memberPortal #memberTargetsSection .daily-target-heading {
+  position:relative!important;display:flex!important;align-items:center!important;
+  justify-content:space-between!important;flex-wrap:nowrap!important;gap:12px!important;
+  min-height:78px!important;margin:0 0 14px!important;padding:29px 17px 13px!important;
+  border:1px solid #bd9862!important;border-radius:14px!important;
+  border-bottom:1px solid #bd9862!important;
+  background:linear-gradient(110deg,#351326 0%,#70294d 65%,#a87838 100%)!important;
+  box-shadow:0 7px 18px rgba(65,12,33,.14)!important;
+}
+html body #memberPortal #memberTargetsSection .daily-target-heading:before {
+  content:'DAILY EXECUTION · ASSIGNED TARGETS'!important;
+  position:absolute!important;left:17px!important;top:10px!important;
+  display:block!important;color:#fde6ad!important;-webkit-text-fill-color:#fde6ad!important;
+  font-size:9px!important;line-height:1.2!important;font-weight:900!important;
+  letter-spacing:.14em!important;white-space:nowrap!important;
+}
+html body #memberPortal #memberTargetsSection .daily-target-heading>b {
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  font-size:clamp(17px,2vw,21px)!important;font-weight:850!important;
+  line-height:1.25!important;text-shadow:0 1px 3px rgba(0,0,0,.25)!important;
+}
+html body #memberPortal #memberTargetsSection .daily-target-heading>.badge {
+  flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;
+  justify-content:center!important;min-height:30px!important;padding:6px 12px!important;
+  border:1px solid #e2c78d!important;border-radius:999px!important;
+  background:#fdf6e7!important;color:#5c1424!important;
+  -webkit-text-fill-color:#5c1424!important;font-size:11px!important;
+  font-weight:900!important;opacity:1!important;white-space:nowrap!important;
+}
+html body #memberPortal #memberTargetsSection .daily-target-grid {
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:12px!important;padding:0 2px 3px!important;overflow:visible!important;
+}
+html body #memberPortal #memberTargetsSection .daily-target-card {
+  position:relative!important;display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;min-width:0!important;min-height:165px!important;
+  padding:15px!important;gap:8px!important;
+  border:1px solid #e6d2d6!important;border-top:3px solid #7a2948!important;
+  border-radius:13px!important;background:#fff!important;
+  box-shadow:0 4px 13px rgba(75,24,50,.06)!important;overflow-wrap:anywhere!important;
+}
+html body #memberPortal #memberTargetsSection .daily-target-card:nth-child(3n+2) {border-top-color:#bd9862!important;}
+html body #memberPortal #memberTargetsSection .daily-target-card .target-number {
+  display:grid!important;place-items:center!important;width:34px!important;height:34px!important;
+  border:1px solid #e3c9d1!important;border-radius:9px!important;
+  background:#f8edf0!important;color:#6b1f3c!important;
+  -webkit-text-fill-color:#6b1f3c!important;font-weight:900!important;font-size:13px!important;
+}
+html body #memberPortal #memberTargetsSection .daily-target-card>b {
+  color:#54243a!important;-webkit-text-fill-color:#54243a!important;
+  font-size:14px!important;line-height:1.45!important;
+}
+html body #memberPortal #memberTargetsSection .daily-target-card p,
+html body #memberPortal #memberTargetsSection .daily-target-card small {
+  color:#765c68!important;-webkit-text-fill-color:#765c68!important;
+  font-size:12px!important;line-height:1.55!important;
+}
+html body #memberPortal #memberTargetsSection .daily-target-card .target-duration {margin-top:auto!important;font-weight:750!important;}
+/* Style an existing session button if one is present; do not create a nonfunctional button. */
+html body #memberPortal #memberTargetsSection .daily-target-card :is(button,.rl-target-start,.target-start-btn) {
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-height:38px!important;margin-top:8px!important;padding:9px 12px!important;
+  border:1px solid #bd9862!important;border-radius:9px!important;
+  background:linear-gradient(110deg,#5c1424,#873456)!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  font-size:11px!important;font-weight:850!important;cursor:pointer!important;
+}
+
+/* 3) Submit Daily Report header: white title and subtitle, gold eyebrow */
+html body #memberPortal #memberReviewSection .rl-daily-report-hero {
+  overflow:visible!important;
+  background:linear-gradient(110deg,#351326 0%,#70294d 68%,#a87838 100%)!important;
+}
+html body #memberPortal #memberReviewSection .rl-daily-report-hero h1,
+html body #memberPortal #memberReviewSection .rl-daily-report-hero h2,
+html body #memberPortal #memberReviewSection .rl-daily-report-hero h3,
+html body #memberPortal #memberReviewSection .rl-daily-report-hero p,
+html body #memberPortal #memberReviewSection .rl-daily-report-hero span:not(.rl-daily-report-status) {
+  color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;
+}
+html body #memberPortal #memberReviewSection .rl-daily-report-hero .rl-daily-report-eyebrow {
+  color:#fde68a!important;-webkit-text-fill-color:#fde68a!important;
+}
+html body #memberPortal #memberReviewSection .rl-daily-report-hero .rl-daily-report-status {
+  color:#5c1424!important;-webkit-text-fill-color:#5c1424!important;
+  background:#fdf6e7!important;border:1px solid #e2c78d!important;
+}
+
+/* 4) Top member hero: room below sticky navigation and no clipping */
+html body #memberPortal .portal-wrap {overflow:visible!important;}
+html body #memberPortal #memberOverview.portal-identity.member-identity {
+  position:relative!important;display:flow-root!important;overflow:visible!important;
+  box-sizing:border-box!important;padding-top:clamp(38px,5vw,58px)!important;
+  margin-top:22px!important;scroll-margin-top:110px!important;
+}
+html body #memberPortal #memberOverview .identity-title,
+html body #memberPortal #memberOverview h1 {
+  position:relative!important;display:block!important;overflow:visible!important;
+  clip-path:none!important;transform:none!important;
+  padding-top:5px!important;line-height:1.22!important;
+}
+
+@media(max-width:700px) {
+  html body #memberPortal #memberTargetsSection .daily-target-grid {
+    grid-template-columns:1fr!important;overflow:visible!important;
+  }
+  html body #memberPortal #memberTargetsSection .daily-target-card {min-height:140px!important;}
+  html body #memberPortal #memberTargetsSection .daily-target-heading {
+    align-items:flex-start!important;flex-wrap:wrap!important;gap:8px!important;
+    padding:29px 13px 13px!important;
+  }
+  html body #memberPortal #memberTargetsSection .daily-target-heading:before {
+    left:13px!important;font-size:8px!important;
+  }
+  html body #memberPortal #memberOverview.portal-identity.member-identity {
+    padding-top:34px!important;margin-top:16px!important;
+  }
+}
+
+/* --- rl33-automatic-target-verification-v1 --- */
+
+#rlDailyTargetRows .rl-auto-target-status{display:block!important;margin-top:6px!important;font-size:12px!important;font-weight:850!important}
+#rlDailyTargetRows .rl-auto-target-status.completed{color:#18734e!important}
+#rlDailyTargetRows .rl-auto-target-status.pending{color:#98621c!important}
+#rlDailyTargetRows .rl-auto-target-status.inprogress{color:#6a3b80!important}
+#rlDailyTargetRows .rl-target-result{display:none!important}
+#rlDailyTargetRows .rl-daily-target-item{border-left:3px solid #bd9862!important}
+#rlDailySessionSummary{line-height:1.8!important}
+
+/* --- rl33-section07-single-column-fix --- */
+
+/* Section 07 mirrors the clean, full-width vertical structure of Section 08. */
+#memberPortal #member-command-branch .rl33-pi-head{display:none!important}
+#memberPortal #member-command-branch .rl33-pi-grid{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:18px!important;width:100%}
+#memberPortal #member-command-branch .rl33-pi-grid>.rl33-pi-card{display:block!important;width:100%!important;max-width:none!important;grid-column:auto!important;flex:0 0 auto!important}
+#memberPortal #member-command-branch .rl33-pi-card.rl33-pi-wide{grid-column:auto!important}
+#memberPortal #member-command-branch .rl33-weekly-visual{width:100%;overflow-x:auto;padding:12px 10px 14px}
+#memberPortal #member-command-branch .rl33-weekly-comparison{grid-template-columns:repeat(8,minmax(72px,1fr));gap:14px;min-height:174px;padding:18px 6px 4px}
+#memberPortal #member-command-branch .rl33-week-bars{height:116px;gap:7px;padding:0 4px}
+#memberPortal #member-command-branch .rl33-week-bar{width:min(34%,24px)}
+#memberPortal #member-command-branch .rl33-week-bar b{top:-19px;font-size:9px;line-height:1.1}
+#memberPortal #member-command-branch .rl33-week-column>strong{font-size:10px;line-height:1.2;white-space:nowrap;margin-top:3px}
+#memberPortal #member-command-branch .rl33-week-column>small{font-size:9px;line-height:1.2}
+@media(max-width:650px){
+ #memberPortal #member-command-branch .rl33-pi-grid{gap:13px!important}
+ #memberPortal #member-command-branch .rl33-weekly-comparison{grid-template-columns:repeat(8,minmax(66px,1fr));gap:10px}
+ #memberPortal #member-command-branch .rl33-week-bars{height:102px}
+ #memberPortal #member-command-branch .rl33-week-bar b{font-size:8px}
+}
+
+/* --- rl33-live-target-sections-style --- */
+
+.rl33-live-target-group{margin:12px 0;padding:13px;border:1px solid rgba(122,48,78,.16);border-radius:13px;background:rgba(255,255,255,.72)}
+.rl33-live-target-group h4{margin:0 0 9px;color:#71334d;font-size:13px;font-weight:850}
+.rl33-live-target-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 0;border-top:1px solid rgba(122,48,78,.10);font-size:12px}
+.rl33-live-target-row span{color:#795d69;text-align:right;white-space:normal}
+.rl33-live-target-row.completed b{color:#26734d}.rl33-live-target-row.completed span{color:#26734d}
+@media(max-width:600px){.rl33-live-target-row{display:block}.rl33-live-target-row span{display:block;text-align:left;margin-top:4px}}
+
+/* --- rl33-complete-layout-finishing-v1 --- */
+
+:root{--rl-bg:#f4f1f3;--rl-card:#fffdfd;--rl-ink:#263449;--rl-muted:#586579;--rl-line:#e5dce1;--rl-wine:#4a1830;--rl-wine2:#702747;--rl-gold:#bd9652}
+body{background:linear-gradient(180deg,#f4f1f3 0%,#f8f6f5 48%,#f1eef1 100%);color:var(--rl-ink)}
+/* Consistent readable surfaces */
+#memberPortal,#memberPersonalIntelligence,.content{color:var(--rl-ink)}
+#memberPortal .card,#memberPersonalIntelligence .card,#memberPortal .rl33-pi-card,#memberPersonalIntelligence .rl33-pi-card{background:var(--rl-card);border:1px solid var(--rl-line);border-radius:18px;box-shadow:0 8px 24px rgba(48,22,36,.055)}
+#memberPortal h1,#memberPortal h2,#memberPortal h3,#memberPortal h4,#memberPersonalIntelligence h1,#memberPersonalIntelligence h2,#memberPersonalIntelligence h3,#memberPersonalIntelligence h4{color:#48243a;line-height:1.35}
+#memberPortal p,#memberPersonalIntelligence p,#memberPortal label,#memberPersonalIntelligence label{color:#4c596b}
+#memberPortal .muted,#memberPersonalIntelligence .muted,#memberPortal small,#memberPersonalIntelligence small{color:#657184}
+/* Each major intelligence section gets its own panel */
+#memberPersonalIntelligence .rl33-pi-card{padding:20px;margin:0 0 18px;position:relative;overflow:hidden}
+#memberPersonalIntelligence .rl33-pi-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#a94f73,#d4b16b)}
+#memberPersonalIntelligence .rl33-pi-card h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:21px;font-weight:700;color:#4b2038;margin:0 0 8px;padding:0 0 11px;border-bottom:1px solid #eee4e8}
+#memberPersonalIntelligence .rl33-pi-card>p{font-size:13px;line-height:1.65;margin:0 0 14px;color:#586477}
+#memberPersonalIntelligence .rl33-pi-grid{gap:16px}
+#memberPersonalIntelligence .rl33-pi-field{background:#fbf8f9;border:1px solid #e9dfe4;border-radius:13px;padding:13px}
+#memberPersonalIntelligence .rl33-pi-field label{display:block;font-weight:800;color:#493047;margin-bottom:8px}
+#memberPersonalIntelligence textarea,#memberPersonalIntelligence input,#memberPersonalIntelligence select{background:#fff;color:#263449;border:1px solid #d9cbd3;border-radius:10px;min-height:44px}
+#memberPersonalIntelligence textarea:focus,#memberPersonalIntelligence input:focus,#memberPersonalIntelligence select:focus{outline:3px solid rgba(177,91,127,.15);border-color:#a94f73}
+/* Live target and insight cards */
+#memberPortal .rl33-progress-insights{padding:16px;margin-top:16px;border:1px solid #e7dce2;border-radius:17px;background:#fffdfd;box-shadow:0 6px 20px rgba(48,22,36,.045)}
+#memberPortal .rl33-progress-subhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 2px 12px;margin:0 0 12px;border-bottom:1px solid #eee5e9;color:#49243a}
+#memberPortal .rl33-progress-subhead b{font-size:15px;color:#49243a}
+#memberPortal .rl33-live-target-group{margin:12px 0;padding:15px;background:#fbf9fa;border:1px solid #e7dfe3;border-radius:14px}
+#memberPortal .rl33-live-target-group h4{font-size:14px;padding-bottom:9px;border-bottom:1px solid #e9e1e5;color:#542940}
+#memberPortal .rl33-live-target-row{padding:12px 9px;border-top:1px solid #eee8eb;color:#263449;gap:14px}
+#memberPortal .rl33-live-target-row b{color:#263449;font-weight:750}
+#memberPortal .rl33-live-target-row span{color:#526174;font-weight:650;text-align:right}
+#memberPortal .rl33-live-target-row.completed{background:#edf7f1;border-radius:8px;margin:3px 0;border:0;padding:12px 9px}
+#memberPortal .rl33-insight-card{padding:16px;margin:11px 0;border:1px solid #e8dce2;border-left:4px solid #ad5a7b;border-radius:14px;background:#fff}
+#memberPortal .rl33-insight-card>div{margin-bottom:10px;color:#76536a}
+#memberPortal .rl33-insight-card>b{display:block;color:#263449;font-size:14px;margin-bottom:5px}
+#memberPortal .rl33-insight-card p{color:#536174;font-size:13px;line-height:1.6;margin:0}
+/* Daily guidance and achievement components */
+#memberPortal .rl33-captain-guidance-wrap,#memberPortal .rl33-achievement-progress{padding:18px;margin:16px 0;border:1px solid #e6d9df;border-radius:17px;background:linear-gradient(145deg,#fff,#fbf6f8);box-shadow:0 7px 20px rgba(48,22,36,.045)}
+#memberPortal .rl33-captain-head{padding-bottom:11px;margin-bottom:13px;border-bottom:1px solid #e9dfe4;color:#54263f;letter-spacing:.045em}
+#memberPortal .rl33-captain-review-intro,#memberPortal .rl33-captain-weekly-note{padding:15px;margin:12px 0;border:1px solid #eadde3;border-radius:13px;background:#f8eff3;color:#354257}
+#memberPortal .rl33-captain-review-intro b{color:#47233a}
+#memberPortal .rl33-captain-review-intro p,#memberPortal .rl33-captain-weekly-note p{color:#4f5d70;line-height:1.65}
+#memberPortal .rl33-achievement-note{padding:13px 15px;margin:10px 0;background:#fff;border:1px solid #e8dfe4;border-left:4px solid #bd7893;border-radius:12px;color:#455267;line-height:1.6}
+#memberPortal .rl33-achievement-track{height:12px;background:#eee5e9;border-radius:20px}
+#memberPortal .rl33-achievement-track span{background:linear-gradient(90deg,#9d456b,#d2a85d)}
+/* Status chips, controls and tables */
+#memberPortal .badge,#memberPersonalIntelligence .badge{font-weight:800;letter-spacing:.02em}
+#memberPortal button,#memberPersonalIntelligence button{transition:transform .16s ease,box-shadow .16s ease}
+#memberPortal button:hover,#memberPersonalIntelligence button:hover{box-shadow:0 5px 14px rgba(55,25,42,.12)}
+#memberPortal .tablewrap,#memberPersonalIntelligence .tablewrap{border:1px solid #e8dfe4;border-radius:13px;background:#fff;overflow:auto}
+#memberPortal th,#memberPersonalIntelligence th{background:#f6f1f4;color:#60475a}
+#memberPortal td,#memberPersonalIntelligence td{color:#354257}
+/* Header identity */
+.top{background:linear-gradient(100deg,#42152c,#641e3d)!important;color:#fff;border-bottom:1px solid rgba(211,178,119,.45)}
+.top,.top *{color:inherit}
+/* Responsive spacing and readability */
+@media(max-width:760px){.content{padding:14px!important}#memberPersonalIntelligence .rl33-pi-card{padding:15px;margin-bottom:14px}#memberPersonalIntelligence .rl33-pi-grid{grid-template-columns:1fr}#memberPortal .rl33-progress-insights{padding:12px}#memberPortal .rl33-live-target-row{flex-direction:column;gap:4px}#memberPortal .rl33-live-target-row span{text-align:left}#memberPortal .rl33-captain-head{align-items:flex-start;flex-direction:column;gap:5px}}
+@media(prefers-reduced-motion:reduce){#memberPortal button,#memberPersonalIntelligence button{transition:none}}
+
+/* --- rl33-ist-clock-enhancement --- */
+
+/* Unified RL-33 header: same visual system for Admin and Member workspaces. */
+.rl33-header-clock{
+  box-sizing:border-box;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:2px;min-width:142px;max-width:100%;
+  padding:7px 12px;border:1px solid rgba(197,157,91,.5);border-radius:13px;
+  background:#fff8ef;color:#54182f;line-height:1.15;text-align:center;flex:0 0 auto;
+}
+.rl33-header-clock .rl33-clock-date{font-size:10px;font-weight:800;letter-spacing:.035em;white-space:nowrap}
+.rl33-header-clock .rl33-clock-time{font-size:16px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rl33-header-clock small{font-size:8px;font-weight:900;letter-spacing:.14em;opacity:.82;white-space:nowrap}
+.rl33-login-clock{margin:14px auto 4px;width:max-content;max-width:100%;color:#5a1834;background:#fff8ef;border-color:#e5cfaa;box-shadow:0 3px 12px rgba(48,16,31,.06)}
+
+/* Admin header: brand | clock | admin identity | actions */
+#adminApp .top{
+  box-sizing:border-box;height:auto;min-height:88px;display:grid;
+  grid-template-columns:minmax(210px,1fr) auto minmax(205px,1fr) auto;
+  align-items:center;column-gap:clamp(10px,1.5vw,20px);row-gap:8px;
+  padding:10px clamp(14px,2vw,26px);flex-wrap:nowrap;
+  background:linear-gradient(105deg,#42152d 0%,#5a1937 58%,#702447 100%)!important;
+  border-bottom:1px solid #c69b5b;box-shadow:0 5px 18px #2a0e1d22;
+}
+#adminApp .top-identity{display:flex;align-items:center;gap:12px;min-width:0;flex:none}
+#adminApp .top-identity img{width:54px;height:54px;object-fit:contain;border:2px solid #d4b56f;border-radius:50%;padding:2px;background:#fff;flex:0 0 54px}
+#adminApp .top-identity #pageTitle{display:block;color:#fff!important;font-family:Georgia,serif;font-size:clamp(18px,2vw,24px);line-height:1.05;font-weight:700;overflow-wrap:anywhere}
+#adminApp .top-identity .muted{color:#f0d9df!important;font-size:10px!important;line-height:1.4;letter-spacing:.09em;font-weight:800}
+#adminApp .admin-top-identity{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0;flex:none;padding:0 10px;border-left:1px solid #ffffff2b;border-right:1px solid #ffffff2b}
+#adminApp .admin-top-identity strong{font-size:11px;letter-spacing:.14em;color:#fff}
+#adminApp .admin-top-identity span{font-size:9px;letter-spacing:.1em;color:#f0d9df}
+#adminApp .top-actions{display:flex;align-items:center;gap:10px;flex:none;margin:0}
+#adminApp .rl33-dashboard-clock{color:#54182f;background:#fff8ef;border-color:#e8d2a8}
+
+/* Member header uses the same four-column rhythm and matching emblem size. */
+#memberPortal .premium-portal-top{
+  box-sizing:border-box;height:auto;min-height:88px;display:grid;
+  grid-template-columns:minmax(210px,1fr) auto minmax(205px,1fr) auto;
+  align-items:center;column-gap:clamp(10px,1.5vw,20px);row-gap:8px;
+  padding:10px clamp(14px,2vw,26px);flex-wrap:nowrap;
+  background:linear-gradient(105deg,#42152d 0%,#5a1937 58%,#702447 100%);
+  border-bottom:1px solid #c69b5b;
+}
+#memberPortal .portal-top-brand{display:flex;align-items:center;gap:12px;min-width:0;flex:none}
+#memberPortal .portal-top-brand img{width:54px;height:54px;flex:0 0 54px;object-fit:contain;border-radius:50%;padding:2px;background:#fff8ef;border:2px solid #d4b56f;box-shadow:none}
+#memberPortal .portal-top-brand b{font-size:24px;line-height:1.05;white-space:nowrap}
+#memberPortal .portal-top-brand small{font-size:9px;letter-spacing:.13em;white-space:nowrap}
+#memberPortal .member-top-identity{grid-column:3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:0;flex:none;padding:0 10px;border-left:1px solid #ffffff2b;border-right:1px solid #ffffff2b}
+#memberPortal .member-top-identity strong{font-size:14px;letter-spacing:.08em;color:#fff}
+#memberPortal .member-top-identity span{font-size:9px;letter-spacing:.07em;color:#f0d9df}
+#memberPortal .rl33-dashboard-clock{grid-column:2;color:#54182f;background:#fff8ef;border-color:#e8d2a8}
+#memberPortal .portal-top-actions{grid-column:4;display:flex;align-items:center;gap:10px;flex:none;margin:0}
+
+@media(max-width:820px){
+  #adminApp .top,#memberPortal .premium-portal-top{grid-template-columns:minmax(0,1fr) auto;row-gap:9px;min-height:76px}
+  #adminApp .top-identity,#memberPortal .portal-top-brand{grid-column:1;grid-row:1}
+  #adminApp .top-actions,#memberPortal .portal-top-actions{grid-column:2;grid-row:1;justify-self:end}
+  #adminApp .rl33-dashboard-clock,#memberPortal .rl33-dashboard-clock{grid-column:1;grid-row:2;justify-self:start;min-width:0;flex-direction:row;gap:7px;padding:6px 9px}
+  #adminApp .admin-top-identity,#memberPortal .member-top-identity{grid-column:2;grid-row:2;justify-self:end;border:0;padding:0;text-align:right;align-items:flex-end}
+  #adminApp .rl33-dashboard-clock .rl33-clock-date,#memberPortal .rl33-dashboard-clock .rl33-clock-date{font-size:9px}
+  #adminApp .rl33-dashboard-clock .rl33-clock-time,#memberPortal .rl33-dashboard-clock .rl33-clock-time{font-size:13px}
+  #adminApp .rl33-dashboard-clock small,#memberPortal .rl33-dashboard-clock small{font-size:7px}
+}
+@media(max-width:480px){
+  #adminApp .top,#memberPortal .premium-portal-top{grid-template-columns:1fr auto;padding:9px 11px;column-gap:8px}
+  #adminApp .top-identity img,#memberPortal .portal-top-brand img{width:46px;height:46px;flex-basis:46px}
+  #adminApp .top-identity #pageTitle,#memberPortal .portal-top-brand b{font-size:19px}
+  #adminApp .top-identity .muted{font-size:8px!important}
+  #memberPortal .portal-top-brand small{font-size:8px}
+  #adminApp .admin-top-identity strong,#memberPortal .member-top-identity strong{font-size:10px}
+  #adminApp .admin-top-identity span,#memberPortal .member-top-identity span{font-size:8px}
+  #adminApp .top-actions,#memberPortal .portal-top-actions{gap:6px}
+  #adminApp .top-actions .btn,#memberPortal .portal-top-actions .btn{padding:9px 12px}
+  #adminApp .rl33-dashboard-clock .rl33-clock-date,#memberPortal .rl33-dashboard-clock .rl33-clock-date{white-space:normal}
+  .rl33-login-clock .rl33-clock-time{font-size:14px}
+}
+
+/* --- rl33-visual-balance-final-fix --- */
+
+/* Member section heading: clearer hierarchy and balanced spacing */
+#memberPortal .member-branch-head{
+  box-sizing:border-box!important;align-items:center!important;gap:18px!important;
+  padding:20px 22px!important;border:1px solid rgba(221,190,133,.72)!important;
+  border-left:5px solid #d8b66e!important;border-radius:19px!important;
+  background:linear-gradient(112deg,#4b1832 0%,#70213f 68%,#98516a 100%)!important;
+  box-shadow:0 10px 24px rgba(62,25,44,.10)!important;
+}
+#memberPortal .member-branch-head>div:first-child{min-width:0;flex:1 1 auto}
+#memberPortal .member-branch-head small{
+  display:block!important;margin:0 0 5px!important;color:#f5dca9!important;
+  -webkit-text-fill-color:#f5dca9!important;font-size:9px!important;
+  font-weight:900!important;letter-spacing:.15em!important;line-height:1.5!important;
+}
+#memberPortal .member-branch-head h2{
+  margin:0!important;color:#fffaf5!important;-webkit-text-fill-color:#fffaf5!important;
+  font:700 clamp(25px,3vw,32px)/1.12 Georgia,serif!important;letter-spacing:-.02em!important;
+}
+#memberPortal .member-branch-head p{
+  margin:7px 0 0!important;color:#f8e9ed!important;-webkit-text-fill-color:#f8e9ed!important;
+  font-size:13px!important;line-height:1.5!important;max-width:720px!important;
+}
+#memberPortal .member-branch-index{
+  flex:0 0 54px!important;width:54px!important;height:54px!important;
+  display:grid!important;place-items:center!important;border-radius:16px!important;
+  background:#fff4e5!important;border:1px solid #e4c98f!important;
+  color:#6c2945!important;-webkit-text-fill-color:#6c2945!important;
+  font:700 22px/1 Georgia,serif!important;box-shadow:0 5px 14px rgba(20,10,10,.14)!important;
+}
+/* Admin IST clock: enforce readable dark text on its light clock panel */
+#adminApp .rl33-dashboard-clock{
+  color:#54172f!important;background:#fff8ef!important;
+  border:1px solid #e5c995!important;box-shadow:0 3px 12px rgba(20,10,10,.12)!important;
+}
+#adminApp .rl33-dashboard-clock .rl33-clock-date,
+#adminApp .rl33-dashboard-clock .rl33-clock-time,
+#adminApp .rl33-dashboard-clock small{
+  color:#54172f!important;-webkit-text-fill-color:#54172f!important;opacity:1!important;
+}
+#adminApp .rl33-dashboard-clock .rl33-clock-time{font-weight:900!important}
+/* Admin RL-33 Members emblem tile: prevent RL-33 from breaking into two lines */
+#adminApp .feature-card .crest-icon{
+  box-sizing:border-box!important;width:62px!important;min-width:62px!important;
+  height:62px!important;min-height:62px!important;padding:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 62px!important;white-space:nowrap!important;word-break:keep-all!important;
+  overflow:visible!important;font-size:20px!important;line-height:1!important;
+  letter-spacing:-.04em!important;border-radius:16px!important;
+}
+@media(max-width:650px){
+ #memberPortal .member-branch-head{align-items:flex-start!important;padding:16px!important;gap:12px!important}
+ #memberPortal .member-branch-head h2{font-size:25px!important}
+ #memberPortal .member-branch-head p{font-size:12px!important}
+ #memberPortal .member-branch-index{flex-basis:46px!important;width:46px!important;height:46px!important;font-size:19px!important}
+ #adminApp .feature-card .crest-icon{width:56px!important;min-width:56px!important;height:56px!important;min-height:56px!important;flex-basis:56px!important;font-size:18px!important}
+}
+@media(max-width:390px){
+ #memberPortal .member-branch-head{padding:14px!important}
+ #memberPortal .member-branch-head small{font-size:8px!important;letter-spacing:.1em!important}
+ #memberPortal .member-branch-head h2{font-size:23px!important}
+ #memberPortal .member-branch-index{flex-basis:42px!important;width:42px!important;height:42px!important}
+}
+
+/* --- rl33-login-premium-finish-2026 --- */
+
+/* RL-33 Premium Login Finish — visual-only; dashboard and auth logic untouched */
+#loginGate.login{
+  background:
+    radial-gradient(ellipse at 12% 12%,rgba(255,220,231,.86),transparent 34%),
+    radial-gradient(ellipse at 88% 82%,rgba(230,190,207,.72),transparent 34%),
+    linear-gradient(135deg,#fffaf8 0%,#f9edf1 48%,#fff8f2 100%)!important;
+  isolation:isolate;
+}
+#loginGate .login-card{
+  animation:rl33LoginRise .75s cubic-bezier(.2,.75,.25,1) both;
+  border-color:rgba(190,151,91,.62)!important;
+  box-shadow:0 30px 90px rgba(87,35,61,.17),0 0 0 7px rgba(207,171,111,.09),inset 0 0 0 1px rgba(255,255,255,.8)!important;
+}
+#loginGate .rl-login-art{
+  position:relative!important;overflow:hidden!important;
+  background:linear-gradient(120deg,#f8e4ec,#fff5f4)!important;
+  border:1px solid rgba(190,151,91,.48)!important;
+  box-shadow:0 12px 30px rgba(91,38,64,.10),inset 0 0 0 3px rgba(255,255,255,.38)!important;
+  transform:translateZ(0);
+}
+#loginGate .rl-login-art .rl33-login-poster{
+  display:block!important;width:100%!important;height:100%!important;
+  min-height:100%!important;object-fit:cover!important;object-position:center 50%!important;
+  border:0!important;border-radius:inherit!important;
+  animation:rl33PosterReveal 1s ease both;
+  transition:transform .75s cubic-bezier(.2,.7,.2,1),filter .5s ease!important;
+}
+#loginGate .rl-login-art:hover .rl33-login-poster{transform:scale(1.025);filter:saturate(1.04)}
+#loginGate .rl-login-art-tag{
+  left:14px!important;bottom:12px!important;
+  background:rgba(255,250,246,.94)!important;color:#632642!important;
+  border:1px solid rgba(190,151,91,.42)!important;
+  box-shadow:0 5px 16px rgba(50,20,35,.10)!important;
+  backdrop-filter:blur(8px)!important;
+}
+#loginGate .login-brand img{
+  animation:rl33LogoFloat 5s ease-in-out infinite;
+  box-shadow:0 0 0 7px rgba(207,171,111,.13),0 12px 28px rgba(84,32,58,.15)!important;
+}
+#loginGate .tabs{box-shadow:0 7px 20px rgba(76,35,54,.055)!important}
+#loginGate .tabs button{transition:transform .22s ease,box-shadow .22s ease,background .22s ease!important}
+#loginGate .tabs button:hover{transform:translateY(-1px)}
+#loginGate .field{
+  transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease!important;
+}
+#loginGate .field:focus{box-shadow:0 0 0 4px rgba(190,151,91,.13)!important;transform:translateY(-1px)}
+#loginGate #loginForm .btn.primary{
+  position:relative;overflow:hidden;
+  background:linear-gradient(105deg,#102d50 0%,#1c4774 48%,#102d50 100%)!important;
+  background-size:200% 100%!important;
+  border:1px solid rgba(206,174,113,.85)!important;
+  box-shadow:0 10px 22px rgba(16,45,80,.20),inset 0 1px rgba(255,255,255,.18)!important;
+  letter-spacing:.045em;transition:transform .2s ease,box-shadow .2s ease,background-position .5s ease!important;
+}
+#loginGate #loginForm .btn.primary:hover{
+  transform:translateY(-2px);background-position:100% 0!important;
+  box-shadow:0 14px 28px rgba(16,45,80,.25),0 0 0 4px rgba(206,174,113,.12)!important;
+}
+#loginGate #loginForm .btn.primary:active{transform:translateY(0) scale(.99)}
+#loginGate .login-footer{border-top:1px solid rgba(190,151,91,.24);padding-top:15px}
+@keyframes rl33LoginRise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes rl33PosterReveal{from{opacity:.45;transform:scale(1.035)}to{opacity:1;transform:scale(1)}}
+@keyframes rl33LogoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media(max-width:600px){
+  #loginGate.login{padding:14px 10px!important}
+  #loginGate .login-card{border-radius:24px!important;padding:19px 16px!important}
+  #loginGate .rl-login-art{height:clamp(118px,31vw,160px)!important;margin-bottom:15px!important}
+  #loginGate .rl-login-art-tag{font-size:8px!important;letter-spacing:.10em!important;left:9px!important;bottom:8px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #loginGate .login-card,#loginGate .rl-login-art .rl33-login-poster,#loginGate .login-brand img{animation:none!important}
+  #loginGate *,#loginGate *:before,#loginGate *:after{scroll-behavior:auto!important;transition:none!important}
+}
+
+/* --- rl33-royal-princess-final-2026 --- */
+
+/* RL-33 Royal Princess Edition: login-only presentation layer. */
+#loginGate.login{
+  position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;
+  display:grid;place-items:center;padding:clamp(12px,2.5vw,30px);
+  background:
+    radial-gradient(ellipse at 8% 10%,rgba(255,222,232,.88),transparent 32%),
+    radial-gradient(ellipse at 94% 82%,rgba(239,190,211,.62),transparent 34%),
+    radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.96),transparent 48%),
+    linear-gradient(135deg,#fffaf6 0%,#f9e9ef 52%,#fff7f0 100%)!important;
+  isolation:isolate;
+}
+#loginGate.login:before,#loginGate.login:after{
+  content:"✧  ·  ✿  ·  ✧";position:fixed;z-index:-1;pointer-events:none;
+  color:rgba(190,139,157,.25);font:clamp(18px,3vw,32px) Georgia,serif;
+  letter-spacing:.7em;animation:rl33PetalDrift 13s ease-in-out infinite alternate;
+}
+#loginGate.login:before{top:8%;left:2%;transform:rotate(-18deg)}
+#loginGate.login:after{right:1%;bottom:9%;transform:rotate(15deg);animation-delay:-6s}
+#loginGate .login-card{
+  width:min(620px,100%);max-height:none;overflow:visible;
+  padding:clamp(20px,3.2vw,34px);
+  border:1px solid rgba(190,151,91,.62)!important;border-radius:30px!important;
+  background:linear-gradient(155deg,rgba(255,255,252,.98),rgba(255,248,247,.97))!important;
+  box-shadow:0 28px 85px rgba(92,39,62,.17),0 0 0 7px rgba(207,171,111,.09),inset 0 0 0 1px #fff!important;
+  animation:rl33RoyalEnter .75s cubic-bezier(.2,.75,.25,1) both;
+}
+#loginGate .rl-login-art{
+  width:100%;height:auto!important;aspect-ratio:2.55/1;min-height:0!important;
+  margin:0 0 20px!important;padding:0!important;overflow:hidden!important;
+  border:1px solid rgba(190,151,91,.58)!important;border-radius:22px!important;
+  background:#f9e7ee!important;box-shadow:0 12px 28px rgba(91,38,64,.12),inset 0 0 0 3px rgba(255,255,255,.48)!important;
+}
+#loginGate .rl-login-art .rl33-login-poster{
+  display:block!important;width:100%!important;height:100%!important;min-height:0!important;
+  object-fit:contain!important;object-position:center center!important;
+  border:0!important;border-radius:inherit!important;background:#f9e7ee;
+  animation:rl33PosterArrive 1s ease both;transition:transform .65s ease,filter .5s ease!important;
+}
+#loginGate .rl-login-art:hover .rl33-login-poster{transform:scale(1.012);filter:saturate(1.04)}
+#loginGate .login-brand{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:8px!important;text-align:center!important;
+  padding:4px 4px 10px!important;margin:0!important;
+}
+#loginGate .login-brand img{
+  display:block;width:88px!important;height:88px!important;flex:none!important;
+  object-fit:contain!important;margin:0 auto 5px!important;padding:5px!important;
+  border-radius:50%!important;background:#fffaf5!important;
+  border:2px solid #d7b875!important;
+  box-shadow:0 0 0 6px rgba(207,171,111,.15),0 10px 26px rgba(84,32,58,.14)!important;
+  animation:rl33SealFloat 5s ease-in-out infinite;
+}
+#loginGate .login-anniversary{order:2;color:#97714a!important;font-size:9px!important;font-weight:900!important;letter-spacing:.16em!important;text-align:center!important;line-height:1.6}
+#loginGate .login-brand h1{
+  order:3;margin:4px 0 0!important;color:#193653!important;
+  font-family:Cinzel,Georgia,serif!important;font-size:clamp(32px,5vw,43px)!important;
+  font-weight:700!important;letter-spacing:.035em!important;line-height:1.15!important;
+}
+#loginGate .login-brand h1 span{color:#8a3f60!important}
+#loginGate .login-brand-subtitle{
+  order:4;color:#9a7180!important;font-size:9px!important;font-weight:900!important;
+  letter-spacing:.2em!important;text-align:center!important;
+}
+#loginGate .rl33-login-clock{
+  width:100%!important;max-width:100%!important;margin:15px auto 8px!important;
+  display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;
+  align-items:center;justify-items:center;gap:2px 12px!important;
+  padding:11px 16px!important;border:1px solid rgba(190,151,91,.45)!important;
+  border-radius:15px!important;background:linear-gradient(110deg,#fff9f5,#fff0f3)!important;
+  color:#56233e!important;box-shadow:0 5px 17px rgba(83,37,58,.07)!important;
+}
+#loginGate .rl33-login-clock .rl33-clock-date{grid-column:1;grid-row:1;font-size:11px!important;font-weight:800!important;letter-spacing:.04em;white-space:nowrap}
+#loginGate .rl33-login-clock .rl33-clock-time{grid-column:2;grid-row:1;font-size:18px!important;font-weight:900!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+#loginGate .rl33-login-clock small{grid-column:1/-1;grid-row:2;font-size:8px!important;font-weight:900!important;letter-spacing:.17em!important;color:#9b7584!important}
+#loginGate .login-role-welcome{padding:18px 8px 12px!important;text-align:center!important}
+#loginGate .login-role-kicker{color:#a47a43!important;font-size:9px!important;font-weight:900!important;letter-spacing:.2em!important}
+#loginGate .login-role-welcome h2{color:#51213a!important;font-family:"Cormorant Garamond",Georgia,serif!important;font-size:clamp(29px,4.5vw,36px)!important;font-weight:700!important;margin:5px 0!important}
+#loginGate .login-role-welcome p{color:#82717c!important;font-size:13px!important;line-height:1.6!important;max-width:440px!important}
+#loginGate .tabs{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:7px!important;margin:13px 0 20px!important;padding:6px!important;
+  border:1px solid #ecd9df!important;border-radius:17px!important;
+  background:linear-gradient(120deg,#f8edf0,#f4e6ec)!important;
+  box-shadow:0 7px 20px rgba(76,35,54,.055)!important;
+}
+#loginGate .tabs button{min-width:0;min-height:47px;padding:10px 6px!important;border:1px solid rgba(220,194,204,.55)!important;border-radius:12px!important;background:#fffdfd!important;color:#6e4057!important;font-weight:800!important;transition:transform .2s ease,box-shadow .2s ease,background .2s ease!important}
+#loginGate .tabs button.active{background:linear-gradient(125deg,#6d2346,#a54f70)!important;border-color:#d6b16d!important;color:#fff!important;box-shadow:0 7px 17px rgba(112,43,76,.2)!important}
+#loginGate .tabs button:hover{transform:translateY(-1px)}
+#loginGate #loginForm label{display:block;margin:11px 0 6px!important;color:#79566a!important;font-size:10px!important;font-weight:900!important;letter-spacing:.1em!important;text-transform:uppercase}
+#loginGate #loginForm .field{min-height:49px!important;padding:12px 15px!important;border:1px solid #e4cfd7!important;border-radius:13px!important;background:rgba(255,255,255,.92)!important;color:#45283a!important;outline:none!important;box-shadow:inset 0 1px 2px rgba(80,35,55,.025)!important}
+#loginGate #loginForm .field:focus{border-color:#c69a61!important;box-shadow:0 0 0 4px rgba(190,151,91,.13)!important;transform:translateY(-1px)}
+#loginGate .login-password-wrap{position:relative}
+#loginGate .login-password-wrap .field{padding-right:76px!important}
+#loginGate .password-toggle{right:8px!important;top:50%!important;transform:translateY(-50%);border:0!important;border-radius:8px!important;background:#f8edf1!important;color:#8b4c67!important;font-size:11px!important;font-weight:800!important;padding:7px 10px!important}
+#loginGate #loginForm .btn.primary{
+  min-height:54px!important;margin-top:19px!important;border:1px solid #d9b978!important;
+  border-radius:15px!important;color:#fff!important;
+  background:linear-gradient(110deg,#702543 0%,#a54b6c 52%,#65203f 100%)!important;
+  box-shadow:0 10px 23px rgba(112,43,76,.2),inset 0 1px rgba(255,255,255,.22)!important;
+  font-family:"Cormorant Garamond",Georgia,serif!important;font-size:20px!important;font-weight:700!important;
+  letter-spacing:.04em!important;transition:transform .2s ease,box-shadow .2s ease!important;
+}
+#loginGate #loginForm .btn.primary:hover{transform:translateY(-2px);box-shadow:0 14px 27px rgba(112,43,76,.25),0 0 0 4px rgba(206,174,113,.12)!important}
+#loginGate #loginForm .btn.primary:active{transform:translateY(0) scale(.99)}
+#loginGate .login-back-link{display:inline-block;margin-top:15px!important;color:#89536a!important;text-underline-offset:4px}
+#loginGate .login-footer{margin-top:20px!important;padding-top:14px!important;border-top:1px solid rgba(190,151,91,.28)!important;color:#9b8790!important;font-size:8px!important;font-weight:900!important;letter-spacing:.15em!important;text-align:center!important}
+@keyframes rl33RoyalEnter{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes rl33PosterArrive{from{opacity:.55;transform:scale(1.02)}to{opacity:1;transform:scale(1)}}
+@keyframes rl33SealFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes rl33PetalDrift{from{translate:0 0;opacity:.45}to{translate:10px 16px;opacity:.85}}
+@media(max-width:600px){
+  #loginGate.login{place-items:start center;padding:12px 9px!important}
+  #loginGate .login-card{width:100%;padding:17px 15px 18px!important;border-radius:23px!important;margin:0 auto}
+  #loginGate .rl-login-art{aspect-ratio:2.25/1;margin-bottom:15px!important;border-radius:16px!important}
+  #loginGate .login-brand img{width:72px!important;height:72px!important}
+  #loginGate .login-anniversary{font-size:8px!important;letter-spacing:.09em!important}
+  #loginGate .rl33-login-clock{padding:10px 8px!important;gap:2px 5px!important}
+  #loginGate .rl33-login-clock .rl33-clock-date{font-size:9px!important}
+  #loginGate .rl33-login-clock .rl33-clock-time{font-size:15px!important}
+  #loginGate .rl33-login-clock small{font-size:7px!important}
+  #loginGate .login-role-welcome{padding:14px 3px 10px!important}
+  #loginGate .login-role-welcome p{font-size:12px!important}
+  #loginGate .tabs{margin:11px 0 16px!important;gap:5px!important}
+  #loginGate .tabs button{min-height:43px!important;font-size:12px!important}
+  #loginGate .login-footer{font-size:7px!important;letter-spacing:.1em!important}
+}
+@media(max-height:760px) and (min-width:601px){#loginGate.login{place-items:start center}#loginGate .login-card{margin:10px auto}}
+@media(prefers-reduced-motion:reduce){#loginGate *,#loginGate *:before,#loginGate *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

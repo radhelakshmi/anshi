@@ -1,0 +1,32 @@
+/* --- rl33-login-cards-20261223 --- */
+
+@media screen{
+ html body #loginGate#loginGate#loginGate .login-card{display:flex!important;flex-direction:column;gap:16px!important}
+ html body #loginGate#loginGate#loginGate .login-card>:is(.login-brand,.login-role-welcome,.tabs,.pr-card,.login-footer,.rl33-login-clock){width:100%!important;max-width:100%!important;margin:0!important;border-radius:22px!important;box-shadow:0 10px 28px #6b1f431a!important}
+ html body #loginGate#loginGate#loginGate .login-card>:is(.login-brand,.login-role-welcome,.tabs,.pr-card,.login-footer){border:1px solid #d9b56c!important;background:#fffdf9!important}
+ /* Date, time and journey day in one burgundy-rose card */
+ html body #loginGate#loginGate#loginGate .login-card>.rl33-login-clock{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;height:auto!important;padding:18px 14px!important;border:1px solid #e8c57e!important;background:linear-gradient(135deg,#5c1634,#8e2f55 52%,#b75c78)!important}
+ html body #loginGate#loginGate#loginGate .rl33-login-clock :is(span,strong,small,div){background:none!important;border:0!important;box-shadow:none!important;min-height:0!important;height:auto!important;width:auto!important;padding:0!important;margin:0!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-align:center}
+ html body #loginGate#loginGate#loginGate .rl33-login-clock .rl33-clock-date{font-size:14px!important;letter-spacing:.06em}
+ html body #loginGate#loginGate#loginGate .rl33-login-clock .rl33-clock-time{font-size:clamp(30px,8vw,42px)!important;line-height:1.15!important;font-variant-numeric:tabular-nums}
+ html body #loginGate#loginGate#loginGate .rl33-login-clock small{font-size:10px!important;letter-spacing:.2em}
+ html body #loginGate#loginGate#loginGate .rl33-login-clock .rl-live{display:flex!important;align-items:center;justify-content:center;gap:7px;margin-top:6px!important;padding:7px 16px!important;border:1px solid #ffffff55!important;border-radius:30px;background:#ffffff1c!important;font-size:12px}
+ html body #loginGate#loginGate#loginGate .login-card>.tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;padding:12px!important;height:auto!important}
+ html body #loginGate#loginGate#loginGate .tabs>button{min-width:0!important;min-height:0!important;height:auto!important;padding:14px 6px!important;margin:0!important;border-radius:16px!important;transform:none!important}
+ html body #loginGate#loginGate#loginGate .tabs>button.active{background:linear-gradient(145deg,#5c1634,#96385e)!important;border:2px solid #e8c57e!important;outline:0!important}
+ html body #loginGate#loginGate#loginGate .tabs>button.active :is(.pr-name,.pr-msg){color:#fff!important;-webkit-text-fill-color:#fff!important}
+ html body #loginGate#loginGate#loginGate .pr-card{padding:22px!important;height:auto!important}
+ html body #loginGate#loginGate#loginGate .login-role-welcome{min-height:0!important;height:auto!important;padding:20px 16px!important}
+ html body #loginGate#loginGate#loginGate .pr-row{display:flex!important;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:14px}
+ html body #loginGate#loginGate#loginGate .pr-row label{display:inline-flex!important;align-items:center;gap:8px;margin:0!important}
+ html body #loginGate#loginGate#loginGate #prRemember{width:18px!important;height:18px!important;min-height:0!important;margin:0!important;padding:0!important;box-shadow:none!important;outline-offset:2px;accent-color:#8e2f55}
+ html body #loginGate#loginGate#loginGate .login-back-link{display:block;text-align:center}
+ html body #loginGate#loginGate#loginGate .login-footer{padding:18px!important;text-align:center}
+}
+@media screen and (max-width:520px){
+ html body #loginGate#loginGate#loginGate .tabs{gap:7px!important;padding:9px!important}
+ html body #loginGate#loginGate#loginGate .tabs .pr-face{width:52px!important;height:52px!important;min-height:0!important;font-size:26px!important;margin:0 auto!important}
+ html body #loginGate#loginGate#loginGate .tabs .pr-name{font-size:15px!important}
+ html body #loginGate#loginGate#loginGate .tabs .pr-msg{display:none!important}
+ html body #loginGate#loginGate#loginGate .pr-card{padding:16px!important}
+}
