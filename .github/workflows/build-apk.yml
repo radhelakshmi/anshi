@@ -397,6 +397,7 @@ jobs:
 
       - name: Bundle website for offline use
         run: |
+          sudo apt-get update && sudo apt-get install -y imagemagick webp
           mkdir -p app/src/main/assets/site
           cp -r ./*.html ./*.css assets app/src/main/assets/site/
           find app/src/main/assets/site/assets -name '*.png' -o -name '*.webp' | while read -r f; do
