@@ -56,10 +56,3 @@ document.getElementById("helpForm").addEventListener("submit",e=>{
  location.href=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
 });
 
-document.getElementById("hamburger").onclick=()=>{
- const n=document.getElementById("nav");
- n.style.display=n.style.display==="flex"?"none":"flex";
- n.style.position="absolute";n.style.top="80px";n.style.left="0";n.style.right="0";
- n.style.background="#fff";n.style.padding="18px";n.style.flexDirection="column";
- n.style.borderBottom="1px solid #e4e8ee";
-};

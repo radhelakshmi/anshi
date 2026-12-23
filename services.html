@@ -582,6 +582,10 @@ footer{
 }
 </style>
 
+<style>
+.brand img{width:66px!important;height:66px!important;flex:none}.brand b{font-size:1.9rem!important}.brand small{font-size:.66rem!important}
+#servicesGrid *:has(>.price),#servicesGrid *:has(>.service-price){display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:14px!important}
+@media(max-width:620px){.brand img{width:52px!important;height:52px!important}.brand b{font-size:1.4rem!important}.brand small{font-size:.5rem!important}}</style>
 </head>
 
 <body>
@@ -815,6 +819,11 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
+</script>
+<script>
+(()=>{const g=document.getElementById('servicesGrid');if(!g)return;
+const fix=()=>g.querySelectorAll('*').forEach(e=>{if(!e.children.length&&e.textContent.trim().startsWith('₹'))e.parentElement.style.cssText+=';display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px'});
+new MutationObserver(fix).observe(g,{childList:true,subtree:true});fix()})();
 </script>
 </body>
 </html>
