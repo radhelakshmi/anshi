@@ -7,8 +7,14 @@ const css=`#stBtn{position:fixed;right:14px;bottom:calc(84px + env(safe-area-ins
 #stLog{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
 .stM{max-width:82%;padding:9px 12px;border-radius:14px;background:#fff;overflow-wrap:anywhere;align-self:flex-start;line-height:1.45;flex:none}.stM.me{white-space:pre-wrap}.stM.wide{max-width:100%;width:100%;padding:8px}.stM h4{margin:10px 0 4px;color:#641d38;font-size:15px}.stM h4:first-child{margin-top:0}.stM ul{margin:2px 0;padding-left:20px}.stQ{background:#fff3e2;border-left:3px solid #c98a2b;border-radius:6px;padding:5px 8px;margin:5px 0}.stT{overflow-x:auto;margin:4px 0}.stT table{border-collapse:collapse;width:100%;font-size:13px}.stT th{background:#4b1838;color:#fff;text-align:left;padding:5px 6px;text-transform:none;letter-spacing:0;font-size:12px}.stT td{border-bottom:1px solid #87345622;padding:5px 6px;overflow-wrap:normal}.stT table{min-width:0!important}.stT th,.stT td{min-width:0!important;white-space:normal!important;padding:5px 4px!important;font-size:12px!important;overflow-wrap:break-word;word-break:normal}.stM.me{align-self:flex-end;background:#f6cfdc}
 #stChips{display:flex;gap:6px;overflow-x:auto;padding:6px 10px}
+.stO{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.stO button{border:1px solid #87345655;border-radius:18px;padding:8px 12px;background:#fdf0f4;color:#4b1838}
 #stForm{display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}#stForm input{flex:1;min-width:0;border:0;border-radius:22px;padding:12px 15px}#stForm button{border:0;border-radius:22px;padding:0 18px;background:#873456;color:#fff}`;
-document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
+document.head.insertAdjacentHTML('beforeend','<style>'+css+`
+#stPage{background:#fbf7f8}#stLog,#stChips,#stForm{width:100%;max-width:780px;margin:0 auto;box-sizing:border-box}
+#stLog{gap:14px;padding:16px 12px}.stM{border-radius:4px 18px 18px 18px;box-shadow:0 2px 10px #4b183812}.stM.me{align-self:flex-end;background:#873456;color:#fff;border-radius:18px 4px 18px 18px}
+#stHead b::after{content:' · aapki study assistant';font-weight:400;font-size:13px;opacity:.8}
+#stForm input{border:1px solid #87345640!important;box-shadow:0 4px 16px #4b183818;background:#fff;color:#2b1520}.stDot{font-style:italic;opacity:.7}
+</style>`);
 document.body.insertAdjacentHTML('beforeend','<button id="stBtn" hidden>💬 Talk to Shree</button><div id="stPage" hidden><div id="stHead"><b>🌸 Shree</b><button id="stX">✕ Band karein</button></div><div id="stLog" aria-live="polite"></div><div id="stChips"></div><form id="stForm"><input id="stIn" placeholder="Shree se baat karo…" autocomplete="off" maxlength="600"><button>Bhejo</button></form></div>');
 const q=id=>document.getElementById(id), shown=id=>q(id)&&!q(id).classList.contains('hidden');
 const role=()=>shown('memberPortal')?'member':shown('studentPortal')?'student':shown('adminApp')?'admin':'';
@@ -24,6 +30,7 @@ function render(d,text){
   tb=null;
   if(line.startsWith('- ')){if(!ul){ul=el('ul');d.appendChild(ul)}ul.appendChild(el('li',line.slice(2)));return}
   ul=null;
+  if(line.startsWith('? ')){const w=el('div',null,'stO');line.slice(2).split(' | ').forEach(o=>{const b=el('button',o);b.type='button';b.onclick=()=>[...q('stChips').children].find(c=>c.textContent===o)?.click();w.appendChild(b)});d.appendChild(w);return}
   if(line.startsWith('# '))d.appendChild(el('h4',line.slice(2)));
   else if(line.startsWith('> '))d.appendChild(el('div',line.slice(2),'stQ'));
   else d.appendChild(el('div',line||'\u00a0'));
@@ -57,7 +64,8 @@ const {day,dt,sd,hm,sum}=RL;
 let members=[],picked='';
 const mid=()=>role()==='member'?currentMember:picked;
 const nameOf=id=>members.find(m=>m.id===id)?.full_name||'';
-async function name(){if(role()==='admin')return 'Captain ji';if(role()!=='member')return 'Mere Priy';const m=await get(sb.from('members').select('full_name').eq('id',currentMember).maybeSingle());return m?.full_name?.split(' ')[0]||'Mere Priy';}
+async function me(){const p=await get(sb.from('profiles').select('student_id').eq('id',uid).maybeSingle());return p?.student_id?await get(sb.from('students').select('*').eq('id',p.student_id).maybeSingle()):null}
+async function name(){if(role()==='admin')return 'Captain ji';if(role()==='student'){const s=await me();return s?.full_name?.split(' ')[0]||'dost'}if(role()!=='member')return 'Mere Priy';const m=await get(sb.from('members').select('full_name').eq('id',currentMember).maybeSingle());return m?.full_name?.split(' ')[0]||'Mere Priy';}
 const clean=v=>String(v??'-').replace(/[|\n]+/g,' ').trim();
 const T=(head,rows)=>[head,...rows].map(r=>'| '+r.map(clean).join(' | ')+' |').join('\n');
 const L=a=>a.map(x=>'- '+clean(x)).join('\n');
@@ -114,12 +122,39 @@ async function team(){
  const sorted=rows.sort((a,b)=>b.rating-a.rating), help=rows.filter(x=>x.weak.length);
  return J('# 👥 Team ka aaj',T(['Member','Target','Padhai','Score 7d','Report','Rating'],sorted.map(x=>[x.name,`${x.todayT.length-x.pending.length}/${x.todayT.length}`,hm(x.study),f1(x.score),x.reportToday?.status||'Nahi',x.rating.toFixed(1)])),`> ${review} report review ke liye pending`,help.length?'# Jinhe dhyan chahiye\n'+L(help.map(x=>`${x.name}: ${x.weak.slice(0,2).join('; ')}`)):'','> Kisi member ka naam likho to uski detail dunga.');
 }
-async function student(){
- const [a,t]=await Promise.all([get(sb.from('attendance').select('status')),get(sb.from('test_marks').select('test_name,marks_obtained,total_marks,test_date').order('test_date',{ascending:false}).limit(10))]);
- if(!a||!t)return sorry;
- return (window.rlFeeText?'⚠️ '+window.rlFeeText+'\n':'')+`Attendance: ${a.filter(x=>x.status==='Present').length}/${a.length} din present\n`+(t.length?t.map(x=>`📘 ${x.test_name}: ${x.marks_obtained}/${x.total_marks} (${dt(x.test_date)})`).join('\n'):'Abhi koi test marks nahi hain');
+async function hello(){
+ const n=await name(),r=role(),p=RL.part();
+ const hi={am:`Good morning ${n}! ☀️ Uth gaye? Badhiya.`,noon:`Hello ${n}! 😊 Din kaisa ja raha hai?`,eve:`Good evening ${n}! 🌷 Thak gaye kya?`,night:`${n}, abhi tak jaag rahe ho? 🌙`}[p];
+ const opts=r==='member'?Object.keys(acts):r==='student'?SA.map(x=>x[0]).concat('❓ Website help'):[...q('stChips').children].map(c=>c.textContent);
+ return J(hi,'Batao, kya jaanna hai? Neeche se chuno ya seedha likh do.','? '+opts.join(' | '));
 }
-const acts={'📋 Puri report':full,'🎯 Targets':()=>run(V.targets),'⏳ Samay':()=>run(V.time),'💪 Kami/Strength':()=>run(V.strength),'📘 Marks':()=>run(V.marks),'⏱️ Padhai':()=>run(V.study),'📈 Progress':()=>run(V.progress),'🌙 Aaj ka review':()=>run(V.review),'📝 Reports':()=>run(V.reports),'📚 Date sheet':()=>run(V.exams),'📢 Notice':()=>run(news),'🚀 Mission/Goal':()=>run(V.goals)};
+function help(t=''){
+ const q=t.toLowerCase();
+ if(role()!=='member')return role()==='admin'?'Kisi member ka naam likho ya neeche se chuno. "Team haal" se sabka ek saath dikhega.':'"Mera update" dabao, attendance, marks aur fees ka haal mil jayega.';
+ const G=[[/report/,'Daily report','"Submit Daily Report" me details bharo, phir "Submit for Admin Review" dabao.'],[/holiday|chutti/,'Chutti','"Holiday Declaration" bharo aur Captain approval ke liye bhejo.'],[/target|timer/,'Targets','"🎯 Today\'s Targets" me apna target dekho aur wahi se padhai shuru karo.'],[/goal/,'Goal','"07.1 Personal Goal" me title aur date likh kar "Save Goal" dabao.'],[/exam|date/,'Exams','"Examination & Event Centre" me Board, School aur RL-33 ki dates hain.'],[/id ?card/,'ID card','"My Digital ID Card" kholo.'],[/progress|marks/,'Progress','"My Progress Reports" aur "07.3 Weekly Progress" dekho.']];
+ const hit=G.filter(g=>g[0].test(q));
+ return J('# ❓ Website kaise use karein',L((hit.length?hit:G).map(g=>`${g[1]}: ${g[2]}`)));
+}
+async function stu(k){
+ const s=await me();if(!s)return sorry;
+ const today_=day(0), mine=x=>(!x.student_id||x.student_id===s.id)&&(!x.class_name||x.class_name===s.class_name);
+ if(k==='hw'){const [h,d]=await Promise.all([get(sb.from('homework').select('*').order('assigned_date',{ascending:false}).limit(60)),get(sb.from('homework_submissions').select('*').eq('student_id',s.id))]);if(!h||!d)return sorry;
+  const open=h.filter(mine).filter(x=>{const y=d.find(z=>z.homework_id===x.id);return !y||y.status==='Returned'});
+  return open.length?J('# 📝 Baaki homework',T(['Subject','Kaam','Jama karna'],open.slice(0,8).map(x=>[x.subject,x.title,x.due_date?dt(x.due_date):'-'])),'> Ho jaye to "Homework" section me "Mark complete" dabana 👍'):'Koi homework baaki nahi. Shabash! 🌟'}
+ if(k==='fee'){const f=await get(sb.from('fee_payments').select('fee_month,amount').eq('student_id',s.id).order('fee_month',{ascending:false}).limit(6));if(!f)return sorry;
+  return J('# 💰 Fees',window.rlFeeText||'Abhi koi baaki fees nahi dikh rahi ✅',f.length?T(['Mahina','Jama'],f.map(x=>[x.fee_month,'₹'+x.amount])):'','> Poori detail "Fees" section me hai.')}
+ if(k==='exam'){const e=await get(sb.from('student_exams').select('*').gte('exam_date',today_).order('exam_date').limit(30));if(!e)return sorry;const l=e.filter(mine);
+  return l.length?J('# 🗓️ Aane wale exam',T(['Date','Subject','Exam'],l.map(x=>[dt(x.exam_date),x.subject,x.exam_name]))):'Abhi koi exam date nahi aayi 📘'}
+ if(k==='time'){const t=await get(sb.from('timetable').select('*'));if(!t)return sorry;const l=t.filter(mine);
+  return J('# ⏰ Timing',`Batch: ${s.batch_time||'abhi set nahi'}`,l.length?T(['Din','Time','Subject'],l.map(x=>[x.day,x.time_slot,x.subject])):'')}
+ const a=await get(sb.from('attendance').select('attendance_date,status').eq('student_id',s.id));if(!a)return sorry;
+ if(k==='att')return a.length?`📅 Aap ${a.length} me se ${a.filter(x=>x.status==='Present').length} din present rahe.`:'Abhi attendance darj nahi hui.';
+ const m=await get(sb.from('test_marks').select('test_name,marks_obtained,total_marks').eq('student_id',s.id).order('test_date',{ascending:false}).limit(10));if(!m)return sorry;
+ return m.length?J('# 📘 Test marks',T(['Test','Marks'],m.map(x=>[x.test_name,`${x.marks_obtained}/${x.total_marks}`]))):'Abhi koi test marks nahi aaye 📘';
+}
+const SA=[['📝 Homework','hw',/home ?work|kaam|hw/],['💰 Fees','fee',/fee|paisa/],['📅 Attendance','att',/attend|haazri|haziri|present/],['📘 Marks','marks',/mark|test|number|result/],['🗓️ Exam date','exam',/exam|date ?sheet|paper/],['⏰ Timing','time',/time|batch|class kab/]];
+const student=async()=>[await stu('hw'),await stu('att'),await stu('fee'),await stu('exam')].join('\n');
+const acts={'❓ Website help':()=>help(),'📚 Exams':()=>run(V.exams),'📝 Reports':()=>run(V.reports),'🚀 Goals':()=>run(V.goals),'🔴 Pending':()=>run(news),'📋 Puri report':full,'🎯 Targets':()=>run(V.targets),'⏳ Samay':()=>run(V.time),'💪 Kami/Strength':()=>run(V.strength),'📘 Marks':()=>run(V.marks),'⏱️ Padhai':()=>run(V.study),'📈 Progress':()=>run(V.progress),'🌙 Aaj ka review':()=>run(V.review),'📝 Reports':()=>run(V.reports),'📚 Date sheet':()=>run(V.exams),'📢 Notice':()=>run(news),'🚀 Mission/Goal':()=>run(V.goals)};
 const MONTHS=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 function askedDate(q){
  if(/parso/.test(q))return day(-2);
@@ -136,7 +171,10 @@ const INTENTS=[
 async function reply(t){
  if(diary){diary=false;if(!/\?|target|mark|report|exam|test|padh|time|samay|review/i.test(t))return 'Ye jaankar achha laga 🤗 Maine chat me sambhal liya.';}
  const q=t.toLowerCase(), r=role();
- if(r==='student')return student();
+ if(/^\W*(hi+|h[ae]llo+|hey+|namaste|good ?(morning|evening|night|afternoon)|radhe radhe|jai shree \w+)(\s+(shree|ji))?\W*$/.test(q))return hello();
+ if(/kaise ho\b/.test(q))return 'Main mast hoon 😄 Aap sunao, aaj kya dekhna hai?';
+ if(/website|help|madad|kaise (bhej|kar|dekh|bhar|use|chala|banau)/.test(q))return help(q);
+ if(r==='student'){const h=SA.find(x=>x[2].test(q));return h?stu(h[1]):hello()}
  if(r==='admin'){const m=members.find(m=>m.full_name.toLowerCase().split(' ').some(w=>w.length>2&&q.includes(w)));if(m){picked=m.id;chips();}else if(/sab|team|rank|member/.test(q)||!picked)return team();}
  if(/puri|poori|full|sab kuch|detail/.test(q))return full();
  const d=askedDate(q);if(d)return run(s=>V.date(s,d));
@@ -148,12 +186,13 @@ async function reply(t){
  if(/aaj|haal|today|kaisa/.test(q))return run(x=>J(V.targets(x),V.time(x)));
  return J('Ye main abhi samajh nahi paaya 🤗 Aise poochh sakte ho:',L(['"aaj kitna time bacha hai"','"meri kami aur strength batao"','"History ke marks"','"23 Dec ko kya hua"','"aaj ka review do"','"puri report"']));
 }
-function chip(k,fn){const b=document.createElement('button');b.type='button';b.textContent=k;b.onclick=async()=>{diary=false;await add(k,true);await add(await fn())};q('stChips').appendChild(b);return b}
+async function think(fn){const d=document.createElement('div');d.className='stM stDot';d.textContent='Shree likh rahi hai…';q('stLog').appendChild(d);q('stLog').scrollTop=1e9;try{const out=await fn();d.remove();if(out)await add(out)}catch(e){d.remove();await add(sorry)}}
+function chip(k,fn){const b=document.createElement('button');b.type='button';b.textContent=k;b.onclick=async()=>{diary=false;await add(k,true);await think(fn)};q('stChips').appendChild(b);return b}
 function chips(){
  q('stChips').textContent='';const r=role();
- if(r==='student')return chip('📊 Mera update',student);
- if(r==='admin'){chip('👥 Team haal',team);members.forEach(m=>{const b=chip((m.id===picked?'✓ ':'👤 ')+m.full_name,full);const run=b.onclick;b.onclick=()=>{picked=m.id;chips();run()}});if(!picked)return;}
- Object.entries(acts).forEach(([k,f])=>chip(k,f));
+ if(r==='student'){chip('❓ Website help',()=>help());SA.forEach(x=>chip(x[0],()=>stu(x[1])));return chip('📊 Mera update',student)}
+ if(r==='admin'){chip('👥 Team haal',team);chip('❓ Website help',()=>help());members.forEach(m=>{const b=chip((m.id===picked?'✓ ':'👤 ')+m.full_name,full);const run=b.onclick;b.onclick=()=>{picked=m.id;chips();run()}});if(!picked)return;}
+ Object.entries(acts).forEach(([k,f])=>{if(r!=='admin'||k!=='❓ Website help')chip(k,f)});
 }
 /* Chat kholte hi: har time-slot me pehli baar poori briefing, baad me ek line ka live haal */
 async function greet(){
@@ -161,8 +200,8 @@ async function greet(){
  localStorage.setItem(flag,today()+p);
  const n=await name();
  if(r==='admin'){if(first)await add(`Namaste ${n} 🤗\n`+await team());return}
- if(r==='student'){if(first)await add(`Namaste ${n} 🤗\n`+await student());return}
- if(first)return add(await run(s=>briefing(s,n)));
+ if(r==='student'){if(first)await add(await hello());return}
+ if(first)return add(p==='night'?await run(s=>briefing(s,n)):await hello());
  try{const s=await snap();await add(`> Abhi: ${s.todayT.length-s.pending.length}/${s.todayT.length} target, padhai ${hm(s.study)}, target me ${hm(s.need)} baaki, din me ${hm(s.available)} bache.`)}catch(e){}
 }
 /* Raat 9 ke baad chat khuli ho to review khud aa jata hai */
@@ -177,7 +216,7 @@ async function open(){
  chips();await greet();
 }
 q('stBtn').onclick=open;q('stX').onclick=()=>q('stPage').hidden=true;
-q('stForm').onsubmit=async e=>{e.preventDefault();const t=q('stIn').value.trim();if(!t)return;q('stIn').value='';await add(t,true);await add(await reply(t));};
+q('stForm').onsubmit=async e=>{e.preventDefault();const t=q('stIn').value.trim();if(!t)return;q('stIn').value='';await add(t,true);await think(()=>reply(t));};
 let since=Date.now();
 setInterval(()=>{const r=role();const x=q('stBtn');x.hidden=!r||!!document.querySelector('.drawer-open,.portal-drawer.open');if(!r){q('stPage').hidden=true;q('stLog').textContent='';history=[];uid='';since=Date.now();return}
  if(uid&&Date.now()-since>72e5&&!document.hidden){since=Date.now();add('2 ghante ho gaye, paani piya kya? 💧🤗');q('stBtn').textContent='💬 Shree ka message';}
