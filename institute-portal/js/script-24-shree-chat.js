@@ -213,7 +213,7 @@ async function nightReview(){
 async function open(){
  if(!await load())return;q('stPage').hidden=false;picked='';
  members=role()==='admin'?await get(sb.from('members').select('id,full_name').order('full_name'))||[]:[];
- chips();const who=q('stWho');if(who)who.textContent=role()==='admin'?'Captain ji ki sahayika':`${await name()} ${role()==='student'?'(Student)':'(Member)'} ki sahayika`;await greet();
+ chips();const who=q('stWho');if(who)who.textContent=role()==='admin'?'Captain, aapki ek pyari si sakhi':`${await name()}, ${role()==='student'?'aapki choti si friend':'aapka Execution aur Accountability Partner'}`;await greet();
 }
 q('stBtn').onclick=open;q('stX').onclick=()=>q('stPage').hidden=true;
 q('stForm').onsubmit=async e=>{e.preventDefault();const t=q('stIn').value.trim();if(!t)return;q('stIn').value='';await add(t,true);await think(()=>reply(t));};

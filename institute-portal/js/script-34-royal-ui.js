@@ -51,7 +51,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .stM th{background:#8b2a5c!important;color:#fff3d6!important}.stM td{background:#fffafc}
 .stM details{border:1px solid #d9a44177;border-radius:14px;margin:8px 0;padding:6px 10px;background:#fff}.stM summary{font-weight:800;color:#8b1e57;padding:5px 0}
 #stChips{flex-wrap:wrap;justify-content:center;max-height:28vh;overflow-y:auto!important}
-#stChips:not(.all) button:not(.main),.stO:not(.all) button:not(.main):not(.stMore){display:none}
+#stChips:not(.all) button:not(.stKey),.stO:not(.all) button:not(.stKey):not(.stMore){display:none}
 #stMore,.stMore{align-self:center;margin:2px auto;border:0!important;background:none!important;color:#8b1e57;font-weight:800;text-decoration:underline;padding:6px}
 #stForm{margin-bottom:8px!important;padding:8px!important;border:2px solid #d9a441;border-radius:32px;background:#fff;width:calc(100% - 20px)!important}
 #stForm input{border:0!important;box-shadow:none!important}#stForm button{background:linear-gradient(135deg,#c2477c,#7a1f52)!important}
@@ -63,15 +63,15 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #imBody button.gold,#imBody .wsSave{position:sticky;bottom:10px;z-index:5;width:100%;background:linear-gradient(135deg,#c2477c,#7a1f52)!important;border:1.5px solid #d9a441!important;color:#fff!important}
 </style>`);
 const MAIN=/Targets|Padhai|Marks|Aaj ka review|Homework|Fees|Attendance|Exam date|Team haal/;
-function mark(box){[...box.querySelectorAll(':scope>button:not(.stMore)')].forEach(b=>b.classList.toggle('main',MAIN.test(b.textContent)))}
+function mark(box){[...box.querySelectorAll(':scope>button:not(.stMore)')].forEach(b=>b.classList.toggle('stKey',MAIN.test(b.textContent)))}
 function toggle(box,b){const open=box.classList.toggle('all');b.textContent=open?'Kam dikhayein ▲':'Aur dekhein ▼'}
 function makeMore(box){const m=document.createElement('button');m.type='button';m.className='stMore';m.textContent='Aur dekhein ▼';m.onclick=()=>toggle(box,m);return m}
 const chips=$('stChips'),log=$('stLog');
 if(chips){const m=makeMore(chips);m.id='stMore';chips.after(m);new MutationObserver(()=>mark(chips)).observe(chips,{childList:true})}
 function dress(msg){
- msg.querySelectorAll('.stO').forEach(o=>{if(o.querySelector('.stMore'))return;mark(o);if(o.querySelector('.main'))o.appendChild(makeMore(o));else o.classList.add('all')});
+ msg.querySelectorAll('.stO').forEach(o=>{if(o.querySelector('.stMore'))return;mark(o);if(o.querySelector('.stKey'))o.appendChild(makeMore(o));else o.classList.add('all')});
  const heads=[...msg.querySelectorAll(':scope>h4')];if(heads.length<2)return;
- heads.forEach((h,i)=>{const d=document.createElement('details');d.open=!i;const s=document.createElement('summary');s.textContent=h.textContent;h.before(d);d.appendChild(s);h.remove();while(d.nextSibling&&d.nextSibling.tagName!=='H4'&&d.nextSibling.tagName!=='DETAILS')d.appendChild(d.nextSibling)});
+ let opened=false;heads.forEach(h=>{const d=document.createElement('details');const s=document.createElement('summary');s.textContent=h.textContent;h.before(d);d.appendChild(s);h.remove();while(d.nextSibling&&d.nextSibling.tagName!=='H4'&&d.nextSibling.tagName!=='DETAILS')d.appendChild(d.nextSibling);if(d.children.length<2)d.replaceWith(Object.assign(document.createElement('h4'),{textContent:s.textContent}));else if(!opened)d.open=opened=true});
 }
 if(log)new MutationObserver(l=>l.forEach(r=>r.addedNodes.forEach(n=>n.classList?.contains('stM')&&dress(n)))).observe(log,{childList:true});
 
