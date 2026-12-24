@@ -64,7 +64,7 @@ const {day,dt,sd,hm,sum}=RL;
 let members=[],picked='';
 const mid=()=>role()==='member'?currentMember:picked;
 const nameOf=id=>members.find(m=>m.id===id)?.full_name||'';
-async function me(){const p=await get(sb.from('profiles').select('student_id').eq('id',uid).maybeSingle());return p?.student_id?await get(sb.from('students').select('*').eq('id',p.student_id).maybeSingle()):null}
+async function me(){const p=await get(sb.from('profiles').select('student_id').eq('user_id',uid).maybeSingle());return p?.student_id?await get(sb.from('students').select('*').eq('id',p.student_id).maybeSingle()):null}
 async function name(){if(role()==='admin')return 'Captain ji';if(role()==='student'){const s=await me();return s?.full_name?.split(' ')[0]||'dost'}if(role()!=='member')return 'Mere Priy';const m=await get(sb.from('members').select('full_name').eq('id',currentMember).maybeSingle());return m?.full_name?.split(' ')[0]||'Mere Priy';}
 const clean=v=>String(v??'-').replace(/[|\n]+/g,' ').trim();
 const T=(head,rows)=>[head,...rows].map(r=>'| '+r.map(clean).join(' | ')+' |').join('\n');
@@ -213,7 +213,7 @@ async function nightReview(){
 async function open(){
  if(!await load())return;q('stPage').hidden=false;picked='';
  members=role()==='admin'?await get(sb.from('members').select('id,full_name').order('full_name'))||[]:[];
- chips();await greet();
+ chips();const who=q('stWho');if(who)who.textContent=role()==='admin'?'Captain ji ki sahayika':`${await name()} ${role()==='student'?'(Student)':'(Member)'} ki sahayika`;await greet();
 }
 q('stBtn').onclick=open;q('stX').onclick=()=>q('stPage').hidden=true;
 q('stForm').onsubmit=async e=>{e.preventDefault();const t=q('stIn').value.trim();if(!t)return;q('stIn').value='';await add(t,true);await think(()=>reply(t));};

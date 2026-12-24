@@ -53,7 +53,7 @@ function compute(raw,id){
  const mine=a=>a.filter(x=>String(x.member_id)===String(id));
  const t=today(), targets=mine(raw.targets).filter(x=>!cancelled(x)), sessions=mine(raw.sessions), reports=mine(raw.reports), tests=mine(raw.tests);
  const reportOn=d=>reports.find(x=>x.report_date===d);
- const studyOn=d=>{const m=sum(sessions.filter(x=>x.session_date===d).map(sessionMins));return m||+(reportOn(d)?.study_minutes||0)};
+ const studyOn=d=>{const r=reportOn(d);if(r&&['Submitted','Approved'].includes(r.status)&&r.study_minutes!=null)return +r.study_minutes;const m=sum(sessions.filter(x=>x.session_date===d).map(sessionMins));return m||+(r?.study_minutes||0)};
 
  const todayT=targets.filter(x=>x.target_date===t).sort((a,b)=>(a.sequence_no||0)-(b.sequence_no||0)).map(x=>{
   const s=sessions.filter(y=>String(y.target_id)===String(x.id));
