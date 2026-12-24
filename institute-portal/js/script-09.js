@@ -40,7 +40,7 @@
  function collectTargets(sessions=[]){
   return targetRows().map(t=>{
    const row=sessions.find(x=>String(x.target_id)===String(t.id));
-   const status=row?.status==='completed'?'completed':'pending';
+   const status=t.execution_status==='Completed'||(row?.status==='completed'&&elapsedSeconds(row)>=(Number(t.planned_minutes)||Infinity)*48)?'completed':'pending';
    const el=[...document.querySelectorAll('#rlDailyTargetRows .rl-daily-target-item')].find(x=>String(x.dataset.targetId)===String(t.id));
    return {target_id:String(t.id),title:t.title,status,reason:el?.querySelector('.rl-target-reason')?.value?.trim()||'',actual_study_seconds:row?elapsedSeconds(row):0,planned_minutes:Number(t.planned_minutes)||0,session_status:row?.status||'not_started'};
   });
