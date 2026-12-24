@@ -15,7 +15,8 @@
       summary.append(title,arrow);
       if(desc){const copy=document.createElement('small');copy.textContent=desc.textContent;summary.append(copy);}
       const body=document.createElement('div');body.className='rl33-pi-accordion-body';
-      Array.from(card.children).forEach(node=>{if(node!==heading&&node!==desc)body.append(node);});
+      heading.hidden=true;body.append(heading);
+      Array.from(card.children).forEach(node=>{if(node!==desc)body.append(node);});
       details.append(summary,body);card.replaceWith(details);
       details.addEventListener('toggle',()=>{arrow.textContent=details.open?'−':'＋';});
     });

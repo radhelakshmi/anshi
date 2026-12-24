@@ -36,7 +36,7 @@
       const n=Number(raw);if(Number.isFinite(n)&&raw!==''){const c=scoreColour(Math.max(0,Math.min(100,n)));if(el.style.getPropertyValue('--rl33-score-colour')!==c)el.style.setProperty('--rl33-score-colour',c);}
     });
   }
-  function refresh(){decoratePiCards();decorateProgressCards();colourBars();}
+  function refresh(){/* PI cards: script-18 ka accordion kaafi hai */decorateProgressCards();colourBars();}
   refresh();
   const observer=new MutationObserver(()=>refresh());observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['style','aria-valuenow','data-progress','data-percent']});
   document.addEventListener('click',()=>setTimeout(colourBars,80),true);

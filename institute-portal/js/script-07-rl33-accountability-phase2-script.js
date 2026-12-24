@@ -94,15 +94,16 @@
  function resolveLiveTarget(referenceKey,title,message,targets){
   const key=String(referenceKey??'').trim();
   const text=[title||'',message||''].join(' ').toLowerCase();
-  if(key){const byId=(targets||[]).find(t=>String(t.id)===key);if(byId)return byId;}
+  if(key){const k=key.replace(/^target:/,'');const byId=(targets||[]).find(t=>String(t.id)===k);if(byId)return byId;if(/^target:/.test(key))return null;}
   return (targets||[]).find(t=>t.title&&text.includes(String(t.title).toLowerCase()))||null;
  }
  function renderMemberNotices(){
   const host=$p('rl33SystemNoticeList');if(!host)return;
   const liveTargets=(D&&D.targets)||[];
-  const visible=(noticeRows||[]).filter(n=>{const target=resolveLiveTarget(n.reference_key,n.title,n.message,liveTargets);return !(target&&target.execution_status==='Completed'&&/incomplete target|target incomplete|not marked.*complete/i.test(`${n.notice_type||''} ${n.title||''} ${n.message||''}`));});
+  const reported=new Set(((D&&D.reports)||[]).filter(r=>['Submitted','Approved'].includes(r.status)).map(r=>r.report_date));
+   const visible=(noticeRows||[]).filter(n=>{if(/report/i.test(n.notice_type||'')&&reported.has(n.reference_date))return false;const target=resolveLiveTarget(n.reference_key,n.title,n.message,liveTargets);return !(target&&target.execution_status==='Completed'&&/incomplete target|target incomplete|not marked.*complete/i.test(`${n.notice_type||''} ${n.title||''} ${n.message||''}`));});
    // Target execution is shown only in the Progress & Improvement Board.
-   const noticeHtml=visible.length?visible.map(n=>{const message=String(n.message||'');const preview=message.length>260?message.slice(0,260).trimEnd()+'…':message;return `<article class="rl33-p2-notice ${n.is_read?'':'unread'}"><div class="rl33-p2-alert-top"><b>${escP(n.title||'System Notice')}</b><span class="rl33-p2-chip">${n.is_read?'READ':'UNREAD'}</span></div><p class="rl33-notice-preview">${escP(preview)}</p><div class="rl33-p2-meta"><span>${escP(noticeTypeLabel(n.notice_type))}</span><span>${escP(n.reference_date||n.created_at?.slice(0,10)||'Date unavailable')}</span></div><div class="rl33-p2-actions"><button type="button" class="btn light" data-open-member-notice="${escP(n.id)}">Read More</button>${n.is_read?'':`<button type="button" class="btn light" data-system-read="${escP(n.id)}">Mark as Read</button>`}</div></article>`}).join(''):'<div class="rl33-p2-empty">No active system notices. Notices linked to targets already marked Completed are hidden from this active list.</div>';
+   const noticeHtml=visible.length?visible.map(n=>{const message=String(n.message||'');const preview=message.length>260?message.slice(0,260).trimEnd()+'…':message;return `<article class="rl33-p2-notice ${n.is_read?'':'unread'}"><div class="rl33-p2-alert-top"><b>${escP(n.title||'System Notice')}</b><span class="rl33-p2-chip">${n.is_read?'READ':'UNREAD'}</span></div><p class="rl33-notice-preview">${escP(preview)}</p><div class="rl33-p2-meta"><span>${escP(noticeTypeLabel(n.notice_type))}</span><span>${escP(n.reference_date||n.created_at?.slice(0,10)||'Date unavailable')}</span></div><div class="rl33-p2-actions"><button type="button" class="btn light" data-open-member-notice="${escP(n.id)}">Read More</button>${n.is_read?'':`<button type="button" class="btn light" data-system-read="${escP(n.id)}">Mark as Read</button>`}</div></article>`}).join(''):'<div class="rl33-p2-empty">No active system notices. Jo kaam ho chuka hai uske notice yahan se apne aap hat jate hain.</div>';
    host.innerHTML=`<section class="rl33-notice-board-list"><div class="rl33-progress-subhead"><b>Official system notices</b><span>${visible.length} notice${visible.length===1?'':'s'}</span></div>${noticeHtml}</section>`;
    host.querySelectorAll('[data-system-read]').forEach(b=>b.addEventListener('click',()=>markNoticeRead(b.dataset.systemRead)));
    host.querySelectorAll('[data-open-member-notice]').forEach(b=>b.addEventListener('click',()=>openMemberNotice(b.dataset.openMemberNotice)));
@@ -156,7 +157,7 @@
   const host=$p('rl33AlertList');if(host)host.innerHTML='<div class="rl33-p2-empty">Loading alerts…</div>';
   try{await assertAdmin();
    const {data,error}=await sb.from('member_accountability_alerts').select('id,member_id,alert_type,title,message,reference_date,reference_key,status,created_at,reviewed_at').order('created_at',{ascending:false});
-   if(error)throw error;alertRows=data||[];
+   if(error)throw error;const rank={Open:0,Reviewed:1,Resolved:2};alertRows=(data||[]).sort((a,b)=>(rank[a.status]??0)-(rank[b.status]??0)||String(b.reference_date||'').localeCompare(String(a.reference_date||'')));
    const targetIds=[...new Set(alertRows.map(a=>String(a.reference_key||'').match(/^target:(\d+)$/)?.[1]).filter(Boolean))];
    accountabilityTargets=[];
    if(targetIds.length){const t=await sb.from('member_targets').select('id,title,execution_status,review_status,target_date').in('id',targetIds);if(t.error)throw t.error;accountabilityTargets=t.data||[];}
@@ -184,8 +185,8 @@
    const isCompletedTarget=liveTarget&&['completed','cancelled'].includes(String(liveTarget.execution_status||'').toLowerCase());
    const displayMessage=isCompletedTarget?`This target is now ${liveTarget.execution_status}. The earlier incomplete-target alert has been resolved${a.reviewed_at?' on '+new Date(a.reviewed_at).toLocaleString('en-IN'):''}.`:(a.message||'');
    return `<article class="rl33-p2-alert"><div class="rl33-p2-alert-top"><span class="rl33-p2-chip">${escP(alertTypeLabel(a.alert_type))}</span><span class="rl33-p2-chip ${st.toLowerCase()}">${escP(st)}</span></div>
-    <h4>${escP(a.title||alertTypeLabel(a.alert_type))}</h4><div class="rl33-p2-meta"><b>${escP(memberName(a.member_id))}</b><span>Member ID: ${escP(a.member_id)}</span><span>Reference: ${escP(a.reference_date||'—')}</span><span>Created: ${escP(a.created_at||'—')}</span></div>
-    <p>${escP(displayMessage)}</p><div class="rl33-p2-meta"><span>Reference key: ${escP(a.reference_key||'—')}</span>${liveTarget?`<span>Current target: ${escP(liveTarget.execution_status||'Unknown')} · Review: ${escP(liveTarget.review_status||'—')}</span>`:''}<span>Reviewed: ${escP(a.reviewed_at||'—')}</span></div>
+    <h4>${escP(a.title||alertTypeLabel(a.alert_type))}</h4><div class="rl33-p2-meta"><b>${escP(memberName(a.member_id))}</b><span>Member ID: ${escP(a.member_id)}</span><span>Reference: ${escP(a.reference_date||'—')}</span><span>Created: ${escP(a.created_at?new Date(a.created_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'}):'—')}</span></div>
+    <p>${escP(displayMessage)}</p><div class="rl33-p2-meta"><span>Reference key: ${escP(a.reference_key||'—')}</span>${liveTarget?`<span>Current target: ${escP(liveTarget.execution_status||'Unknown')} · Review: ${escP(liveTarget.review_status||'—')}</span>`:''}<span>Reviewed: ${escP(a.reviewed_at?new Date(a.reviewed_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'}):'—')}</span></div>
     <div class="rl33-p2-actions"><select aria-label="Update alert status" data-alert-status="${escP(a.id)}"><option ${st==='Open'?'selected':''}>Open</option><option ${st==='Reviewed'?'selected':''}>Reviewed</option><option ${st==='Resolved'?'selected':''}>Resolved</option></select><button type="button" class="btn light" data-save-alert="${escP(a.id)}">Save Status</button>${valid?`<button type="button" class="btn gold" data-wa-alert="${escP(a.id)}">Contact Member on WhatsApp</button>`:'<span class="rl33-p2-chip">WhatsApp contact unavailable — consent or number missing.</span>'}</div><div id="rl33AlertMsg-${escP(a.id)}" class="rl33-p2-message" role="status"></div></article>`;
   }).join(''):'<div class="rl33-p2-empty">No accountability alerts match these filters.</div>';
   host.querySelectorAll('[data-save-alert]').forEach(b=>b.addEventListener('click',()=>updateAlertStatus(b.dataset.saveAlert)));
