@@ -6,13 +6,16 @@
   let box=document.getElementById('rlCarry');
   if(!box){box=document.createElement('section');box.id='rlCarry';box.className='rl33-review-panel';host.appendChild(box);}
   const from=new Date(Date.now()-7*864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
-  const list=(D.targets||[]).filter(t=>String(t.member_id)===String(currentMember)&&t.target_date<day()&&t.target_date>=from&&!['Completed','Cancelled'].includes(t.execution_status));
+  const list=(D.targets||[]).filter(t=>String(t.member_id)===String(currentMember)&&t.target_date<day()&&t.target_date>=from&&t.execution_status!=='Cancelled');
   if(!list.length){box.innerHTML='';return;}
   const {data,error}=await sb.from('member_study_sessions').select('target_id,started_at,ended_at,paused_seconds').eq('member_id',currentMember).eq('status','completed').in('target_id',list.map(t=>String(t.id)));
   if(error){box.textContent='Carry-forward load nahi hua: '+error.message;return;}
-  box.innerHTML='<h3>Carry Forward Targets</h3>'+list.map(t=>{
-   const spent=(data||[]).filter(s=>s.target_id===String(t.id)).reduce((a,s)=>a+Math.max(0,(new Date(s.ended_at)-new Date(s.started_at))/1000-(s.paused_seconds||0)),0);
-   const left=Math.max(1,Math.ceil((t.planned_minutes*60-spent)/60));
+  const rows=list.map(t=>({t,spent:(data||[]).filter(s=>s.target_id===String(t.id)).reduce((a,s)=>a+Math.max(0,(new Date(s.ended_at)-new Date(s.started_at))/1000-(s.paused_seconds||0)),0)}))
+   // 80% timer padhai = complete. Usse kam ho to carry forward
+   .filter(({t,spent})=>spent<t.planned_minutes*48&&(t.execution_status!=='Completed'||spent>0));
+  if(!rows.length){box.innerHTML='';return;}
+  box.innerHTML='<h3>Carry Forward Targets</h3>'+rows.map(({t,spent})=>{
+   const left=Math.max(1,Math.ceil((t.planned_minutes*48-spent)/60));
    return `<article class="rl33-review-card"><b>${h(t.title)}</b><p>${h(t.target_date)} · ${left} min baaki</p><button class="rl33-review-primary" onclick="rl33StartCarryForwardTimer('${h(t.id)}',${left})">Resume</button></article>`;
   }).join('');
  }

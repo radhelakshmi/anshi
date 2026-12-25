@@ -8,7 +8,10 @@
  const say=(id,msg,kind='')=>{const n=$p(id);if(n){n.textContent=msg;n.className='rl33-p2-message '+kind}};
  const noticeTypeLabel=v=>String(v||'System notice').replace(/[_-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
  const alertTypeLabel=v=>{const t=String(v||'').toLowerCase();if(t.includes('target'))return 'Incomplete Daily Targets';if(t.includes('report'))return 'Missing Daily Reports';if(t.includes('test'))return 'Scheduled Test Result Missing';return noticeTypeLabel(v)||'Accountability Alert'};
- let noticeRows=[],alertRows=[],contactRows=[],accountabilityTargets=[],memberFilter='all',statusFilter='all',typeFilter='all';
+ let noticeTimes={},noticeRows=[],alertRows=[],contactRows=[],accountabilityTargets=[],memberFilter='all',statusFilter='all',typeFilter='all';
+
+ // 3 din se purane Resolved alert aur padhe hue notice sirf screen se hatte hain
+ const older3=d=>!!d&&Date.now()-new Date(d).getTime()>3*864e5;
 
  function ensureMemberPanels(){
   const portal=$p('memberPortal');if(!portal||!window.currentMember && !currentMember)return;
@@ -82,14 +85,17 @@
    const n=(noticeRows||[]).find(x=>String(x.id)===String(id));if(!n)return;const modal=ensureMemberNoticeModal();
    modal.querySelector('#rl33NoticeModalTitle').textContent=n.title||'System Notice';
    modal.querySelector('.rl33-notice-modal-meta').textContent=`${noticeTypeLabel(n.notice_type)} · ${n.reference_date||n.created_at?.slice(0,10)||'Date unavailable'}`;
-   modal.querySelector('.rl33-notice-modal-message').textContent=n.message||'No additional details.';modal.hidden=false;
+   modal.querySelector('.rl33-notice-modal-message').style.whiteSpace='pre-wrap';modal.querySelector('.rl33-notice-modal-message').textContent=n.message||'No additional details.';modal.hidden=false;
   }
  async function loadMemberNotices(){
   if(!currentMember)return;
   const host=$p('rl33SystemNoticeList');if(host)host.innerHTML='<div class="rl33-p2-empty">Loading private notices…</div>';
   const {data,error}=await sb.from('rl33_member_notice_board').select('id,member_id,notice_type,title,message,reference_date,reference_key,created_at,is_read').eq('member_id',currentMember).order('created_at',{ascending:false});
   if(error){if(host)host.innerHTML=`<div class="rl33-p2-empty">Could not load notices: ${escP(error.message)}</div>`;return}
-  noticeRows=data||[];renderMemberNotices();
+  noticeRows=data||[];
+  const tm=await sb.from('member_system_notices').select('id,read_at,resolved_at').eq('member_id',currentMember);
+  noticeTimes=Object.fromEntries((tm.data||[]).map(x=>[x.id,x]));
+  renderMemberNotices();
  }
  function resolveLiveTarget(referenceKey,title,message,targets){
   const key=String(referenceKey??'').trim();
@@ -101,7 +107,7 @@
   const host=$p('rl33SystemNoticeList');if(!host)return;
   const liveTargets=(D&&D.targets)||[];
   const reported=new Set(((D&&D.reports)||[]).filter(r=>['Submitted','Approved'].includes(r.status)).map(r=>r.report_date));
-   const visible=(noticeRows||[]).filter(n=>{if(/report/i.test(n.notice_type||'')&&reported.has(n.reference_date))return false;const target=resolveLiveTarget(n.reference_key,n.title,n.message,liveTargets);return !(target&&target.execution_status==='Completed'&&/incomplete target|target incomplete|not marked.*complete/i.test(`${n.notice_type||''} ${n.title||''} ${n.message||''}`));});
+   const visible=(noticeRows||[]).filter(n=>{const t=noticeTimes[n.id]||{};if((n.is_read&&older3(t.read_at))||older3(t.resolved_at))return false;if(/report/i.test(n.notice_type||'')&&reported.has(n.reference_date))return false;const target=resolveLiveTarget(n.reference_key,n.title,n.message,liveTargets);return !(target&&target.execution_status==='Completed'&&/incomplete target|target incomplete|not marked.*complete/i.test(`${n.notice_type||''} ${n.title||''} ${n.message||''}`));});
    // Target execution is shown only in the Progress & Improvement Board.
    const noticeHtml=visible.length?visible.map(n=>{const message=String(n.message||'');const preview=message.length>260?message.slice(0,260).trimEnd()+'…':message;return `<article class="rl33-p2-notice ${n.is_read?'':'unread'}"><div class="rl33-p2-alert-top"><b>${escP(n.title||'System Notice')}</b><span class="rl33-p2-chip">${n.is_read?'READ':'UNREAD'}</span></div><p class="rl33-notice-preview">${escP(preview)}</p><div class="rl33-p2-meta"><span>${escP(noticeTypeLabel(n.notice_type))}</span><span>${escP(n.reference_date||n.created_at?.slice(0,10)||'Date unavailable')}</span></div><div class="rl33-p2-actions"><button type="button" class="btn light" data-open-member-notice="${escP(n.id)}">Read More</button>${n.is_read?'':`<button type="button" class="btn light" data-system-read="${escP(n.id)}">Mark as Read</button>`}</div></article>`}).join(''):'<div class="rl33-p2-empty">No active system notices. Jo kaam ho chuka hai uske notice yahan se apne aap hat jate hain.</div>';
    host.innerHTML=`<section class="rl33-notice-board-list"><div class="rl33-progress-subhead"><b>Official system notices</b><span>${visible.length} notice${visible.length===1?'':'s'}</span></div>${noticeHtml}</section>`;
@@ -130,7 +136,7 @@
     <section class="rl33-p2-card"><div class="rl33-p2-head"><div><h2>Daily Accountability Check</h2><p>Generate notices and alerts for the previous closed day only. This is a controlled admin action; it is not run on every page render.</p></div><span class="rl33-p2-chip">ADMIN CONTROLLED</span></div>
     <div class="rl33-p2-actions"><button class="btn gold" id="rl33GenerateAlerts">Run Previous-Day Check</button><button class="btn light" id="rl33RefreshAlerts">Refresh Alerts</button></div><div id="rl33GenerateMessage" class="rl33-p2-message" role="status" aria-live="polite"></div></section>
     <section class="rl33-p2-card"><div class="rl33-p2-head"><div><h2>Member Accountability Alerts</h2><p>Only actual records returned by the Supabase database are displayed.</p></div><span id="rl33AlertCount" class="rl33-p2-chip">0 ALERTS</span></div>
-    <div class="rl33-p2-filter"><select id="rl33AlertTypeFilter" aria-label="Filter alert category"><option value="all">All categories</option><option value="target">Incomplete Daily Targets</option><option value="report">Missing Daily Reports</option><option value="test">Scheduled Test Result Missing</option></select><select id="rl33AlertStatusFilter" aria-label="Filter alert status"><option value="all">All statuses</option><option value="Open">Open</option><option value="Reviewed">Reviewed</option><option value="Resolved">Resolved</option></select><select id="rl33AlertMemberFilter" aria-label="Filter member"><option value="all">All members</option></select></div>
+    <div class="rl33-p2-filter"><select id="rl33AlertTypeFilter" aria-label="Filter alert category"><option value="all">All categories</option><option value="target">Incomplete Daily Targets</option><option value="report">Missing Daily Reports</option><option value="test">Scheduled Test Result Missing</option><option value="screen">High Screen Time</option><option value="score">Low Score</option></select><select id="rl33AlertStatusFilter" aria-label="Filter alert status"><option value="all">All statuses</option><option value="Open">Open</option><option value="Reviewed">Reviewed</option><option value="Resolved">Resolved</option></select><select id="rl33AlertMemberFilter" aria-label="Filter member"><option value="all">All members</option></select></div>
     <div id="rl33AlertList"><div class="rl33-p2-empty">Load alerts to begin.</div></div></section>`;
    content.appendChild(page);
    $p('rl33GenerateAlerts').addEventListener('click',generatePreviousDay);
@@ -156,6 +162,7 @@
  async function loadAdminAlerts(){
   const host=$p('rl33AlertList');if(host)host.innerHTML='<div class="rl33-p2-empty">Loading alerts…</div>';
   try{await assertAdmin();
+   const extra=await sb.rpc('rl33_generate_extra_alerts');if(extra.error)say('rl33GenerateMessage','Screen/score alert nahi bane: '+extra.error.message,'error');
    const {data,error}=await sb.from('member_accountability_alerts').select('id,member_id,alert_type,title,message,reference_date,reference_key,status,created_at,reviewed_at').order('created_at',{ascending:false});
    if(error)throw error;const rank={Open:0,Reviewed:1,Resolved:2};alertRows=(data||[]).sort((a,b)=>(rank[a.status]??0)-(rank[b.status]??0)||String(b.reference_date||'').localeCompare(String(a.reference_date||'')));
    const targetIds=[...new Set(alertRows.map(a=>String(a.reference_key||'').match(/^target:(\d+)$/)?.[1]).filter(Boolean))];
@@ -171,8 +178,9 @@
  function renderAdminAlerts(){
   const host=$p('rl33AlertList');if(!host)return;
   const rows=alertRows.filter(a=>{
+   if(a.status==='Resolved'&&older3(a.reviewed_at||a.created_at))return false;
    const t=String(a.alert_type||'').toLowerCase();
-   const category=t.includes('target')?'target':t.includes('report')?'report':t.includes('test')?'test':'other';
+   const category=t.includes('target')?'target':t.includes('report')?'report':t.includes('test')?'test':t.includes('screen')?'screen':t.includes('score')?'score':'other';
    return (typeFilter==='all'||category===typeFilter)&&(statusFilter==='all'||a.status===statusFilter)&&(memberFilter==='all'||String(a.member_id)===memberFilter);
   });
   $p('rl33AlertCount').textContent=`${rows.length} ALERT${rows.length===1?'':'S'}`;
@@ -187,9 +195,10 @@
    return `<article class="rl33-p2-alert"><div class="rl33-p2-alert-top"><span class="rl33-p2-chip">${escP(alertTypeLabel(a.alert_type))}</span><span class="rl33-p2-chip ${st.toLowerCase()}">${escP(st)}</span></div>
     <h4>${escP(a.title||alertTypeLabel(a.alert_type))}</h4><div class="rl33-p2-meta"><b>${escP(memberName(a.member_id))}</b><span>Member ID: ${escP(a.member_id)}</span><span>Reference: ${escP(a.reference_date||'—')}</span><span>Created: ${escP(a.created_at?new Date(a.created_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'}):'—')}</span></div>
     <p>${escP(displayMessage)}</p><div class="rl33-p2-meta"><span>Reference key: ${escP(a.reference_key||'—')}</span>${liveTarget?`<span>Current target: ${escP(liveTarget.execution_status||'Unknown')} · Review: ${escP(liveTarget.review_status||'—')}</span>`:''}<span>Reviewed: ${escP(a.reviewed_at?new Date(a.reviewed_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'}):'—')}</span></div>
-    <div class="rl33-p2-actions"><select aria-label="Update alert status" data-alert-status="${escP(a.id)}"><option ${st==='Open'?'selected':''}>Open</option><option ${st==='Reviewed'?'selected':''}>Reviewed</option><option ${st==='Resolved'?'selected':''}>Resolved</option></select><button type="button" class="btn light" data-save-alert="${escP(a.id)}">Save Status</button>${valid?`<button type="button" class="btn gold" data-wa-alert="${escP(a.id)}">Contact Member on WhatsApp</button>`:'<span class="rl33-p2-chip">WhatsApp contact unavailable — consent or number missing.</span>'}</div><div id="rl33AlertMsg-${escP(a.id)}" class="rl33-p2-message" role="status"></div></article>`;
+    <div class="rl33-p2-actions"><select aria-label="Update alert status" data-alert-status="${escP(a.id)}"><option ${st==='Open'?'selected':''}>Open</option><option ${st==='Reviewed'?'selected':''}>Reviewed</option><option ${st==='Resolved'?'selected':''}>Resolved</option></select><button type="button" class="btn light" data-save-alert="${escP(a.id)}">Save Status</button><button type="button" class="btn gold" data-send-notice="${escP(a.id)}">Notice bhejo</button>${valid?`<button type="button" class="btn gold" data-wa-alert="${escP(a.id)}">Contact Member on WhatsApp</button>`:'<span class="rl33-p2-chip">WhatsApp contact unavailable — consent or number missing.</span>'}</div><div id="rl33AlertMsg-${escP(a.id)}" class="rl33-p2-message" role="status"></div></article>`;
   }).join(''):'<div class="rl33-p2-empty">No accountability alerts match these filters.</div>';
   host.querySelectorAll('[data-save-alert]').forEach(b=>b.addEventListener('click',()=>updateAlertStatus(b.dataset.saveAlert)));
+  host.querySelectorAll('[data-send-notice]').forEach(b=>b.addEventListener('click',()=>sendNotice(b.dataset.sendNotice)));
   host.querySelectorAll('[data-wa-alert]').forEach(b=>b.addEventListener('click',()=>openWhatsAppDraft(b.dataset.waAlert)));
  }
  async function updateAlertStatus(id){
@@ -200,14 +209,29 @@
   }catch(e){say('rl33AlertMsg-'+id,'Could not update alert: '+e.message,'error')}
   finally{if(b)b.disabled=false}
  }
+ function noticeText(a){
+  const t=accountabilityTargets.find(x=>'target:'+x.id===a.reference_key);
+  return `*RL-33 · OFFICIAL NOTICE*\n\nDate: ${today()}\nTo: ${memberName(a.member_id)} (${a.member_id})\nSubject: ${a.title||alertTypeLabel(a.alert_type)}\nReference date: ${a.reference_date}\n\n${a.message}${t?`\nTarget: ${t.title}`:''}\n\nKripya RL-33 Portal par jaakar ise poora karein.\n\nBy order,\nCaptain · RL-33`;
+ }
+ async function sendNotice(id){
+  const a=alertRows.find(x=>String(x.id)===String(id));if(!a)return;
+  const c=contactRows.find(x=>String(x.member_id)===String(a.member_id));
+  const wa=c?.captain_contact_consent&&/^\d{8,15}$/.test(String(c.whatsapp_number||''));
+  const text=noticeText(a);
+  // Window click ke saath hi kholni padti hai, warna browser rok deta hai
+  const w=wa?window.open('','_blank'):null;if(w)w.opener=null;
+  const {error}=await sb.rpc('rl33_send_alert_notice',{p_alert_id:Number(id),p_message:text});
+  if(error){if(w)w.close();say('rl33AlertMsg-'+id,'Notice nahi gaya: '+error.message,'error');return}
+  if(w)w.location.href='https://wa.me/'+c.whatsapp_number+'?text='+encodeURIComponent(text);
+  say('rl33AlertMsg-'+id,w?'Portal notice gaya. WhatsApp me Send dabayein.':'Portal notice gaya. WhatsApp nahi khula.','success');
+ }
  async function openWhatsAppDraft(id){
   const a=alertRows.find(x=>String(x.id)===String(id));if(!a)return;
   try{await assertAdmin();
    const {data,error}=await sb.from('member_private_contacts').select('member_id,whatsapp_number,captain_contact_consent').eq('member_id',a.member_id).maybeSingle();
    if(error)throw error;
    if(!data?.captain_contact_consent||!/^\d{8,15}$/.test(String(data?.whatsapp_number||'')))throw new Error('WhatsApp contact unavailable — consent or number missing.');
-   const name=memberName(a.member_id),type=alertTypeLabel(a.alert_type),date=a.reference_date||'the referenced date';
-   const message=`Hello ${name},\n\nThis is an official RL-33 accountability follow-up regarding your ${type} dated ${date}.\n\nPlease review the pending matter and update your progress through the RL-33 website.\n\nRegards,\nRL-33 Captain`;
+   const message=noticeText(a);
    const url='https://wa.me/'+data.whatsapp_number+'?text='+encodeURIComponent(message);
    window.open(url,'_blank','noopener,noreferrer');
   }catch(e){toast(e.message||'Could not open WhatsApp draft.')}
