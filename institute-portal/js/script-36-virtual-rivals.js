@@ -111,6 +111,19 @@ ${R} .rk-roll{background:#fff!important;border:2px solid #c99b45}
 ${R} .rk-roll h4{color:#5a1a3a!important;-webkit-text-fill-color:#5a1a3a!important;font:700 20px 'Cormorant Garamond',Georgia,serif;margin:8px 0}
 .rk-roll>div{display:flex;gap:10px;padding:7px 0;border-top:1px solid #f0e2cc;font-size:13px}.rk-roll>div span{flex:1}
 .rk-note{font-size:11px;text-align:center;margin-top:10px!important}`;
+css.textContent+=`
+${R}{background:#140a2b!important;border-color:#ffd36a}
+${R} :is(h3,h4,p,div,span,b,small,strong){color:#fff!important;-webkit-text-fill-color:#fff!important}
+${R} .rk-head{background:linear-gradient(100deg,#7c3aed,#db2777,#f59e0b)!important}
+${R} :is(.rk-tabs,.rk-row,.rk-roll,.rk-me,.rk-det>div){background:#2a1650!important}
+${R} button{color:#e9ddff!important;-webkit-text-fill-color:#e9ddff!important}
+${R} button[aria-pressed=true]{background:#ffd36a!important;color:#2a1650!important;-webkit-text-fill-color:#2a1650!important}
+${R} .rk-pod{align-items:end}
+${R} .rk-p.p1,${R} .rk-row.top1{background:linear-gradient(145deg,#d97706,#78350f)!important}
+${R} .rk-p.p2,${R} .rk-row.top2{background:linear-gradient(145deg,#64748b,#1e293b)!important}
+${R} .rk-p.p3,${R} .rk-row.top3{background:linear-gradient(145deg,#c2410c,#5b1a10)!important}
+${R} .rk-p.p1{min-height:224px}
+${R} .rk-row.mine{border-color:#f472b6}`;
 document.head.appendChild(css);
 
 let busy=false;const last={};

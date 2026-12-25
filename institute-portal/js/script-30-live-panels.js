@@ -16,7 +16,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
 const table=(head,rows,empty)=>rows.length?`<div class="lv-scroll"><table><thead><tr>${head.map(x=>`<th>${h(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${h(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<p class="lv-sub">${h(empty)}</p>`;
 const kpi=(l,v)=>`<div class="lv-kpi"><small>${h(l)}</small><b>${h(v)}</b></div>`;
 const list=(cls,title,a,empty)=>`<div class="lv-box ${cls}"><b>${title}</b><ul>${(a.length?a:[empty]).map(x=>`<li>${h(x)}</li>`).join('')}</ul></div>`;
-const STATE={done:'✅ Poora',running:'▶️ Running',review:'🕓 Captain review',pending:'⏳ Pending'};
+const STATE={done:'✅ Done',running:'▶️ Running',review:'🕓 Captain review',pending:'⏳ Pending'};
 const stamp=()=>new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'});
 const err=s=>s.errors.length?`<p class="lv-sub">⚠️ Could not load: ${h(s.errors.join(', '))}</p>`:'';
 function panel(id,parent,before){let n=$(id);if(!n&&parent){n=document.createElement('section');n.id=id;n.className='lv';parent.insertBefore(n,before||null)}return n}
@@ -26,10 +26,10 @@ const isAdmin=()=>{const p=$('adminApp');return p&&!p.classList.contains('hidden
 function memberDash(s){
  const root=$('memberPersonalIntelligence');if(!root)return;
  const box=panel('rlLiveDash',root,root.firstChild);
- box.innerHTML=`<h3>⚡ Today’s Live Dashboard</h3><div class="lv-sub">${h(RL.dt(today()))} · ${stamp()} par update</div>
+ box.innerHTML=`<h3>⚡ Today’s Live Dashboard</h3><div class="lv-sub">${h(RL.dt(today()))} · ${stamp()}</div>
  <div class="lv-kpis">${kpi('Target',`${s.todayT.length-s.pending.length}/${s.todayT.length}`)}${kpi('Study today',RL.hm(s.study))}${kpi('Target time left',RL.hm(s.need))}${kpi('Time left today',RL.hm(s.available))}${kpi('Day rating',s.rating.toFixed(1)+'/10')}</div>
  ${s.need>s.available?'<p>⚠️ Remaining work exceeds the time left today. Do the most important target first.</p>':''}
- ${table(['Target','Plan','Done','Left','Status'],s.todayT.map(x=>[x.title,RL.hm(x.plan),RL.hm(x.spent),RL.hm(x.left),STATE[x.state]]),'No targets assigned today.')}
+ ${s.todayT.map(x=>`<div class="lv-t"><b>${h(x.title)}</b><span>${h(STATE[x.state])}</span>${bar(x.state==='done'?100:x.plan?x.spent/x.plan*100:0)}<small>${h(RL.hm(x.spent))} of ${h(RL.hm(x.plan))} · ${h(RL.hm(x.left))} left</small></div>`).join('')||'<p>No targets assigned today.</p>'}
  <h4>Last 7 days</h4>${table(['Day','Study','Target','Report','Score'],s.week.slice().reverse().map(w=>[RL.sd(w.d),RL.hm(w.study),w.total?`${w.done}/${w.total}`:'-',w.report||'No',w.score??'-']),'')}
  <div class="lv-cols">${list('lv-good','💪 Strength',s.good,'Will appear when data arrives')}${list('lv-weak','🛠️ Gaps',s.weak,'No major gaps')}${list('lv-next','👉 Next steps',s.actions,'All up to date')}</div>
  ${s.staleTimers?`<p class="lv-sub">⏱️ ${s.staleTimers} old timer(s) left running were not counted.</p>`:''}${err(s)}`;
@@ -56,12 +56,26 @@ function captainDash(rows){
  const box=panel('rlTeamLive',root,root.querySelector('.rl33-pi-grid'));
  const open=[...box.querySelectorAll('details[open]')].map(d=>d.dataset.id);
  const need=x=>x.weak.length*2+x.pending.length+x.missed.length;
- const sorted=[...rows].sort((a,b)=>need(b)-need(a));
- box.innerHTML=`<h3>⚡ Live Member Insight</h3><div class="lv-sub">${h(RL.dt(today()))} · ${stamp()} · updated · members needing attention first</div>
+ const stat=x=>{const n=x.todayT.length,d=n-x.pending.length;return{n,d,r:!n||!d?0:d<n?1:2}};
+  const sorted=[...rows].sort((a,b)=>stat(a).r-stat(b).r||need(b)-need(a));
+ box.innerHTML=`<h3>⚡ Live Member Insight</h3><div class="lv-sub">${h(RL.dt(today()))} · ${stamp()} · members needing attention first</div>
  <div class="lv-kpis">${kpi('Members',rows.length)}${kpi('Today’s targets',`${RL.sum(rows.map(x=>x.todayT.length-x.pending.length))}/${RL.sum(rows.map(x=>x.todayT.length))}`)}${kpi('Study today (team)',RL.hm(RL.sum(rows.map(x=>x.study))))}${kpi('Missing reports (7 days)',RL.sum(rows.map(x=>x.missingReports.length)))}</div>
- ${table(['Member','Targets today','Study today','Study (7 days)','Score','Report today','Missing report'],sorted.map(x=>[x.name,`${x.todayT.length-x.pending.length}/${x.todayT.length}`,RL.hm(x.study),RL.hm(x.weekStudy),x.score==null?'-':x.score.toFixed(1),x.reportToday?.status||'No',x.missingReports.length]),'No members.')}
- ${sorted.map(x=>`<details data-id="${h(x.id)}" ${open.includes(String(x.id))?'open':''}><summary><b>${h(x.name)}</b> · strengths ${x.good.length}, gaps ${x.weak.length}</summary><div class="lv-cols">${list('lv-good','💪 Strength',x.good,'Abhi data kam hai')}${list('lv-weak','🛠️ Gaps',x.weak,'No major gaps')}${list('lv-next','👉 Captain guidance',x.actions,'Appreciate karein, sab theek hai')}</div></details>`).join('')}${err(rows[0]||{errors:[]})}`;
+ ${sorted.map(x=>{const t=stat(x);return`<details data-id="${h(x.id)}" ${open.includes(String(x.id))?'open':''}><summary>${['🔴','🟡','🟢'][t.r]} <b>${h(x.name)}</b> · ${t.n?`${t.d}/${t.n} targets`:'no target'} · ${h(RL.hm(x.study))} today${bar(t.n?t.d/t.n*100:0)}</summary><p>7 days: ${h(RL.hm(x.weekStudy))} · Score: ${x.score==null?'-':x.score.toFixed(1)} · Report today: ${h(x.reportToday?.status||'No')} · Missing reports: ${x.missingReports.length}</p><div class="lv-cols">${list('lv-good','💪 Strength',x.good,'Not enough data yet')}${list('lv-weak','🛠️ Gaps',x.weak,'No major gaps')}${list('lv-next','👉 Captain guidance',x.actions,'All good, appreciate the effort')}</div></details>`}).join('')}${err(rows[0]||{errors:[]})}`;
 }
+const bar=p=>`<i><em style="width:${Math.min(100,Math.round(p))}%"></em></i>`;
+const skin=document.createElement('style');
+skin.textContent=`
+#rlLiveDash,#rlTeamLive{background:#140a2b!important;border:2px solid #ffd36a!important;border-radius:22px;padding:16px}
+:is(#rlLiveDash,#rlTeamLive) :is(h3,h4,p,div,b,small,span,summary,li,td){color:#fff!important;-webkit-text-fill-color:#fff!important}
+:is(#rlLiveDash,#rlTeamLive) :is(.lv-kpi,.lv-t,.lv-box,details,td){background:#2a1650!important;border-color:#ffffff30!important}
+:is(#rlLiveDash,#rlTeamLive) .lv-kpi:nth-child(4n+1){background:linear-gradient(145deg,#be185d,#500724)!important}
+:is(#rlLiveDash,#rlTeamLive) .lv-kpi:nth-child(4n+2){background:linear-gradient(145deg,#2563eb,#1e1b6b)!important}
+:is(#rlLiveDash,#rlTeamLive) .lv-kpi:nth-child(4n+3){background:linear-gradient(145deg,#0d9488,#134e4a)!important}
+:is(#rlLiveDash,#rlTeamLive) .lv-kpi:nth-child(4n){background:linear-gradient(145deg,#d97706,#78350f)!important}
+:is(#rlLiveDash,#rlTeamLive) :is(.lv-t,details){border-radius:14px;padding:12px;margin:8px 0}
+.lv-t span{float:right}:is(.lv-t,#rlTeamLive) i{display:block;height:8px;border-radius:9px;background:#ffffff25;margin:8px 0;overflow:hidden}
+:is(.lv-t,#rlTeamLive) em{display:block;height:100%;background:#ffd36a}`;
+document.head.appendChild(skin);
 const members=()=>(D.members||[]).filter(m=>m.id);
 let teamBusy=false;
 async function refreshTeam(){
