@@ -139,6 +139,16 @@ ${R} .rk-row.top2 .rk-name em{background:linear-gradient(90deg,#cbd5e1,#fff)!imp
 ${R} .rk-row.top3 .rk-name em{background:linear-gradient(90deg,#fdba74,#ffedd5)!important}
 ${R} .rk-mv.up{color:#6ee7a8!important;-webkit-text-fill-color:#6ee7a8!important}
 ${R} .rk-mv.down{color:#ff9d9d!important;-webkit-text-fill-color:#ff9d9d!important}`;
+css.textContent+=`
+${R} .rk-hon span,${R} .rk-aw>span,${R} .rk-aw>span b{color:#2a1650!important;-webkit-text-fill-color:#2a1650!important}
+${R} .rk-list .rk-row .rk-name em{background:linear-gradient(90deg,#22d3ee,#4ade80,#facc15,#fb923c,#f472b6)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+${R} .rk-parts>div:nth-child(1) em{background:linear-gradient(90deg,#22d3ee,#67e8f9)!important}
+${R} .rk-parts>div:nth-child(2) em{background:linear-gradient(90deg,#22c55e,#86efac)!important}
+${R} .rk-parts>div:nth-child(3) em{background:linear-gradient(90deg,#facc15,#fef08a)!important}
+${R} .rk-parts>div:nth-child(4) em{background:linear-gradient(90deg,#f472b6,#fbcfe8)!important}
+${R} .rk-parts>div:nth-child(5) em{background:linear-gradient(90deg,#a78bfa,#ddd6fe)!important}
+${R} .rk-parts>div:nth-child(6) em{background:linear-gradient(90deg,#fb923c,#fed7aa)!important}
+`;
 document.head.appendChild(css);
 
 let busy=false;const last={};
