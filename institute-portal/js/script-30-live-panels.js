@@ -80,6 +80,10 @@ html body #rlLiveDash#rlLiveDash :is(h3,h4),html body #rlTeamLive#rlTeamLive :is
 html body #rlLiveDash#rlLiveDash :is(.lv-kpi small,.lv-kpi b,.lv-sub,th),html body #rlTeamLive#rlTeamLive :is(.lv-kpi small,.lv-kpi b,.lv-sub){color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}`;
 skin.textContent+=`
 html body #adminApp #rlTeamLive#rlTeamLive h3,html body #memberPortal #rlLiveDash#rlLiveDash h3{color:#ffd36a!important;-webkit-text-fill-color:#ffd36a!important;opacity:1!important}`;
+const TOP='html body :is(#rlLiveDash,#rlTeamLive):not(#a):not(#b):not(#c):not(#d):not(#e)';
+skin.textContent+=`
+${TOP} :is(p,div,b,strong,small,span,summary,li,td,th){color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}
+${TOP} :is(h3,h4):not(#f){color:#ffd36a!important;-webkit-text-fill-color:#ffd36a!important;opacity:1!important}`;
 document.head.appendChild(skin);
 const members=()=>(D.members||[]).filter(m=>m.id);
 let teamBusy=false;
