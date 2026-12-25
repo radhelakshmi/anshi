@@ -1,0 +1,90 @@
+/* RL-33: Captain hero fix, report me awards, Captain awards board, Member Information design */
+(()=>{
+const $=i=>document.getElementById(i);
+const h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const AW={Sankalp:'🔥','Gyan Deepak':'📚','Smriti Veer':'🔁','Vani Veer':'🗣️',Ekagra:'🏹',Shoorveer:'🛡️',Tapasvi:'⏳','Niyam Rakshak':'📜','Shreya Sahas':'🌅','Sudarshan Samman':'☸️',Maharathi:'🏔️','Vidya Shiromani':'🎓','Param Shoorveer':'🛡️','Lakshmi Chaturdarsh':'👑','Pranshi Netritva':'🌟'};
+const HUE=['#be123c','#1d4ed8','#6d28d9','#0e7490','#3f6212','#c2410c','#047857','#a21caf','#4338ca'];
+const nice=d=>d?new Date(String(d).slice(0,10)+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'-';
+const css=document.createElement('style');
+const M='html body #memberPortal #memberRecord #memberProfileDetails';
+css.textContent=`
+/* 1. logo ke peeche wala text ab card ke neeche */
+html body #adminApp .portal-identity.admin-identity::after{position:static!important;inset:auto!important;transform:none!important;display:block!important;width:auto!important;height:auto!important;max-width:340px!important;margin:22px auto 0!important;padding:12px 0 0!important;border:0!important;border-top:1px solid rgba(240,216,169,.45)!important;border-radius:0!important;background:none!important}
+/* 2. awards */
+.aw35{margin:18px 0;padding:18px;border-radius:20px;background:linear-gradient(135deg,#2a1052,#4a1533);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html body .aw35 :is(h3,div,span,b,small,p),html body #adminApp .aw35 :is(h3,div,span,b,small,p,summary),html body #memberPortal .aw35 :is(h3,div,span,b,small,p){color:#fff!important;-webkit-text-fill-color:#fff!important;margin:0}
+html body .aw35 h3,html body #adminApp .aw35 h3,html body #memberPortal .aw35 h3{color:#ffe39a!important;-webkit-text-fill-color:#ffe39a!important;font:700 24px 'Cormorant Garamond',Georgia,serif}
+.aw35 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.aw35 .c{padding:12px;border-radius:14px;border:1px solid rgba(255,227,154,.6);break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html body .aw35 .c b{display:block;font-size:26px}
+.aw35 small{font-size:11px}
+html body .aw35:not(#a):not(#b):not(#c) :is(p,small,span,b,summary){color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}
+.rl33-dossier-paper *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* 3. captain desk */
+html body #adminApp #rlTeamLive h3{color:#641d38!important;-webkit-text-fill-color:#641d38!important}
+#rlTeamLive details{border:1px solid #87345626;border-radius:12px;padding:10px 12px;margin-top:8px;background:#fdf8fa}
+#rlTeamLive summary{cursor:pointer}
+/* 4. member information */
+${M}{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))!important;gap:14px!important}
+${M}>.member-detail-item{grid-column:auto!important;position:relative;min-height:0!important;padding:16px!important;border:0!important;border-radius:18px!important;background:linear-gradient(135deg,var(--a),#2a0f26)!important;box-shadow:0 8px 20px rgba(42,15,38,.18)!important}
+${M}>.member-detail-item :is(small,b){color:#fff!important;-webkit-text-fill-color:#fff!important}
+${M}>.member-detail-item small{display:block;font-size:11px!important;letter-spacing:.14em;color:#ffe39a!important;-webkit-text-fill-color:#ffe39a!important}
+${M}>.member-detail-item b{display:block;margin-top:6px;font:700 17px/1.45 Manrope,system-ui,sans-serif!important;overflow-wrap:anywhere}
+${M}>.member-detail-item small::before{content:var(--i);display:grid;place-items:center;width:38px;height:38px;margin-bottom:10px;border-radius:12px;background:rgba(255,255,255,.18);font-size:20px;letter-spacing:0;-webkit-text-fill-color:initial}
+${M}>.member-detail-item:is(:nth-child(9),:nth-child(10),:nth-child(11)){grid-column:1/-1!important;border:2px solid #e8c271!important}
+`+['🪪','🏛️','🎖️','📅','🎯','🗓️','✨','🙏','🌠','💖','🤝'].map((ic,i)=>`${M}>:nth-child(${i+1}){--i:'${ic}';--a:${HUE[i%HUE.length]}}`).join('');
+document.head.appendChild(css);
+
+async function awards(id){
+ const r=await sb.rpc('rl33_sync_awards',{p_member_id:String(id)});
+ if(r.error)throw r.error;
+ return (r.data||[]).filter(x=>+x.times>0).sort((a,b)=>b.times-a.times);
+}
+const total=a=>a.reduce((s,x)=>s+Number(x.times),0);
+const cards=a=>a.map((x,i)=>`<div class="c" style="background:linear-gradient(145deg,${HUE[i%HUE.length]},#2a0f26)"><span>${AW[x.k]||'🏅'} ${h(x.k)}</span><b>× ${h(x.times)}</b><small>Aakhri: ${nice(x.last_on)}</small></div>`).join('');
+
+/* report: dossier banne par awards section jodo */
+function watchReport(paperId){
+ const host=$(paperId);if(!host)return;
+ const add=async()=>{
+  const id=host.querySelector('.rl33-dossier-member>div:nth-child(2) strong')?.textContent.trim();
+  if(!id||host.querySelector('.aw35'))return;
+  const box=document.createElement('section');box.className='aw35';box.innerHTML='<h3>🏆 Awards &amp; Honours</h3><p>Load ho raha hai…</p>';
+  host.appendChild(box);
+  try{const a=await awards(id);
+   box.innerHTML=`<h3>🏆 Awards &amp; Honours</h3><p>June 2026 se ab tak: <b>${total(a)}</b> awards · ${a.length} tarah ke</p>${a.length?`<div class="g">${cards(a)}</div>`:'<p>Abhi koi award darj nahi.</p>'}`;
+  }catch(e){console.warn('Report awards:',e);box.innerHTML='<h3>🏆 Awards &amp; Honours</h3><p>Awards ka record abhi nahi khul paya.</p>'}
+ };
+ new MutationObserver(add).observe(host,{childList:true});add();
+}
+
+/* captain desk: team awards board */
+let busy=false,last=0;
+async function board(){
+ const root=$('rl33CaptainIntelligence'),app=$('adminApp');
+ if(!root||!app||app.classList.contains('hidden')||document.hidden||busy||typeof D==='undefined'||!D.members?.length)return;
+ if($('aw35Board')&&Date.now()-last<300000)return;
+ busy=true;
+ try{
+  const rows=await Promise.all(D.members.filter(m=>m.id).map(async m=>{try{return{m,a:await awards(m.id)}}catch(e){return{m,a:null}}}));
+  rows.sort((x,y)=>total(y.a||[])-total(x.a||[]));
+  let box=$('aw35Board');
+  if(!box){box=document.createElement('section');box.id='aw35Board';box.className='aw35';const grid=root.querySelector('.rl33-pi-grid');grid?grid.before(box):root.appendChild(box)}
+  const open=[...box.querySelectorAll('details[open]')].map(d=>d.dataset.id);
+  const sum=rows.reduce((s,r)=>s+total(r.a||[]),0),top=rows.find(r=>r.a&&total(r.a)>0);
+  box.innerHTML=`<h3>🏆 Team Awards Board</h3><p>Team ke kul awards: <b>${sum}</b>${top?` · Sabse aage: <b>${h(top.m.full_name)}</b>`:''}</p>
+  <div class="g">${rows.map((r,i)=>`<div class="c" style="background:linear-gradient(145deg,${HUE[i%HUE.length]},#2a0f26)"><span>${r.a&&total(r.a)?['🥇','🥈','🥉'][i]||'🏅':'▫️'} ${h(r.m.full_name||r.m.id)}</span><b>${r.a?total(r.a):'—'}</b><small>${r.a?(r.a.length?'awards':'Abhi koi award nahi'):'Load nahi hua'}</small></div>`).join('')}</div>
+  ${rows.filter(r=>r.a?.length).map(r=>`<details data-id="${h(r.m.id)}" style="margin-top:10px" ${open.includes(String(r.m.id))?'open':''}><summary style="cursor:pointer;color:#fff">${h(r.m.full_name)} ke awards dekhein</summary><div class="g">${cards(r.a)}</div></details>`).join('')}`;
+  last=Date.now();
+ }finally{busy=false}
+}
+
+/* joining date ko padhne layak banao */
+function watchProfile(){
+ const host=$('memberProfileDetails');if(!host)return;
+ const fix=()=>{const b=host.children[3]?.querySelector('b');if(b&&/^\d{4}-\d{2}-\d{2}$/.test(b.textContent))b.textContent=nice(b.textContent)};
+ new MutationObserver(fix).observe(host,{childList:true});fix();
+}
+watchReport('rl33MemberDossierPaper');watchReport('rl33AdminDossierPaper');watchProfile();
+setInterval(board,3000);
+})();

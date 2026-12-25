@@ -44,9 +44,51 @@ ${P} .pa-row .pa-top b{white-space:nowrap}
 ${P} [hidden]{display:none!important}
 ${P} .pa-bar{height:8px;background:#eeeaec!important;border-radius:8px;overflow:hidden}${P} .pa-bar i{display:block;height:100%;background:linear-gradient(90deg,#1b834c,#4fbd7a)}
 ${P} ul{margin:4px 0 0;padding-left:20px}
+
+${P}{background:radial-gradient(500px at 0 0,#6d1b6f,transparent),radial-gradient(600px at 100% 40%,#123a7a,transparent),#140a2b!important;border:2px solid #f5c95c;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+${P} *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+${P} :is(div,span,b,strong,li,small,p,summary){color:#fff!important;-webkit-text-fill-color:#fff!important}
+${P} h4{color:#ffe39a!important;-webkit-text-fill-color:#ffe39a!important;border-color:rgba(255,227,154,.35)}
+${P} .pa-hero{background:linear-gradient(120deg,#7c3aed,#db2777 55%,#f59e0b)!important;border:2px solid #ffe39a}
+${P} .pa-ring div{background:#2a1052!important}
+${P} .pa-chip,${P} details{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.25)}
+${P} .pa-tabs{background:rgba(255,255,255,.1)!important}
+${P} .pa-tabs button{color:#fff!important;-webkit-text-fill-color:#fff!important}
+${P} .pa-tabs button[aria-pressed=true]{background:linear-gradient(90deg,#ffe9a8,#f5b942)!important;color:#2a1052!important;-webkit-text-fill-color:#2a1052!important}
+${P} .pa-c{background:linear-gradient(145deg,var(--a,#3b2168),var(--b,#1d1140))!important;border:1px solid rgba(255,255,255,.28)}
+${P} .pa-won{border:2px solid #ffe39a}
+${P} .pa-royal{border:2px solid #ffe39a;box-shadow:inset 0 0 0 3px rgba(20,10,43,.6),inset 0 0 0 4px rgba(255,227,154,.55);padding:18px}
+${P} .pa-icon,${P} .pa-tag{background:rgba(255,255,255,.18)!important}
+${P} .pa-won .pa-tag{background:#ffe39a!important;color:#3a1a00!important;-webkit-text-fill-color:#3a1a00!important}
+${P} .pa-rule{color:#efe6ff!important;-webkit-text-fill-color:#efe6ff!important}
+${P} .pa-c small{border-color:rgba(255,255,255,.25)}
+${P} .pa-bar{background:rgba(255,255,255,.22)!important}${P} .pa-bar i{background:linear-gradient(90deg,#fff3bf,#ffc83d)}
+${P} .pa-print{width:100%;margin-top:14px;min-height:46px;border:0;border-radius:40px;background:linear-gradient(90deg,#ffe9a8,#f5b942)!important;color:#2a1052!important;-webkit-text-fill-color:#2a1052!important;font-weight:800;cursor:pointer}
 #memberPersonalIntelligence .rl33-pi-accordion-body>h3[hidden]{display:none!important}`;
  document.head.appendChild(css);
  let last=0,busy=false,who=null,tab=0;
+ function printBox(box){
+  const w=window.open('','_blank');
+  if(!w){alert('Print ke liye pop-up allow karein');return}
+  const c=box.cloneNode(true);
+  c.querySelectorAll('.pa-print,.pa-tabs,details').forEach(x=>x.remove());
+  c.querySelectorAll('[data-p]').forEach((x,i)=>{x.hidden=false;x.insertAdjacentHTML('afterbegin',`<h4>${['☀️ Daily','⚔️ 15 Days','👑 90 Days'][i]}</h4>`)});
+  const name=box.ownerDocument.title;
+  w.document.write(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${h(name)} - Samman</title><style>${css.textContent}
+  @page{size:A4;margin:0}
+  *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{margin:0;background:#140a2b;font-family:system-ui,sans-serif}
+  .bg{position:fixed;inset:0;background:#140a2b;z-index:-1}
+  table{width:100%;border-collapse:collapse}td{padding:0 8mm}.gap{height:9mm}
+  #memberPortal #paDash{background:#140a2b!important;border:0;box-shadow:none;margin:0;padding:0}
+  #memberPortal #paDash .pa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #memberPortal #paDash :is(.pa-c,.pa-hero,.pa-chips){break-inside:avoid;box-shadow:none}
+  #memberPortal #paDash h4{break-after:avoid}
+  #memberPortal #paDash [data-p]{break-inside:avoid}
+  </style><div class="bg"></div><table><thead><tr><td class="gap"></td></tr></thead><tbody><tr><td><div id="memberPortal">${c.outerHTML}</div></td></tr></tbody><tfoot><tr><td class="gap"></td></tr></tfoot></table>`);
+  w.document.close();
+  setTimeout(()=>{w.focus();w.print()},600);
+ }
  async function render(){
   const anchor=document.getElementById('rl33PiAchievementProgress');
   if(!anchor||!currentMember||busy)return;
@@ -105,7 +147,8 @@ ${P} ul{margin:4px 0 0;padding-left:20px}
    const got=Object.fromEntries((aw.data||[]).map(x=>[x.k,x]));
    const times=n=>aw.error?'Ginti abhi connect nahi hui':got[n]?`🏅 × ${got[n].times} · aakhri ${nice(got[n].last_on)}`:'🏅 × 0';
    const title=won>=12?'RL-33 Ratna':won>=9?'Maharathi':won>=6?'Shoorveer':won>=3?'Veer':'Sadhak';
-   const card=a=>`<div class="pa-c${a[3]?' pa-won':''}"><div class="pa-top"><span class="pa-icon">${a[0]}</span><span class="pa-tag">${a[3]?'✓ Abhi mila hua':'🔒 Abhi baaki'}</span></div><b>${a[1]}</b><div class="pa-rule">${a[2]}</div>${bar(a[4])}<div class="pa-val">${a[5]}</div><small>${times(a[1])}</small></div>`;
+   const COL={Sankalp:['#e11d48','#5b0f33'],'Gyan Deepak':['#2563eb','#1e1b6b'],'Smriti Veer':['#7c3aed','#2e1065'],'Vani Veer':['#0891b2','#123a5c'],Ekagra:['#65a30d','#1f3d14'],Shoorveer:['#2563eb','#1e1b6b'],Tapasvi:['#ea580c','#6b1230'],'Niyam Rakshak':['#059669','#064e4a'],'Shreya Sahas':['#c026d3','#3b1266'],'Sudarshan Samman':['#4f46e5','#211a5e'],Maharathi:['#0f766e','#0b2f4a'],'Vidya Shiromani':['#b45309','#4a1033'],'Param Shoorveer':['#be123c','#3f0d2b']};
+   const card=a=>`<div class="pa-c${a[3]?' pa-won':''}" style="--a:${COL[a[1]][0]};--b:${COL[a[1]][1]}"><div class="pa-top"><span class="pa-icon">${a[0]}</span><span class="pa-tag">${a[3]?'✓ Abhi mila hua':'🔒 Abhi baaki'}</span></div><b>${a[1]}</b><div class="pa-rule">${a[2]}</div>${bar(a[4])}<div class="pa-val">${a[5]}</div><small>${times(a[1])}</small></div>`;
    const exams=[...ex1.map(e=>({n:e.test_name,s:e.subject,d:e.exam_date})),...ex2.map(e=>({n:e.exam_name,s:e.subject_name,d:e.exam_date}))].sort((a,b)=>a.d.localeCompare(b.d));
    const norm=s=>String(s||'').trim().toLowerCase();
    const plan=e=>{const days=Math.round((new Date(e.d)-new Date(today))/864e5),old=tests.find(t=>norm(t.subject)===norm(e.s));
@@ -115,14 +158,15 @@ ${P} ul{margin:4px 0 0;padding-left:20px}
    let box=document.getElementById('paDash');if(!box){box=document.createElement('div');box.id='paDash';anchor.parentElement.appendChild(box);}
    anchor.style.display='none';
    box.innerHTML=`<div class="pa-hero"><div class="pa-ring" style="background:conic-gradient(#f5d58a ${won/13*100}%,rgba(255,255,255,.2) 0)"><div><b>${won}/13</b><small>awards</small></div></div><div class="pa-name"><div class="pa-eye">✦ RL-33 SAMMAN ✦</div><div class="pa-title">👑 ${title}</div></div><div class="pa-streak"><b>🔥 ${streak}</b><small>din report streak</small></div></div>
+   <button type="button" class="pa-print">🖨️ Print / PDF save karein</button>
    <div class="pa-note">June 2026 se ab tak</div><div class="pa-chips">${aw.error?'<span class="pa-chip">SQL setup baaki hai</span>':(aw.data||[]).map(x=>`<span class="pa-chip">${h(x.k)} <b>×${x.times}</b></span>`).join('')||'<span class="pa-chip">Abhi koi award darj nahi</span>'}</div>
    <details><summary>Yeh kaise ginte hain?</summary>Daily: sirf aaj · 15 Days: pichhle 15 din · 90 Days: pichhle 90 din.<br>Awards x / 13: jinki shart abhi poori hai.<br>Title: 0–2 Sadhak, 3–5 Veer, 6–8 Shoorveer, 9–11 Maharathi, 12–13 RL-33 Ratna.<br>Streak: lagataar approved report wale din (holiday se nahi tootti).</details>
    <div class="pa-tabs">${groups.map((g,i)=>`<button type="button" data-t="${i}" aria-pressed="${i===tab}">${g[0]}</button>`).join('')}</div>
    ${groups.map((g,i)=>`<div data-p="${i}"${i===tab?'':' hidden'}><div class="pa-mile">Mile: ${count(g)} / ${g[1].length}</div><div class="pa-grid" data-n="${g[1].length}">${g[1].map(card).join('')}</div></div>`).join('')}
-   <h4>🏛️ SHAHI SAMMAN</h4><div class="pa-grid pa-two"><div class="pa-c pa-royal"><b>👑 Lakshmi Chaturdarsh</b><div>Sarvashreshtha: padhai, charitra, daya aur seva. Captain dwara.</div></div><div class="pa-c pa-royal"><b>🌟 Pranshi Netritva</b><div>Zimmedari aur sabki madad. Captain dwara.</div></div></div>
+   <h4>🏛️ SHAHI SAMMAN</h4><div class="pa-grid pa-two"><div class="pa-c pa-royal" style="--a:#92650f;--b:#4a1033"><b>👑 Lakshmi Chaturdarsh</b><div>Sarvashreshtha: padhai, charitra, daya aur seva. Captain dwara.</div></div><div class="pa-c pa-royal" style="--a:#0e7490;--b:#2a1052"><b>🌟 Pranshi Netritva</b><div>Zimmedari aur sabki madad. Captain dwara.</div></div></div>
    <h4>📝 PICHHLE RESULTS</h4>${tests.slice(0,5).map(t=>`<div class="pa-c pa-row"><div class="pa-top"><div><strong>${h(t.subject)}</strong><div class="pa-rule">${h(t.test_name)} · ${nice(t.test_date)}</div></div><b>${t.marks_obtained}/${t.total_marks} (${t.p}%)</b></div>${bar(t.p)}</div>`).join('')||'<div class="pa-c">Abhi koi result record nahi hai.</div>'}
    <h4>🎓 EXAM PLAN</h4>${exams.slice(0,4).map(plan).join('')||'<div class="pa-c">Koi published exam aane wala nahi hai.</div>'}`;
-   box.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=+b.dataset.t;box.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));box.querySelectorAll('[data-p]').forEach(x=>x.hidden=+x.dataset.p!==tab)};
+   box.onclick=e=>{if(e.target.closest('.pa-print'))return printBox(box);const b=e.target.closest('[data-t]');if(!b)return;tab=+b.dataset.t;box.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));box.querySelectorAll('[data-p]').forEach(x=>x.hidden=+x.dataset.p!==tab)};
    who=id;last=Date.now();
   }catch(e){console.warn('Premium achievements:',e)}finally{busy=false}
  }
