@@ -21,8 +21,9 @@
     const events=branch('member-events-branch','05','Events & Notices','Official announcements, event details, dates and member notices.');
     const daily=branch('member-dailyreports-branch','06','Study Progression','Assigned targets, planned duration, study timer, session history and daily report submission.');
     const intelligence=branch('member-command-branch','07','Personal Command Centre','Personal goals, daily briefing, progress insights, achievements, weekly reflection and dashboard preferences.');
-    const reports=branch('member-reportcard-branch','08','Progress Report','Academic progress, character and routine progress, performance graphs and approved reports.');
-    const contact=branch('member-contact-branch','09','Official Contact','Official RL-33 support and communication details.');
+    const ranking=branch('member-ranking-branch','08','RL-33 Ranking','Aaj, hafta, mahina aur all-time competition ranking.');
+    const reports=branch('member-reportcard-branch','09','Progress Report','Academic progress, character and routine progress, performance graphs and approved reports.');
+    const contact=branch('member-contact-branch','10','Official Contact','Official RL-33 support and communication details.');
 
     const overview=get('memberOverview'),record=get('memberRecord'),examCentre=get('memberExamCentre');
     const average=get('memberAveragePanel'),missions=get('memberMissionsSection'),targets=get('memberTargetsSection');
@@ -59,7 +60,7 @@
     if(memberReports)reports.append(memberReports);
     if(contactCard)contact.append(contactCard);
 
-    [home,personal,mission,exam,events,daily,intelligence,reports,contact].forEach(b=>wrap.append(b));
+    [home,personal,mission,exam,events,daily,intelligence,ranking,reports,contact].forEach(b=>wrap.append(b));
     wrap.dataset.organised='yes';
 
     const drawer=get('memberDrawer');
@@ -72,8 +73,9 @@
         ['#member-events-branch','05 · Events & Notices'],
         ['#member-dailyreports-branch','06 · Study Progression'],
         ['#member-command-branch','07 · Personal Command Centre'],
-        ['#member-reportcard-branch','08 · Progress Report'],
-        ['#member-contact-branch','09 · Official Contact']
+        ['#member-ranking-branch','08 · RL-33 Ranking'],
+        ['#member-reportcard-branch','09 · Progress Report'],
+        ['#member-contact-branch','10 · Official Contact']
       ];
       drawer.querySelectorAll('a[data-drawer-link="memberDrawer"]').forEach(a=>a.remove());
       links.forEach(([href,label])=>{const a=document.createElement('a');a.href=href;a.textContent=label;a.setAttribute('data-drawer-link','memberDrawer');drawer.append(a);});

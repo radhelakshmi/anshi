@@ -1,6 +1,15 @@
 /* RL-33: Captain hero fix, report me awards, Captain awards board, Member Information design */
 (()=>{
 const $=i=>document.getElementById(i);
+/* Records (website "Our Achievements" se) */
+window.RL33_HONOURS={
+ chaturdarsh:[['2025','Priya Gupta · Shreya'],['2026','Priya Gupta (lagataar 2 saal) · Anshika (sabse choti)']],
+ academic:[['Priya Gupta',100],['Pragya',100],['Lakshmi Gupta',99.4],['Anshika',96],['Aarushi',94],['Manish Gupta',91]],
+ member:{'RL33-M01':['🎓 99.4% (2025–26)'],'RL33-M02':['👑 Lakshmi Chaturdarsh 2025','👑 Lakshmi Chaturdarsh 2026','🎓 100% (2025–26)'],
+  'RL33-M03':['👑 Lakshmi Chaturdarsh 2026','🎓 96% (2025–26)'],'RL33-M06':['🎓 94% (2025–26)'],
+  'RL33-M08':['👑 Lakshmi Chaturdarsh 2025'],'RL33-M09':['🎓 100% (2025–26)']}
+};
+const honour=id=>{const l=window.RL33_HONOURS.member[id];return l?`<p style="margin:8px 0">${l.map(h).join(' &nbsp;·&nbsp; ')}</p>`:''};
 const h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const AW={Sankalp:'🔥','Gyan Deepak':'📚','Smriti Veer':'🔁','Vani Veer':'🗣️',Ekagra:'🏹',Shoorveer:'🛡️',Tapasvi:'⏳','Niyam Rakshak':'📜','Shreya Sahas':'🌅','Sudarshan Samman':'☸️',Maharathi:'🏔️','Vidya Shiromani':'🎓','Param Shoorveer':'🛡️','Lakshmi Chaturdarsh':'👑','Pranshi Netritva':'🌟'};
 const HUE=['#be123c','#1d4ed8','#6d28d9','#0e7490','#3f6212','#c2410c','#047857','#a21caf','#4338ca'];
@@ -52,7 +61,7 @@ function watchReport(paperId){
   const box=document.createElement('section');box.className='aw35';box.innerHTML='<h3>🏆 Awards &amp; Honours</h3><p>Load ho raha hai…</p>';
   host.appendChild(box);
   try{const a=await awards(id);
-   box.innerHTML=`<h3>🏆 Awards &amp; Honours</h3><p>June 2026 se ab tak: <b>${total(a)}</b> awards · ${a.length} tarah ke</p>${a.length?`<div class="g">${cards(a)}</div>`:'<p>Abhi koi award darj nahi.</p>'}`;
+   box.innerHTML=`<h3>🏆 Awards &amp; Honours</h3>${honour(id)}<p>June 2026 se ab tak: <b>${total(a)}</b> awards · ${a.length} tarah ke</p>${a.length?`<div class="g">${cards(a)}</div>`:'<p>Abhi koi award darj nahi.</p>'}`;
   }catch(e){console.warn('Report awards:',e);box.innerHTML='<h3>🏆 Awards &amp; Honours</h3><p>Awards ka record abhi nahi khul paya.</p>'}
  };
  new MutationObserver(add).observe(host,{childList:true});add();
