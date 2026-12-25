@@ -6,7 +6,7 @@
   let box=document.getElementById('rlCarry');
   if(!box){box=document.createElement('section');box.id='rlCarry';box.className='rl33-review-panel';host.appendChild(box);}
   const from=new Date(Date.now()-7*864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
-  const list=(D.targets||[]).filter(t=>String(t.member_id)===String(currentMember)&&t.target_date<day()&&t.target_date>=from&&t.execution_status!=='Cancelled');
+  const list=(D.targets||[]).filter(t=>String(t.member_id)===String(currentMember)&&t.target_date<day()&&t.target_date>=from&&t.target_date>='2026-12-24'/* 80% rule isi din se */&&t.execution_status!=='Cancelled');
   if(!list.length){box.innerHTML='';return;}
   const {data,error}=await sb.from('member_study_sessions').select('target_id,started_at,ended_at,paused_seconds').eq('member_id',currentMember).eq('status','completed').in('target_id',list.map(t=>String(t.id)));
   if(error){box.textContent='Carry-forward load nahi hua: '+error.message;return;}
