@@ -131,6 +131,14 @@ ${R} .rk-roll .rk-ac{display:flex;flex-direction:column;align-items:center;text-
 .rk-roll .rk-ac b{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:#ffd36a}
 ${R} .rk-roll .rk-ac b{color:#2a1650!important;-webkit-text-fill-color:#2a1650!important}
 .rk-roll .rk-ac span{flex:1;font-weight:800;font-size:14px}.rk-ac strong{font-size:22px}`;
+css.textContent+=`
+${R} .rk-list i,${R} .rk-parts i{height:10px;background:rgba(0,0,0,.45)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)!important}
+${R} .rk-list em,${R} .rk-parts em{background:linear-gradient(90deg,#22d3ee,#a7f3d0)!important;border-radius:9px}
+${R} .rk-row.top1 .rk-name em{background:linear-gradient(90deg,#fde68a,#fffbeb)!important}
+${R} .rk-row.top2 .rk-name em{background:linear-gradient(90deg,#cbd5e1,#fff)!important}
+${R} .rk-row.top3 .rk-name em{background:linear-gradient(90deg,#fdba74,#ffedd5)!important}
+${R} .rk-mv.up{color:#6ee7a8!important;-webkit-text-fill-color:#6ee7a8!important}
+${R} .rk-mv.down{color:#ff9d9d!important;-webkit-text-fill-color:#ff9d9d!important}`;
 document.head.appendChild(css);
 
 let busy=false;const last={};
