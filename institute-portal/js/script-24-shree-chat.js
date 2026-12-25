@@ -113,7 +113,21 @@ function briefing(s,n){
  return J(hi,V.targets(s),V.time(s),exam,p==='am'?'':V.strength(s),p==='am'&&s.actions.length?'# 👉 Aaj ka focus\n'+L(s.actions):'');
 }
 async function snap(){const s=await RL.snapshot(mid());if(s.errors.length>5)throw new Error('load');return s}
-async function run(fn){try{const out=await fn(await snap());return role()==='admin'?`# 👤 ${nameOf(picked)}\n${out}`:out}catch(e){console.warn('Shree:',e);return sorry}}
+/* RL-33 Samman */
+const AW=[['☀️ Daily',['Sankalp','Gyan Deepak','Smriti Veer','Vani Veer','Ekagra']],['⚔️ 15 din',['Shoorveer','Tapasvi','Niyam Rakshak','Shreya Sahas']],['👑 90 din',['Sudarshan Samman','Maharathi','Vidya Shiromani','Param Shoorveer']]];
+async function awards(onlyToday){
+  const id=String(mid()),res=await sb.rpc('rl33_sync_awards',{p_member_id:id});
+  if(res.error){console.warn('Shree awards:',res.error);return '# 🏅 Awards\n> Awards ka record abhi nahi khul paya.'}
+  if(onlyToday){
+    const t=await sb.from('member_awards').select('award_key').eq('member_id',id).eq('award_date',today());
+    if(t.error)return '# 🏅 Aaj ke awards\n> Aaj ka record abhi nahi khul paya.';
+    return '# 🏅 Aaj ke awards\n'+(t.data.length?L(t.data.map(x=>x.award_key))+`\n> Aaj ${t.data.length} award mile 🎉`:'> Aaj abhi koi award darj nahi hua. Report approve hone ke baad phir dekhna 💪');
+  }
+  const got=Object.fromEntries((res.data||[]).map(x=>[x.k,x])),sum=(res.data||[]).reduce((a,x)=>a+Number(x.times),0);
+  return `# 🏆 June 2026 se ab tak: ${sum} awards\n`+AW.map(([g,names])=>`# ${g}\n`+T(['Award','Kitni baar','Aakhri'],names.map(n=>[n,got[n]?got[n].times:0,got[n]?String(got[n].last_on).split('-').reverse().join('-'):'-']))).join('\n');
+}
+const showAwards=async only=>{try{const out=await awards(only);return role()==='admin'?`# 👤 ${nameOf(picked)}\n${out}`:out}catch(e){console.warn('Shree awards:',e);return sorry}};
+async function run(fn){try{let out=await fn(await snap());if(out.startsWith('# 🌙 Aaj ka review'))out+='\n'+await awards(true);return role()==='admin'?`# 👤 ${nameOf(picked)}\n${out}`:out}catch(e){console.warn('Shree:',e);return sorry}}
 const full=()=>run(s=>J(V.targets(s),V.time(s),V.progress(s),V.marks(s),V.strength(s),V.exams(s)));
 async function team(){
  if(!members.length)return sorry;
@@ -154,7 +168,7 @@ async function stu(k){
 }
 const SA=[['📝 Homework','hw',/home ?work|kaam|hw/],['💰 Fees','fee',/fee|paisa/],['📅 Attendance','att',/attend|haazri|haziri|present/],['📘 Marks','marks',/mark|test|number|result/],['🗓️ Exam date','exam',/exam|date ?sheet|paper/],['⏰ Timing','time',/time|batch|class kab/]];
 const student=async()=>[await stu('hw'),await stu('att'),await stu('fee'),await stu('exam')].join('\n');
-const acts={'❓ Website help':()=>help(),'📚 Exams':()=>run(V.exams),'📝 Reports':()=>run(V.reports),'🚀 Goals':()=>run(V.goals),'🔴 Pending':()=>run(news),'📋 Puri report':full,'🎯 Targets':()=>run(V.targets),'⏳ Samay':()=>run(V.time),'💪 Kami/Strength':()=>run(V.strength),'📘 Marks':()=>run(V.marks),'⏱️ Padhai':()=>run(V.study),'📈 Progress':()=>run(V.progress),'🌙 Aaj ka review':()=>run(V.review),'📝 Reports':()=>run(V.reports),'📚 Date sheet':()=>run(V.exams),'📢 Notice':()=>run(news),'🚀 Mission/Goal':()=>run(V.goals)};
+const acts={'❓ Website help':()=>help(),'🏅 Awards':()=>showAwards(false),'📚 Exams':()=>run(V.exams),'📝 Reports':()=>run(V.reports),'🚀 Goals':()=>run(V.goals),'🔴 Pending':()=>run(news),'📋 Puri report':full,'🎯 Targets':()=>run(V.targets),'⏳ Samay':()=>run(V.time),'💪 Kami/Strength':()=>run(V.strength),'📘 Marks':()=>run(V.marks),'⏱️ Padhai':()=>run(V.study),'📈 Progress':()=>run(V.progress),'🌙 Aaj ka review':()=>run(V.review),'📝 Reports':()=>run(V.reports),'📚 Date sheet':()=>run(V.exams),'📢 Notice':()=>run(news),'🚀 Mission/Goal':()=>run(V.goals)};
 const MONTHS=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 function askedDate(q){
  if(/parso/.test(q))return day(-2);
@@ -176,6 +190,7 @@ async function reply(t){
  if(/website|help|madad|kaise (bhej|kar|dekh|bhar|use|chala|banau)/.test(q))return help(q);
  if(r==='student'){const h=SA.find(x=>x[2].test(q));return h?stu(h[1]):hello()}
  if(r==='admin'){const m=members.find(m=>m.full_name.toLowerCase().split(' ').some(w=>w.length>2&&q.includes(w)));if(m){picked=m.id;chips();}else if(/sab|team|rank|member/.test(q)||!picked)return team();}
+  if(/award|achie?v|achiv|samman|badge|troph/.test(q))return showAwards(/aaj|today/.test(q));
  if(/puri|poori|full|sab kuch|detail/.test(q))return full();
  const d=askedDate(q);if(d)return run(s=>V.date(s,d));
  if(/^\W*(hi+|hello|hey|namaste|good (morning|evening|night|afternoon)|radhe|jai)\b/.test(q)){const n=await name();return run(s=>briefing(s,n))}
