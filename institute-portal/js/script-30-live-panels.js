@@ -16,9 +16,9 @@ document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
 const table=(head,rows,empty)=>rows.length?`<div class="lv-scroll"><table><thead><tr>${head.map(x=>`<th>${h(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${h(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<p class="lv-sub">${h(empty)}</p>`;
 const kpi=(l,v)=>`<div class="lv-kpi"><small>${h(l)}</small><b>${h(v)}</b></div>`;
 const list=(cls,title,a,empty)=>`<div class="lv-box ${cls}"><b>${title}</b><ul>${(a.length?a:[empty]).map(x=>`<li>${h(x)}</li>`).join('')}</ul></div>`;
-const STATE={done:'✅ Poora',running:'▶️ Chal raha',review:'🕓 Captain review',pending:'⏳ Baaki'};
+const STATE={done:'✅ Poora',running:'▶️ Running',review:'🕓 Captain review',pending:'⏳ Pending'};
 const stamp=()=>new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'});
-const err=s=>s.errors.length?`<p class="lv-sub">⚠️ Load nahi hua: ${h(s.errors.join(', '))}</p>`:'';
+const err=s=>s.errors.length?`<p class="lv-sub">⚠️ Could not load: ${h(s.errors.join(', '))}</p>`:'';
 function panel(id,parent,before){let n=$(id);if(!n&&parent){n=document.createElement('section');n.id=id;n.className='lv';parent.insertBefore(n,before||null)}return n}
 const isMember=()=>{const p=$('memberPortal');return p&&!p.classList.contains('hidden')&&currentMember};
 const isAdmin=()=>{const p=$('adminApp');return p&&!p.classList.contains('hidden')};
@@ -26,24 +26,24 @@ const isAdmin=()=>{const p=$('adminApp');return p&&!p.classList.contains('hidden
 function memberDash(s){
  const root=$('memberPersonalIntelligence');if(!root)return;
  const box=panel('rlLiveDash',root,root.firstChild);
- box.innerHTML=`<h3>⚡ Aaj ka Live Dashboard</h3><div class="lv-sub">${h(RL.dt(today()))} · ${stamp()} par update</div>
- <div class="lv-kpis">${kpi('Target',`${s.todayT.length-s.pending.length}/${s.todayT.length}`)}${kpi('Aaj padhai',RL.hm(s.study))}${kpi('Target me baaki',RL.hm(s.need))}${kpi('Aaj ka samay baaki',RL.hm(s.available))}${kpi('Din ka rating',s.rating.toFixed(1)+'/10')}</div>
- ${s.need>s.available?'<p>⚠️ Bacha hua kaam aaj ke bache samay se zyada hai. Sabse zaroori target pehle lo.</p>':''}
- ${table(['Target','Plan','Hua','Baaki','Status'],s.todayT.map(x=>[x.title,RL.hm(x.plan),RL.hm(x.spent),RL.hm(x.left),STATE[x.state]]),'Aaj koi target assign nahi hua.')}
- <h4>Pichhle 7 din</h4>${table(['Din','Padhai','Target','Report','Score'],s.week.slice().reverse().map(w=>[RL.sd(w.d),RL.hm(w.study),w.total?`${w.done}/${w.total}`:'-',w.report||'Nahi',w.score??'-']),'')}
- <div class="lv-cols">${list('lv-good','💪 Strength',s.good,'Data aate hi dikhega')}${list('lv-weak','🛠️ Kami',s.weak,'Koi badi kami nahi')}${list('lv-next','👉 Ab kya karein',s.actions,'Sab up to date hai')}</div>
- ${s.staleTimers?`<p class="lv-sub">⏱️ ${s.staleTimers} purana timer band nahi hua tha, use ginti me nahi liya.</p>`:''}${err(s)}`;
+ box.innerHTML=`<h3>⚡ Today’s Live Dashboard</h3><div class="lv-sub">${h(RL.dt(today()))} · ${stamp()} par update</div>
+ <div class="lv-kpis">${kpi('Target',`${s.todayT.length-s.pending.length}/${s.todayT.length}`)}${kpi('Study today',RL.hm(s.study))}${kpi('Target time left',RL.hm(s.need))}${kpi('Time left today',RL.hm(s.available))}${kpi('Day rating',s.rating.toFixed(1)+'/10')}</div>
+ ${s.need>s.available?'<p>⚠️ Remaining work exceeds the time left today. Do the most important target first.</p>':''}
+ ${table(['Target','Plan','Done','Left','Status'],s.todayT.map(x=>[x.title,RL.hm(x.plan),RL.hm(x.spent),RL.hm(x.left),STATE[x.state]]),'No targets assigned today.')}
+ <h4>Last 7 days</h4>${table(['Day','Study','Target','Report','Score'],s.week.slice().reverse().map(w=>[RL.sd(w.d),RL.hm(w.study),w.total?`${w.done}/${w.total}`:'-',w.report||'No',w.score??'-']),'')}
+ <div class="lv-cols">${list('lv-good','💪 Strength',s.good,'Will appear when data arrives')}${list('lv-weak','🛠️ Gaps',s.weak,'No major gaps')}${list('lv-next','👉 Next steps',s.actions,'All up to date')}</div>
+ ${s.staleTimers?`<p class="lv-sub">⏱️ ${s.staleTimers} old timer(s) left running were not counted.</p>`:''}${err(s)}`;
 }
 function memberNow(s){
  const host=$('memberSystemNotices');if(!host)return;
  const box=panel('rlLiveNow',host,$('rl33SystemNoticeList'));
  const rows=[];
- s.pending.forEach(x=>rows.push(['Aaj ka target',x.title,x.state==='running'?'Session chal raha hai':'Abhi baaki']));
+ s.pending.forEach(x=>rows.push(['Today’s target',x.title,x.state==='running'?'Session running':'Pending']));
  s.missed.forEach(x=>rows.push(['Chhoota target',x.title,RL.dt(x.target_date)]));
- s.missingReports.forEach(d=>rows.push(['Daily report','Submit nahi hui',RL.dt(d)]));
+ s.missingReports.forEach(d=>rows.push(['Daily report','Not submitted',RL.dt(d)]));
  s.returned.forEach(r=>rows.push(['Report wapas aayi','Sudhar kar dobara bhejo',RL.dt(r.report_date)]));
- s.exams.filter(x=>x.left<=7).forEach(x=>rows.push(['Exam',`${x.subject}: ${x.name}`,x.left?x.left+' din baad':'Aaj']));
- box.innerHTML=`<h4 style="margin-top:0">🔴 Abhi ki live sthiti (${rows.length})</h4>${table(['Kya','Detail','Kab / haal'],rows,'Sab clear hai, kuch pending nahi ✨')}<div class="lv-sub">${stamp()} par live data se. Neeche purane official notices hain.</div>`;
+ s.exams.filter(x=>x.left<=7).forEach(x=>rows.push(['Exam',`${x.subject}: ${x.name}`,x.left?x.left+' days left':'Today']));
+ box.innerHTML=`<h4 style="margin-top:0">🔴 Live status (${rows.length})</h4>${table(['Item','Detail','When / status'],rows,'All clear, nothing pending ✨')}<div class="lv-sub">${stamp()} par live data se. Neeche purane official notices hain.</div>`;
 }
 let memberBusy=false;
 async function refreshMember(){
@@ -57,10 +57,10 @@ function captainDash(rows){
  const open=[...box.querySelectorAll('details[open]')].map(d=>d.dataset.id);
  const need=x=>x.weak.length*2+x.pending.length+x.missed.length;
  const sorted=[...rows].sort((a,b)=>need(b)-need(a));
- box.innerHTML=`<h3>⚡ Live Member Insight</h3><div class="lv-sub">${h(RL.dt(today()))} · ${stamp()} par update · jise dhyan chahiye wo upar</div>
- <div class="lv-kpis">${kpi('Members',rows.length)}${kpi('Aaj ke target',`${RL.sum(rows.map(x=>x.todayT.length-x.pending.length))}/${RL.sum(rows.map(x=>x.todayT.length))}`)}${kpi('Aaj padhai (team)',RL.hm(RL.sum(rows.map(x=>x.study))))}${kpi('Missing reports (7 din)',RL.sum(rows.map(x=>x.missingReports.length)))}</div>
- ${table(['Member','Aaj target','Aaj padhai','7 din padhai','Score','Report aaj','Missing report'],sorted.map(x=>[x.name,`${x.todayT.length-x.pending.length}/${x.todayT.length}`,RL.hm(x.study),RL.hm(x.weekStudy),x.score==null?'-':x.score.toFixed(1),x.reportToday?.status||'Nahi',x.missingReports.length]),'Koi member nahi.')}
- ${sorted.map(x=>`<details data-id="${h(x.id)}" ${open.includes(String(x.id))?'open':''}><summary><b>${h(x.name)}</b> · strength ${x.good.length}, kami ${x.weak.length}</summary><div class="lv-cols">${list('lv-good','💪 Strength',x.good,'Abhi data kam hai')}${list('lv-weak','🛠️ Kami',x.weak,'Koi badi kami nahi')}${list('lv-next','👉 Captain guidance',x.actions,'Appreciate karein, sab theek hai')}</div></details>`).join('')}${err(rows[0]||{errors:[]})}`;
+ box.innerHTML=`<h3>⚡ Live Member Insight</h3><div class="lv-sub">${h(RL.dt(today()))} · ${stamp()} · updated · members needing attention first</div>
+ <div class="lv-kpis">${kpi('Members',rows.length)}${kpi('Today’s targets',`${RL.sum(rows.map(x=>x.todayT.length-x.pending.length))}/${RL.sum(rows.map(x=>x.todayT.length))}`)}${kpi('Study today (team)',RL.hm(RL.sum(rows.map(x=>x.study))))}${kpi('Missing reports (7 days)',RL.sum(rows.map(x=>x.missingReports.length)))}</div>
+ ${table(['Member','Targets today','Study today','Study (7 days)','Score','Report today','Missing report'],sorted.map(x=>[x.name,`${x.todayT.length-x.pending.length}/${x.todayT.length}`,RL.hm(x.study),RL.hm(x.weekStudy),x.score==null?'-':x.score.toFixed(1),x.reportToday?.status||'No',x.missingReports.length]),'No members.')}
+ ${sorted.map(x=>`<details data-id="${h(x.id)}" ${open.includes(String(x.id))?'open':''}><summary><b>${h(x.name)}</b> · strengths ${x.good.length}, gaps ${x.weak.length}</summary><div class="lv-cols">${list('lv-good','💪 Strength',x.good,'Abhi data kam hai')}${list('lv-weak','🛠️ Gaps',x.weak,'No major gaps')}${list('lv-next','👉 Captain guidance',x.actions,'Appreciate karein, sab theek hai')}</div></details>`).join('')}${err(rows[0]||{errors:[]})}`;
 }
 const members=()=>(D.members||[]).filter(m=>m.id);
 let teamBusy=false;
@@ -75,15 +75,15 @@ async function automate(){
  const log=[],flag=k=>{try{return localStorage.getItem('rlAuto:'+k)===today()}catch(e){return false}},mark=k=>{try{localStorage.setItem('rlAuto:'+k,today())}catch(e){}};
  if(!flag('alerts')){
   let ok=0;
-  for(let i=7;i>=1;i--){const {error}=await sb.rpc('rl_generate_accountability_alerts',{p_date:RL.day(-i)});if(error){log.push('Alert check nahi chala: '+error.message);break}ok++}
-  if(ok===7){mark('alerts');log.push('Pichhle 7 din ka check ho gaya')}
+  for(let i=7;i>=1;i--){const {error}=await sb.rpc('rl_generate_accountability_alerts',{p_date:RL.day(-i)});if(error){log.push('Alert check failed: '+error.message);break}ok++}
+  if(ok===7){mark('alerts');log.push('Last 7 days checked')}
  }
  if(!flag('brief')&&members().length){
   let bad=0;for(const m of members()){const {error}=await sb.rpc('rl_admin_generate_member_briefing',{p_member_id:m.id,p_date:today()});if(error)bad++}
-  if(!bad){mark('brief');log.push('Aaj ki briefing sab members ke liye ban gayi')}else log.push(`${bad} member ki briefing nahi bani`);
+  if(!bad){mark('brief');log.push('Today’s briefing created for all members')}else log.push(`${bad} member briefings failed`);
  }
  const a=await sb.from('member_accountability_alerts').select('id,member_id,alert_type,reference_date,reference_key,status').neq('status','Resolved');
- if(a.error){log.push('Alerts load nahi hue');return log}
+ if(a.error){log.push('Alerts did not load');return log}
  const tids=[],dates=[];
  a.data.forEach(x=>{const m=String(x.reference_key||'').match(/^target:(\d+)$/);if(m)tids.push(m[1]);if(/report/i.test(x.alert_type)&&x.reference_date)dates.push(x.reference_date)});
  const tg=tids.length?(await sb.from('member_targets').select('id,execution_status').in('id',tids)).data||[]:[];
@@ -94,7 +94,7 @@ async function automate(){
   const ok=m?tg.some(t=>String(t.id)===m[1]&&['completed','cancelled'].includes(String(t.execution_status).toLowerCase())):/report/i.test(x.alert_type)&&rp.some(r=>r.member_id===x.member_id&&r.report_date===x.reference_date&&['Submitted','Approved'].includes(r.status));
   if(ok){const r=await sb.rpc('rl33_review_accountability_alert',{p_alert_id:+x.id,p_new_status:'Resolved'});if(!r.error&&r.data===true)n++}
  }
- if(n)log.push(`${n} purane alert apne aap Resolved hue (kaam ho chuka tha)`);
+ if(n)log.push(`${n} old alerts auto-resolved (work already done)`);
  return log;
 }
 window.rlAutomate=()=>autoRunning||(autoRunning=automate().finally(()=>autoRunning=null));

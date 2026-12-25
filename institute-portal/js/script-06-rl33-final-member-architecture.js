@@ -21,7 +21,7 @@
     const events=branch('member-events-branch','05','Events & Notices','Official announcements, event details, dates and member notices.');
     const daily=branch('member-dailyreports-branch','06','Study Progression','Assigned targets, planned duration, study timer, session history and daily report submission.');
     const intelligence=branch('member-command-branch','07','Personal Command Centre','Personal goals, daily briefing, progress insights, achievements, weekly reflection and dashboard preferences.');
-    const ranking=branch('member-ranking-branch','08','RL-33 Ranking','Aaj, hafta, mahina aur all-time competition ranking.');
+    const ranking=branch('member-ranking-branch','08','RL-33 Ranking','Today, weekly, monthly and all-time rankings.');
     const reports=branch('member-reportcard-branch','09','Progress Report','Academic progress, character and routine progress, performance graphs and approved reports.');
     const contact=branch('member-contact-branch','10','Official Contact','Official RL-33 support and communication details.');
 

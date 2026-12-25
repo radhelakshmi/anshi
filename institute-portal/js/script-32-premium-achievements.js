@@ -69,7 +69,7 @@ ${P} .pa-print{width:100%;margin-top:14px;min-height:46px;border:0;border-radius
  let last=0,busy=false,who=null,tab=0;
  function printBox(box){
   const w=window.open('','_blank');
-  if(!w){alert('Print ke liye pop-up allow karein');return}
+  if(!w){alert('Allow pop-ups to print');return}
   const c=box.cloneNode(true);
   c.querySelectorAll('.pa-print,.pa-tabs,details').forEach(x=>x.remove());
   c.querySelectorAll('[data-p]').forEach((x,i)=>{x.hidden=false;x.insertAdjacentHTML('afterbegin',`<h4>${['☀️ Daily','⚔️ 15 Days','👑 90 Days'][i]}</h4>`)});
@@ -123,29 +123,29 @@ ${P} .pa-print{width:100%;margin-top:14px;min-height:46px;border:0;border-radius
    let streak=0;for(let i=0;i<90;i++){const d=ago(i),r=reports.find(x=>x.report_date===d);if(r&&r.status==='Approved'&&!holiday(r))streak++;else if(i===0||(r&&(holiday(r)||r.status==='Submitted')))continue;else break}
    /* [icon, naam, shart, mila?, progress %, abhi] */
    const num=(icon,name,rule,val,goal,unit,extra=true)=>[icon,name,rule,extra&&val>=goal,val/goal*100,`${Math.floor(val*10)/10} / ${goal} ${unit}`];
-   const yes=(icon,name,rule,v)=>[icon,name,rule,!!v,v?100:0,v?'Ho gaya':r0?'Aaj nahi hua':'Report approval ka intezaar'];
+   const yes=(icon,name,rule,v)=>[icon,name,rule,!!v,v?100:0,v?'Done':r0?'Not done today':'Awaiting report approval'];
    const gain=d15.p-prev15.p;
    const groups=[
     ['☀️ Daily',[
-     ['🔥','Sankalp','Aaj ke sab targets',d0.n>0&&d0.done===d0.n,d0.p,d0.n?`${d0.done} / ${d0.n} targets`:'Aaj target nahi mila'],
-     num('📚','Gyan Deepak','Ek din mein 4 ghante (timer ya report, jo zyada ho)',today_h,4,'ghante'),
+     ['🔥','Sankalp','All of today’s targets',d0.n>0&&d0.done===d0.n,d0.p,d0.n?`${d0.done} / ${d0.n} targets`:'No target today'],
+     num('📚','Gyan Deepak','4 hours in a day (timer or report, whichever is higher)',today_h,4,'ghante'),
      yes('🔁','Smriti Veer','Revision',r0&&r0.revision_done),
      yes('🗣️','Vani Veer','English practice',r0&&r0.english_practice),
-     ['🏹','Ekagra','Screen time 2 ghante tak',screen!==null&&screen<=120,screen!==null&&screen<=120?100:0,screen===null?'Report approval ka intezaar':`${(screen/60).toFixed(1)} ghante screen`]]],
+     ['🏹','Ekagra','Screen time 2 ghante tak',screen!==null&&screen<=120,screen!==null&&screen<=120?100:0,screen===null?'Awaiting report approval':`${(screen/60).toFixed(1)} ghante screen`]]],
     ['⚔️ 15 Days',[
      num('🛡️','Shoorveer',`85% targets poore + 10 din targets mile hon (abhi ${d15.days} din)`,d15.p,85,'%',d15.days>=10),
-     num('⏳','Tapasvi','50 ghante padhai',study(0,14),50,'ghante'),
-     num('📜','Niyam Rakshak','12 din report',rdays(15),12,'din'),
-     ['🌅','Shreya Sahas','Pichhle 15 din se 10% behtar targets',prev15.n>0&&d15.n>0&&gain>=10,prev15.n?gain*10:0,prev15.n?`${gain>0?'+':''}${gain}% badlav`:'Purana record nahi']]],
+     num('⏳','Tapasvi','50 study hours',study(0,14),50,'ghante'),
+     num('📜','Niyam Rakshak','12 days of reports',rdays(15),12,'din'),
+     ['🌅','Shreya Sahas','Targets 10% better than the previous 15 days',prev15.n>0&&d15.n>0&&gain>=10,prev15.n?gain*10:0,prev15.n?`${gain>0?'+':''}${gain}% badlav`:'No earlier record']]],
     ['👑 90 Days',[
      num('☸️','Sudarshan Samman',`90% targets poore + 60 din targets mile hon (abhi ${d90.days} din)`,d90.p,90,'%',d90.days>=60),
-     num('🏔️','Maharathi','300 ghante padhai',study(0,89),300,'ghante'),
+     num('🏔️','Maharathi','300 study hours',study(0,89),300,'ghante'),
      num('🎓','Vidya Shiromani','85% test average (kam se kam 3 test)',avg,85,'%',recent.length>=3),
-     num('🛡️','Param Shoorveer','80 din report',rdays(90),80,'din')]]];
+     num('🛡️','Param Shoorveer','80 days of reports',rdays(90),80,'din')]]];
    const count=g=>g[1].filter(a=>a[3]).length,won=groups.reduce((s,g)=>s+count(g),0);
    const aw=await sb.rpc('rl33_sync_awards',{p_member_id:String(id)});
    const got=Object.fromEntries((aw.data||[]).map(x=>[x.k,x]));
-   const times=n=>aw.error?'Ginti abhi connect nahi hui':got[n]?`🏅 × ${got[n].times} · aakhri ${nice(got[n].last_on)}`:'🏅 × 0';
+   const times=n=>aw.error?'Count not connected yet':got[n]?`🏅 × ${got[n].times} · aakhri ${nice(got[n].last_on)}`:'🏅 × 0';
    const title=won>=12?'RL-33 Ratna':won>=9?'Maharathi':won>=6?'Shoorveer':won>=3?'Veer':'Sadhak';
    const COL={Sankalp:['#e11d48','#5b0f33'],'Gyan Deepak':['#2563eb','#1e1b6b'],'Smriti Veer':['#7c3aed','#2e1065'],'Vani Veer':['#0891b2','#123a5c'],Ekagra:['#65a30d','#1f3d14'],Shoorveer:['#2563eb','#1e1b6b'],Tapasvi:['#ea580c','#6b1230'],'Niyam Rakshak':['#059669','#064e4a'],'Shreya Sahas':['#c026d3','#3b1266'],'Sudarshan Samman':['#4f46e5','#211a5e'],Maharathi:['#0f766e','#0b2f4a'],'Vidya Shiromani':['#b45309','#4a1033'],'Param Shoorveer':['#be123c','#3f0d2b']};
    const card=a=>`<div class="pa-c${a[3]?' pa-won':''}" style="--a:${COL[a[1]][0]};--b:${COL[a[1]][1]}"><div class="pa-top"><span class="pa-icon">${a[0]}</span><span class="pa-tag">${a[3]?'✓ Abhi mila hua':'🔒 Abhi baaki'}</span></div><b>${a[1]}</b><div class="pa-rule">${a[2]}</div>${bar(a[4])}<div class="pa-val">${a[5]}</div><small>${times(a[1])}</small></div>`;
@@ -153,19 +153,19 @@ ${P} .pa-print{width:100%;margin-top:14px;min-height:46px;border:0;border-radius
    const norm=s=>String(s||'').trim().toLowerCase();
    const plan=e=>{const days=Math.round((new Date(e.d)-new Date(today))/864e5),old=tests.find(t=>norm(t.subject)===norm(e.s));
     const goal=old?Math.min(100,old.p+(old.p<60?15:old.p<85?8:3)):75;
-    const steps=days<=1?['Short notes aur formulae/points dohrao','Naya topic mat uthao, time par so jao']:days<=4?['Roz ek full revision','Ek sample paper time lagakar','Galtiyan alag likho']:['Syllabus ko dino me baanto','Har 2 din me ek practice test','Aakhri 3 din sirf revision'];
+    const steps=days<=1?['Short notes aur formulae/points dohrao','No new topics; sleep on time']:days<=4?['Roz ek full revision','Ek sample paper time lagakar','Galtiyan alag likho']:['Syllabus ko dino me baanto','A practice test every 2 days','Revision only in the last 3 days'];
     return `<div class="pa-c" style="margin-bottom:10px"><strong>${h(e.s)} · ${h(e.n)}</strong><div>${nice(e.d)} · ${days===0?'Aaj':days+' din baaki'}</div><div>${old?`Pichhla score ${old.p}% → `:''}Goal ${goal}%</div><ul>${steps.map(s=>`<li>${s}</li>`).join('')}</ul></div>`};
    let box=document.getElementById('paDash');if(!box){box=document.createElement('div');box.id='paDash';anchor.parentElement.appendChild(box);}
    anchor.style.display='none';
    box.innerHTML=`<div class="pa-hero"><div class="pa-ring" style="background:conic-gradient(#f5d58a ${won/13*100}%,rgba(255,255,255,.2) 0)"><div><b>${won}/13</b><small>awards</small></div></div><div class="pa-name"><div class="pa-eye">✦ RL-33 SAMMAN ✦</div><div class="pa-title">👑 ${title}</div></div><div class="pa-streak"><b>🔥 ${streak}</b><small>din report streak</small></div></div>
-   <button type="button" class="pa-print">🖨️ Print / PDF save karein</button>
-   <div class="pa-note">June 2026 se ab tak</div><div class="pa-chips">${aw.error?'<span class="pa-chip">SQL setup baaki hai</span>':(aw.data||[]).map(x=>`<span class="pa-chip">${h(x.k)} <b>×${x.times}</b></span>`).join('')||'<span class="pa-chip">Abhi koi award darj nahi</span>'}</div>
-   <details><summary>Yeh kaise ginte hain?</summary>Daily: sirf aaj · 15 Days: pichhle 15 din · 90 Days: pichhle 90 din.<br>Awards x / 13: jinki shart abhi poori hai.<br>Title: 0–2 Sadhak, 3–5 Veer, 6–8 Shoorveer, 9–11 Maharathi, 12–13 RL-33 Ratna.<br>Streak: lagataar approved report wale din (holiday se nahi tootti).</details>
+   <button type="button" class="pa-print">🖨️ Print / Save PDF</button>
+   <div class="pa-note">Since June 2026</div><div class="pa-chips">${aw.error?'<span class="pa-chip">SQL setup pending</span>':(aw.data||[]).map(x=>`<span class="pa-chip">${h(x.k)} <b>×${x.times}</b></span>`).join('')||'<span class="pa-chip">No awards recorded yet</span>'}</div>
+   <details><summary>How is this counted?</summary>Daily: today · 15 Days: last 15 days · 90 Days: last 90 days.<br>Awards x / 13: awards whose condition is currently met.<br>Title: 0–2 Sadhak, 3–5 Veer, 6–8 Shoorveer, 9–11 Maharathi, 12–13 RL-33 Ratna.<br>Streak: consecutive days with approved reports (holidays do not break it).</details>
    <div class="pa-tabs">${groups.map((g,i)=>`<button type="button" data-t="${i}" aria-pressed="${i===tab}">${g[0]}</button>`).join('')}</div>
    ${groups.map((g,i)=>`<div data-p="${i}"${i===tab?'':' hidden'}><div class="pa-mile">Mile: ${count(g)} / ${g[1].length}</div><div class="pa-grid" data-n="${g[1].length}">${g[1].map(card).join('')}</div></div>`).join('')}
    <h4>🏛️ SHAHI SAMMAN</h4><div class="pa-grid pa-two"><div class="pa-c pa-royal" style="--a:#92650f;--b:#4a1033"><b>👑 Lakshmi Chaturdarsh</b><div>Sarvashreshtha: padhai, charitra, daya aur seva. Captain dwara.<br><br>2025: Priya Gupta · Shreya<br>2026: Priya Gupta · Anshika</div></div><div class="pa-c pa-royal" style="--a:#0e7490;--b:#2a1052"><b>🌟 Pranshi Netritva</b><div>Zimmedari aur sabki madad. Captain dwara.</div></div></div>
-   <h4>📝 PICHHLE RESULTS</h4>${tests.slice(0,5).map(t=>`<div class="pa-c pa-row"><div class="pa-top"><div><strong>${h(t.subject)}</strong><div class="pa-rule">${h(t.test_name)} · ${nice(t.test_date)}</div></div><b>${t.marks_obtained}/${t.total_marks} (${t.p}%)</b></div>${bar(t.p)}</div>`).join('')||'<div class="pa-c">Abhi koi result record nahi hai.</div>'}
-   <h4>🎓 EXAM PLAN</h4>${exams.slice(0,4).map(plan).join('')||'<div class="pa-c">Koi published exam aane wala nahi hai.</div>'}`;
+   <h4>📝 PICHHLE RESULTS</h4>${tests.slice(0,5).map(t=>`<div class="pa-c pa-row"><div class="pa-top"><div><strong>${h(t.subject)}</strong><div class="pa-rule">${h(t.test_name)} · ${nice(t.test_date)}</div></div><b>${t.marks_obtained}/${t.total_marks} (${t.p}%)</b></div>${bar(t.p)}</div>`).join('')||'<div class="pa-c">No results recorded yet.</div>'}
+   <h4>🎓 EXAM PLAN</h4>${exams.slice(0,4).map(plan).join('')||'<div class="pa-c">No upcoming published exams.</div>'}`;
    box.onclick=e=>{if(e.target.closest('.pa-print'))return printBox(box);const b=e.target.closest('[data-t]');if(!b)return;tab=+b.dataset.t;box.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));box.querySelectorAll('[data-p]').forEach(x=>x.hidden=+x.dataset.p!==tab)};
    who=id;last=Date.now();
   }catch(e){console.warn('Premium achievements:',e)}finally{busy=false}

@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i);
 const h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const hm=m=>{m=Math.round(m);return m<60?m+'m':Math.floor(m/60)+'h '+(m%60)+'m'};
 const CLS={'RL33-M02':'7','RL33-M08':'11','RL33-M09':'7'},GOAL={'12':330,'11':270,'7':180};
-const TABS=[['today','Aaj'],['week','Hafta'],['month','Mahina'],['all','All-time']];
+const TABS=[['today','Today'],['week','This Week'],['month','This Month'],['all','All-time']];
 const ICON={Sankalp:'🔥','Gyan Deepak':'🪔','Smriti Veer':'🧠','Vani Veer':'🗣️',Ekagra:'🎯',Shoorveer:'⚔️',Tapasvi:'🕉️','Niyam Rakshak':'🛡️','Shreya Sahas':'🚀','Sudarshan Samman':'☸️',Maharathi:'🏹','Vidya Shiromani':'📜','Param Shoorveer':'👑'};
 const HON=()=>window.RL33_HONOURS||{member:{},chaturdarsh:[],academic:[]};
 const state={tab:'week',cls:'',open:null};
@@ -30,25 +30,25 @@ function render(box){
  const meI=list.findIndex(x=>x.member_id===meId),me=list[meI];
  let mine='';
  if(me){
-  const up=list[meI-1];let tip='Aap sabse aage hain. Yeh jagah bachaye rakhein!';
+  const up=list[meI-1];let tip='You are in the lead. Keep it up!';
   if(up){const gap=up.score-me.score,w=t==='today'?45:30,need=gap/w*GOAL[me.cls]*me.days,room=GOAL[me.cls]*me.days-me.study;
-   tip=need<=room?`${h(up.name)} se aage jaane ke liye lagbhag ${hm(need+1)} aur padhein.`:`${h(up.name)} ${gap.toFixed(1)} point aage hain. Study ke saath targets aur test par dhyan dein.`}
-  mine=`<div class="rk-me"><div class="rk-big">#${meI+1}</div><div class="rk-mid"><small>AAPKA RANK</small><b>${h(me.name)}</b><p>${tip}</p></div><div class="rk-score"><b>${me.score.toFixed(1)}</b><small>/100</small>${move(me,meI)}</div></div>`;
+   tip=need<=room?`Study about ${hm(need+1)} more to move ahead of ${h(up.name)}.`:`${h(up.name)} is ${gap.toFixed(1)} points ahead. Focus on study, targets and tests.`}
+  mine=`<div class="rk-me"><div class="rk-big">#${meI+1}</div><div class="rk-mid"><small>YOUR RANK</small><b>${h(me.name)}</b><p>${tip}</p></div><div class="rk-score"><b>${me.score.toFixed(1)}</b><small>/100</small>${move(me,meI)}</div></div>`;
  }
  const pod=list.length>=3?`<div class="rk-pod">${[1,0,2].map(i=>{const x=list[i];return`<div class="rk-p p${i+1}${x.member_id===meId?' mine':''}"><div class="rk-av">${avatar(x.name)}</div><span>${['🥇','🥈','🥉'][i]}</span><b>${h(x.name)}</b><strong>${x.score.toFixed(1)}</strong></div>`}).join('')}</div>`:'';
  const awards=id=>(box.awards||[]).filter(a=>a.member_id===id&&a.period===t).map(a=>`<span>${ICON[a.award]||'🏅'} ${h(a.award)} <b>×${h(a.times)}</b></span>`).join('');
- const item=(x,i)=>`<details class="rk-row${x.member_id===meId?' mine':''}" data-id="${h(x.member_id)}"${state.open===x.member_id?' open':''}><summary><span class="rk-no">${i+1}</span><span class="rk-av">${avatar(x.name)}</span><span class="rk-name"><b>${h(x.name)}${(HON().member[x.member_id]||[]).some(a=>a.startsWith('👑'))?' 👑':''}</b><small>Class ${x.cls} · ${hm(x.study)}</small><i><em style="width:${x.score}%"></em></i></span><span class="rk-pts"><b>${x.score.toFixed(1)}</b>${move(x,i)}</span></summary>
-  <div class="rk-det">${[['📚 Study',hm(x.study)],['🎯 Targets',`${x.done}/${x.slots}`],['📝 Test avg',x.test_pct==null?'-':Math.round(x.test_pct)+'%'],['📱 Screen / din',x.screen==null?'-':hm(x.screen)],['🏅 Awards',x.awards]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
+ const item=(x,i)=>`<details class="rk-row${i<3?' top'+(i+1):''}${x.member_id===meId?' mine':''}" data-id="${h(x.member_id)}"${state.open===x.member_id?' open':''}><summary><span class="rk-no">${i+1}</span><span class="rk-av">${avatar(x.name)}</span><span class="rk-name"><b>${h(x.name)}${(HON().member[x.member_id]||[]).some(a=>a.startsWith('👑'))?' 👑':''}</b><small>Class ${x.cls} · ${hm(x.study)}</small><i><em style="width:${x.score}%"></em></i></span><span class="rk-pts"><b>${x.score.toFixed(1)}</b>${move(x,i)}</span></summary>
+  <div class="rk-det">${[['📚 Study',hm(x.study)],['🎯 Targets',`${x.done}/${x.slots}`],['📝 Test avg',x.test_pct==null?'-':Math.round(x.test_pct)+'%'],['📱 Screen / day',x.screen==null?'-':hm(x.screen)],['🏅 Awards',x.awards]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
   <div class="rk-aw">${awards(x.member_id)}</div>
   ${(HON().member[x.member_id]||[]).length?`<div class="rk-hon">${HON().member[x.member_id].map(a=>`<span>${h(a)}</span>`).join('')}</div>`:''}
   <div class="rk-parts">${x.parts.map(p=>`<div><small>${p[0]}</small><i><em style="width:${p[1]*100}%"></em></i><b>${(p[1]*p[2]).toFixed(1)}/${p[2]}</b></div>`).join('')}</div></details>`;
- box.innerHTML=`<div class="rk-head"><small>✦ RL-33 · MISSION LP-2030 ✦</small><h3>🏆 RL-33 Ranking</h3><p>Mehnat se rank, rank se pehchaan</p></div>
+ box.innerHTML=`<div class="rk-head"><small>✦ RL-33 · MISSION LP-2030 ✦</small><h3>🏆 RL-33 Ranking</h3><p>Hard work earns rank. Rank earns recognition.</p></div>
  <div class="rk-tabs">${TABS.map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===t}">${n}</button>`).join('')}</div>
- <div class="rk-chips">${[['','Sabhi'],['12','Class 12'],['11','Class 11'],['7','Class 7']].map(([k,n])=>`<button type="button" data-cls="${k}" aria-pressed="${k===state.cls}">${n}</button>`).join('')}</div>
- ${mine}${pod}<div class="rk-list">${list.map(item).join('')||'<p>Abhi data nahi hai.</p>'}</div>
+ <div class="rk-chips">${[['','All'],['12','Class 12'],['11','Class 11'],['7','Class 7']].map(([k,n])=>`<button type="button" data-cls="${k}" aria-pressed="${k===state.cls}">${n}</button>`).join('')}</div>
+ ${mine}${pod}<div class="rk-list">${list.map(item).join('')||'<p>No data yet.</p>'}</div>
  <div class="rk-roll"><h4>👑 Lakshmi Chaturdarsh Award</h4>${HON().chaturdarsh.map(([y,n])=>`<div><b>${y}</b><span>${h(n)}</span></div>`).join('')}
  <h4>🎓 Academic Excellence 2025–26</h4>${HON().academic.map(([n,p],i,a)=>`<div><b>#${a.findIndex(z=>z[1]===p)+1}</b><span>${h(n)}</span><strong>${p}%</strong></div>`).join('')}</div>
- <p class="rk-note">${t==='today'?'Aaj ka score: Study 45 · Targets 40 · Routine 15':'Score: Study 30 · Targets 25 · Test 25 · Routine 10 · Screen 5 · Awards 5'}. Study apni class ke goal se napi jaati hai.</p>`;
+ <p class="rk-note">${t==='today'?'Today’s score: Study 45 · Targets 40 · Routine 15':'Score: Study 30 · Targets 25 · Test 25 · Routine 10 · Screen 5 · Awards 5'}. Study is measured against each class goal.</p>`;
 }
 
 const css=document.createElement('style'),R='html body .rk:not(#a):not(#b):not(#c)';
@@ -63,7 +63,8 @@ ${R} .rk-head h3{font:700 clamp(28px,6vw,40px) 'Cormorant Garamond',Georgia,seri
 .rk-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:14px 0 10px;padding:5px;border-radius:14px;background:#f4e9ea}
 ${R} button{min-height:40px;border:0;border-radius:10px;background:transparent!important;color:#7a4b63!important;-webkit-text-fill-color:#7a4b63!important;font-weight:800;cursor:pointer;box-shadow:none!important;padding:6px 10px;margin:0}
 ${R} button[aria-pressed=true]{background:#5a1a3a!important;color:#ffe7b0!important;-webkit-text-fill-color:#ffe7b0!important}
-.rk-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.rk-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px;padding:0 5px}
+.rk-tabs button,.rk-chips button{width:100%;min-width:0;white-space:nowrap;font-size:12px}
 ${R} .rk-chips button{border:1px solid #e6cfa0;border-radius:99px;min-height:34px;font-size:12px}
 .rk-me{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;margin-bottom:14px}
 ${R} .rk-me{background:linear-gradient(135deg,#f8e7bd,#fff6df)!important;border:2px solid #c99b45}
@@ -71,10 +72,15 @@ ${R} .rk-big{font:800 36px 'Cormorant Garamond',Georgia,serif}
 .rk-mid{flex:1;min-width:0}.rk-mid b{display:block;font-size:18px}.rk-mid p{font-size:13px}.rk-mid small{font-size:10px;letter-spacing:.14em;font-weight:800}
 .rk-score{text-align:right}.rk-score b{font-size:26px}
 .rk-score .rk-mv{display:block}
-.rk-pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin-bottom:14px}
-.rk-p{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:12px 6px;border-radius:18px 18px 10px 10px}
+.rk-pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch;margin-bottom:14px}
+.rk-p{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:18px 8px;min-height:190px;border-radius:18px}
 ${R} .rk-p{background:#fff!important;border:1px solid #ead9c4}
-${R} .rk-p.p1{background:linear-gradient(180deg,#ffedbd,#fff)!important;border:2px solid #c99b45;padding-top:24px;padding-bottom:24px}
+${R} .rk-p.p1{background:#fff0c4!important;border:2px solid #c99b45}
+${R} .rk-p.p2{background:#f1f3f7!important;border:2px solid #9aa5b8}
+${R} .rk-p.p3{background:#fbe9dc!important;border:2px solid #c07a45}
+${R} .rk-row.top1{background:#fff3cf!important;border:2px solid #c99b45}
+${R} .rk-row.top2{background:#f1f3f7!important;border:2px solid #9aa5b8}
+${R} .rk-row.top3{background:#fbe9dc!important;border:2px solid #c07a45}
 ${R} .rk-p.mine,${R} .rk-row.mine{border:2px solid #8a2a52}
 .rk-p b{font-size:13px;overflow-wrap:anywhere}.rk-p strong{font-size:20px}
 .rk-av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid #d8b56a}
@@ -130,7 +136,7 @@ async function tick(){
   if(mp&&!mp.classList.contains('hidden')&&currentMember)await show('rkMember',currentMember,b=>{const a=$('member-ranking-branch');if(a)a.append(b);return !!a});
   if(admin&&!admin.classList.contains('hidden')){
    const root=$('rl33CaptainIntelligence');
-   if(root)await show('rkAdmin','RL33-M04',b=>{const g=root.querySelector('.rl33-pi-grid');g?g.before(b):root.appendChild(b);return true});
+   if(root)await show('rkAdmin','',b=>{const g=root.querySelector('.rl33-pi-grid');g?g.before(b):root.appendChild(b);return true});
   }
  }catch(e){console.warn('Ranking:',e)}finally{busy=false}
 }

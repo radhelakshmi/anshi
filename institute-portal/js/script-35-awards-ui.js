@@ -3,7 +3,7 @@
 const $=i=>document.getElementById(i);
 /* Records (website "Our Achievements" se) */
 window.RL33_HONOURS={
- chaturdarsh:[['2025','Priya Gupta · Shreya'],['2026','Priya Gupta (lagataar 2 saal) · Anshika (sabse choti)']],
+ chaturdarsh:[['2025','Priya Gupta · Shreya'],['2026','Priya Gupta (2 years in a row) · Anshika (youngest)']],
  academic:[['Priya Gupta',100],['Pragya',100],['Lakshmi Gupta',99.4],['Anshika',96],['Aarushi',94],['Manish Gupta',91]],
  member:{'RL33-M01':['🎓 99.4% (2025–26)'],'RL33-M02':['👑 Lakshmi Chaturdarsh 2025','👑 Lakshmi Chaturdarsh 2026','🎓 100% (2025–26)'],
   'RL33-M03':['👑 Lakshmi Chaturdarsh 2026','🎓 96% (2025–26)'],'RL33-M06':['🎓 94% (2025–26)'],
@@ -58,11 +58,11 @@ function watchReport(paperId){
  const add=async()=>{
   const id=host.querySelector('.rl33-dossier-member>div:nth-child(2) strong')?.textContent.trim();
   if(!id||host.querySelector('.aw35'))return;
-  const box=document.createElement('section');box.className='aw35';box.innerHTML='<h3>🏆 Awards &amp; Honours</h3><p>Load ho raha hai…</p>';
+  const box=document.createElement('section');box.className='aw35';box.innerHTML='<h3>🏆 Awards &amp; Honours</h3><p>Loading…</p>';
   host.appendChild(box);
   try{const a=await awards(id);
-   box.innerHTML=`<h3>🏆 Awards &amp; Honours</h3>${honour(id)}<p>June 2026 se ab tak: <b>${total(a)}</b> awards · ${a.length} tarah ke</p>${a.length?`<div class="g">${cards(a)}</div>`:'<p>Abhi koi award darj nahi.</p>'}`;
-  }catch(e){console.warn('Report awards:',e);box.innerHTML='<h3>🏆 Awards &amp; Honours</h3><p>Awards ka record abhi nahi khul paya.</p>'}
+   box.innerHTML=`<h3>🏆 Awards &amp; Honours</h3>${honour(id)}<p>Since June 2026: <b>${total(a)}</b> awards · ${a.length} tarah ke</p>${a.length?`<div class="g">${cards(a)}</div>`:'<p>No awards recorded yet.</p>'}`;
+  }catch(e){console.warn('Report awards:',e);box.innerHTML='<h3>🏆 Awards &amp; Honours</h3><p>Awards could not be opened.</p>'}
  };
  new MutationObserver(add).observe(host,{childList:true});add();
 }
@@ -81,8 +81,8 @@ async function board(){
   if(!box){box=document.createElement('section');box.id='aw35Board';box.className='aw35';const grid=root.querySelector('.rl33-pi-grid');grid?grid.before(box):root.appendChild(box)}
   const open=[...box.querySelectorAll('details[open]')].map(d=>d.dataset.id);
   const sum=rows.reduce((s,r)=>s+total(r.a||[]),0),top=rows.find(r=>r.a&&total(r.a)>0);
-  box.innerHTML=`<h3>🏆 Team Awards Board</h3><p>Team ke kul awards: <b>${sum}</b>${top?` · Sabse aage: <b>${h(top.m.full_name)}</b>`:''}</p>
-  <div class="g">${rows.map((r,i)=>`<div class="c" style="background:linear-gradient(145deg,${HUE[i%HUE.length]},#2a0f26)"><span>${r.a&&total(r.a)?['🥇','🥈','🥉'][i]||'🏅':'▫️'} ${h(r.m.full_name||r.m.id)}</span><b>${r.a?total(r.a):'—'}</b><small>${r.a?(r.a.length?'awards':'Abhi koi award nahi'):'Load nahi hua'}</small></div>`).join('')}</div>
+  box.innerHTML=`<h3>🏆 Team Awards Board</h3><p>Total team awards: <b>${sum}</b>${top?` · Sabse aage: <b>${h(top.m.full_name)}</b>`:''}</p>
+  <div class="g">${rows.map((r,i)=>`<div class="c" style="background:linear-gradient(145deg,${HUE[i%HUE.length]},#2a0f26)"><span>${r.a&&total(r.a)?['🥇','🥈','🥉'][i]||'🏅':'▫️'} ${h(r.m.full_name||r.m.id)}</span><b>${r.a?total(r.a):'—'}</b><small>${r.a?(r.a.length?'awards':'Abhi koi award nahi'):'Could not load'}</small></div>`).join('')}</div>
   ${rows.filter(r=>r.a?.length).map(r=>`<details data-id="${h(r.m.id)}" style="margin-top:10px" ${open.includes(String(r.m.id))?'open':''}><summary style="cursor:pointer;color:#fff">${h(r.m.full_name)} ke awards dekhein</summary><div class="g">${cards(r.a)}</div></details>`).join('')}`;
   last=Date.now();
  }finally{busy=false}

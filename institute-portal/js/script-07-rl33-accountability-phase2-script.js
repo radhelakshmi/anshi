@@ -109,7 +109,7 @@
   const reported=new Set(((D&&D.reports)||[]).filter(r=>['Submitted','Approved'].includes(r.status)).map(r=>r.report_date));
    const visible=(noticeRows||[]).filter(n=>{const t=noticeTimes[n.id]||{};if((n.is_read&&older3(t.read_at))||older3(t.resolved_at))return false;if(/report/i.test(n.notice_type||'')&&reported.has(n.reference_date))return false;const target=resolveLiveTarget(n.reference_key,n.title,n.message,liveTargets);return !(target&&target.execution_status==='Completed'&&/incomplete target|target incomplete|not marked.*complete/i.test(`${n.notice_type||''} ${n.title||''} ${n.message||''}`));});
    // Target execution is shown only in the Progress & Improvement Board.
-   const noticeHtml=visible.length?visible.map(n=>{const message=String(n.message||'');const preview=message.length>260?message.slice(0,260).trimEnd()+'…':message;return `<article class="rl33-p2-notice ${n.is_read?'':'unread'}"><div class="rl33-p2-alert-top"><b>${escP(n.title||'System Notice')}</b><span class="rl33-p2-chip">${n.is_read?'READ':'UNREAD'}</span></div><p class="rl33-notice-preview">${escP(preview)}</p><div class="rl33-p2-meta"><span>${escP(noticeTypeLabel(n.notice_type))}</span><span>${escP(n.reference_date||n.created_at?.slice(0,10)||'Date unavailable')}</span></div><div class="rl33-p2-actions"><button type="button" class="btn light" data-open-member-notice="${escP(n.id)}">Read More</button>${n.is_read?'':`<button type="button" class="btn light" data-system-read="${escP(n.id)}">Mark as Read</button>`}</div></article>`}).join(''):'<div class="rl33-p2-empty">No active system notices. Jo kaam ho chuka hai uske notice yahan se apne aap hat jate hain.</div>';
+   const noticeHtml=visible.length?visible.map(n=>{const message=String(n.message||'');const preview=message.length>260?message.slice(0,260).trimEnd()+'…':message;return `<article class="rl33-p2-notice ${n.is_read?'':'unread'}"><div class="rl33-p2-alert-top"><b>${escP(n.title||'System Notice')}</b><span class="rl33-p2-chip">${n.is_read?'READ':'UNREAD'}</span></div><p class="rl33-notice-preview">${escP(preview)}</p><div class="rl33-p2-meta"><span>${escP(noticeTypeLabel(n.notice_type))}</span><span>${escP(n.reference_date||n.created_at?.slice(0,10)||'Date unavailable')}</span></div><div class="rl33-p2-actions"><button type="button" class="btn light" data-open-member-notice="${escP(n.id)}">Read More</button>${n.is_read?'':`<button type="button" class="btn light" data-system-read="${escP(n.id)}">Mark as Read</button>`}</div></article>`}).join(''):'<div class="rl33-p2-empty">No active system notices. Notices for completed work are removed automatically.</div>';
    host.innerHTML=`<section class="rl33-notice-board-list"><div class="rl33-progress-subhead"><b>Official system notices</b><span>${visible.length} notice${visible.length===1?'':'s'}</span></div>${noticeHtml}</section>`;
    host.querySelectorAll('[data-system-read]').forEach(b=>b.addEventListener('click',()=>markNoticeRead(b.dataset.systemRead)));
    host.querySelectorAll('[data-open-member-notice]').forEach(b=>b.addEventListener('click',()=>openMemberNotice(b.dataset.openMemberNotice)));
@@ -162,7 +162,7 @@
  async function loadAdminAlerts(){
   const host=$p('rl33AlertList');if(host)host.innerHTML='<div class="rl33-p2-empty">Loading alerts…</div>';
   try{await assertAdmin();
-   const extra=await sb.rpc('rl33_generate_extra_alerts');if(extra.error)say('rl33GenerateMessage','Screen/score alert nahi bane: '+extra.error.message,'error');
+   const extra=await sb.rpc('rl33_generate_extra_alerts');if(extra.error)say('rl33GenerateMessage','Screen/score alerts failed: '+extra.error.message,'error');
    const {data,error}=await sb.from('member_accountability_alerts').select('id,member_id,alert_type,title,message,reference_date,reference_key,status,created_at,reviewed_at').order('created_at',{ascending:false});
    if(error)throw error;const rank={Open:0,Reviewed:1,Resolved:2};alertRows=(data||[]).sort((a,b)=>(rank[a.status]??0)-(rank[b.status]??0)||String(b.reference_date||'').localeCompare(String(a.reference_date||'')));
    const targetIds=[...new Set(alertRows.map(a=>String(a.reference_key||'').match(/^target:(\d+)$/)?.[1]).filter(Boolean))];
@@ -211,7 +211,7 @@
  }
  function noticeText(a){
   const t=accountabilityTargets.find(x=>'target:'+x.id===a.reference_key);
-  return `*RL-33 · OFFICIAL NOTICE*\n\nDate: ${today()}\nTo: ${memberName(a.member_id)} (${a.member_id})\nSubject: ${a.title||alertTypeLabel(a.alert_type)}\nReference date: ${a.reference_date}\n\n${a.message}${t?`\nTarget: ${t.title}`:''}\n\nKripya RL-33 Portal par jaakar ise poora karein.\n\nBy order,\nCaptain · RL-33`;
+  return `*RL-33 · OFFICIAL NOTICE*\n\nDate: ${today()}\nTo: ${memberName(a.member_id)} (${a.member_id})\nSubject: ${a.title||alertTypeLabel(a.alert_type)}\nReference date: ${a.reference_date}\n\n${a.message}${t?`\nTarget: ${t.title}`:''}\n\nPlease complete it on the RL-33 Portal.\n\nBy order,\nCaptain · RL-33`;
  }
  async function sendNotice(id){
   const a=alertRows.find(x=>String(x.id)===String(id));if(!a)return;
@@ -221,9 +221,9 @@
   // Window click ke saath hi kholni padti hai, warna browser rok deta hai
   const w=wa?window.open('','_blank'):null;if(w)w.opener=null;
   const {error}=await sb.rpc('rl33_send_alert_notice',{p_alert_id:Number(id),p_message:text});
-  if(error){if(w)w.close();say('rl33AlertMsg-'+id,'Notice nahi gaya: '+error.message,'error');return}
+  if(error){if(w)w.close();say('rl33AlertMsg-'+id,'Notice not sent: '+error.message,'error');return}
   if(w)w.location.href='https://wa.me/'+c.whatsapp_number+'?text='+encodeURIComponent(text);
-  say('rl33AlertMsg-'+id,w?'Portal notice gaya. WhatsApp me Send dabayein.':'Portal notice gaya. WhatsApp nahi khula.','success');
+  say('rl33AlertMsg-'+id,w?'Portal notice sent. Press Send in WhatsApp.':'Portal notice sent. WhatsApp did not open.','success');
  }
  async function openWhatsAppDraft(id){
   const a=alertRows.find(x=>String(x.id)===String(id));if(!a)return;

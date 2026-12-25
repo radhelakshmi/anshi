@@ -87,13 +87,13 @@ function compute(raw,id){
  const good=[],weak=[];
  const rate=past.length?Math.round(100*past.filter(done).length/past.length):null;
  if(rate!=null)(rate>=80?good:rate<60?weak:[]).push(`Targets: pichhle dino me ${rate}% poore (${past.length-missed.length}/${past.length})`);
- if(weekStudy>prevStudy&&weekStudy)good.push(`Padhai badhi hai: ${hm(weekStudy)} (pehle ${hm(prevStudy)})`);
- else if(prevStudy&&weekStudy<prevStudy*.8)weak.push(`Padhai ghati hai: ${hm(weekStudy)} (pehle ${hm(prevStudy)})`);
+ if(weekStudy>prevStudy&&weekStudy)good.push(`Study increased: ${hm(weekStudy)} (previously ${hm(prevStudy)})`);
+ else if(prevStudy&&weekStudy<prevStudy*.8)weak.push(`Study decreased: ${hm(weekStudy)} (previously ${hm(prevStudy)})`);
  subjects.filter(s=>s.avg>=75).slice(0,3).forEach(s=>good.push(`${s.name}: average ${s.avg.toFixed(0)}%`));
  subjects.filter(s=>s.avg<60).forEach(s=>weak.push(`${s.name}: average sirf ${s.avg.toFixed(0)}%`));
  subjects.filter(s=>s.change!=null&&s.change<=-10&&s.avg>=60).forEach(s=>weak.push(`${s.name}: pichhla test ${Math.abs(s.change).toFixed(0)}% neeche`));
  if(scores.length){const a=avg(scores);(a>=8?good:a<6?weak:[]).push(`Report score: ${a.toFixed(1)}/10`)}
- if(missingReports.length)weak.push(`${missingReports.length} din ki daily report nahi mili`);
+ if(missingReports.length)weak.push(`${missingReports.length} daily reports missing`);
  if(screens.length&&avg(screens)>=300)weak.push(`Screen time zyada: roz ${hm(avg(screens))}`);
  const rev=week.filter(x=>reportOn(x.d)?.revision_done).length;if(rev>=5)good.push(`Revision regular: 7 me ${rev} din`);
 
@@ -103,7 +103,7 @@ function compute(raw,id){
  if(pending.length){const p=pending.find(x=>x.state==='running')||pending[0];actions.push(`"${p.title}" ${p.state==='running'?'chal raha hai, poora karo':'abhi shuru karo'}${p.left?` (${hm(p.left)})`:''}`)}
  if(subjects.length&&subjects[subjects.length-1].avg<60)actions.push(`${subjects[subjects.length-1].name} ko roz 30 min do`);
  if(missed.length)actions.push(`Pichhle ${missed.length} chhoote target me se ek aaj nipta do`);
- if(hourIST()>=18&&!['Submitted','Approved'].includes(reportOn(t)?.status))actions.push('Sone se pehle daily report submit karo');
+ if(hourIST()>=18&&!['Submitted','Approved'].includes(reportOn(t)?.status))actions.push('Submit the daily report before bed');
 
  /* Din ka rating: targets 60, padhai 25, report 15. Target na ho to baaki do se. */
  const planned=sum(todayT.map(x=>x.plan)), study=studyOn(t);
