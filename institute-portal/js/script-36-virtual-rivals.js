@@ -47,7 +47,7 @@ function render(box){
  <div class="rk-chips">${[['','All'],['12','Class 12'],['11','Class 11'],['7','Class 7']].map(([k,n])=>`<button type="button" data-cls="${k}" aria-pressed="${k===state.cls}">${n}</button>`).join('')}</div>
  ${mine}${pod}<div class="rk-list">${list.map(item).join('')||'<p>No data yet.</p>'}</div>
  <div class="rk-roll"><h4>👑 Lakshmi Chaturdarsh Award</h4>${HON().chaturdarsh.map(([y,n])=>`<div><b>${y}</b><span>${h(n)}</span></div>`).join('')}
- <h4>🎓 Academic Excellence 2025–26</h4>${HON().academic.map(([n,p],i,a)=>`<div><b>#${a.findIndex(z=>z[1]===p)+1}</b><span>${h(n)}</span><strong>${p}%</strong></div>`).join('')}</div>
+ <h4>🎓 Academic Excellence 2025–26</h4><section class="rk-acs">${HON().academic.map(([n,p],i,a)=>`<div class="rk-ac"><b>#${a.findIndex(z=>z[1]===p)+1}</b><span>${h(n)}</span><strong>${p}%</strong></div>`).join('')}</section></div>
  <p class="rk-note">${t==='today'?'Today’s score: Study 45 · Targets 40 · Routine 15':'Score: Study 30 · Targets 25 · Test 25 · Routine 10 · Screen 5 · Awards 5'}. Study is measured against each class goal.</p>`;
 }
 
@@ -124,6 +124,13 @@ ${R} .rk-p.p2,${R} .rk-row.top2{background:linear-gradient(145deg,#64748b,#1e293
 ${R} .rk-p.p3,${R} .rk-row.top3{background:linear-gradient(145deg,#c2410c,#5b1a10)!important}
 ${R} .rk-p.p1{min-height:224px}
 ${R} .rk-row.mine{border-color:#f472b6}`;
+css.textContent+=`
+${R} .rk-roll h4{color:#ffd36a!important;-webkit-text-fill-color:#ffd36a!important}
+.rk-acs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+${R} .rk-roll .rk-ac{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:16px 8px;border:2px solid #ffd36a;border-radius:18px;background:linear-gradient(145deg,#7c3aed,#3b1266)!important}
+.rk-roll .rk-ac b{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:#ffd36a}
+${R} .rk-roll .rk-ac b{color:#2a1650!important;-webkit-text-fill-color:#2a1650!important}
+.rk-roll .rk-ac span{flex:1;font-weight:800;font-size:14px}.rk-ac strong{font-size:22px}`;
 document.head.appendChild(css);
 
 let busy=false;const last={};

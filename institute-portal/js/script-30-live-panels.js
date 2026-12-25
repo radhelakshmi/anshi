@@ -75,6 +75,9 @@ skin.textContent=`
 :is(#rlLiveDash,#rlTeamLive) :is(.lv-t,details){border-radius:14px;padding:12px;margin:8px 0}
 .lv-t span{float:right}:is(.lv-t,#rlTeamLive) i{display:block;height:8px;border-radius:9px;background:#ffffff25;margin:8px 0;overflow:hidden}
 :is(.lv-t,#rlTeamLive) em{display:block;height:100%;background:#ffd36a}`;
+skin.textContent+=`
+html body #rlLiveDash#rlLiveDash :is(h3,h4),html body #rlTeamLive#rlTeamLive :is(h3,h4){color:#ffd36a!important;-webkit-text-fill-color:#ffd36a!important;opacity:1!important}
+html body #rlLiveDash#rlLiveDash :is(.lv-kpi small,.lv-kpi b,.lv-sub,th),html body #rlTeamLive#rlTeamLive :is(.lv-kpi small,.lv-kpi b,.lv-sub){color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}`;
 document.head.appendChild(skin);
 const members=()=>(D.members||[]).filter(m=>m.id);
 let teamBusy=false;
