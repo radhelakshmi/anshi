@@ -405,7 +405,7 @@
 <div class="modalbg" id="studentTestModal"><div class="modal"><div class="modalhead"><h2>Add Student Test</h2><button class="btn light" onclick="closeModal('studentTestModal')">✕</button></div><form id="studentTestForm"><div class="form grid2"><div><label>Student</label><select class="field" id="smStudent" required=""></select></div><div><label>Test</label><input class="field" id="smTest" required=""/></div><div><label>Date</label><input class="field" id="smDate" required="" type="date"/></div><div><label>Obtained / Total</label><div style="display:flex;gap:6px"><input class="field" id="smScore" required="" type="number"/><input class="field" id="smTotal" required="" type="number"/></div></div><div style="grid-column:1/-1"><label>Remark</label><textarea class="field" id="smRemark"></textarea></div></div><div class="modalfoot"><button class="btn primary">Save Result</button></div></form></div></div>
 <div class="modalbg" id="reviewModal"><div class="modal"><div class="modalhead"><h2>Review Daily Report</h2><button class="btn light" onclick="closeModal('reviewModal')">✕</button></div><div class="form" id="reviewBody"></div><div class="form"><label>Admin Remark</label><textarea class="field" id="reviewRemark"></textarea><label>Final Score / 10</label><input class="field" id="reviewScore" max="10" min="0" step="0.5" type="number"/></div><div class="modalfoot"><button class="btn danger" onclick="reviewDecision('Returned')">Return for correction</button><button class="btn gold" onclick="reviewDecision('Approved')">Approve &amp; Lock</button></div></div></div>
 <div class="toast" id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/script-01.js?v=6"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/script-01.js?v=7"></script>
 
 <link rel="stylesheet" href="css/style-05.css?v=1">
 <script src="js/script-02.js?v=1"></script>
@@ -485,7 +485,6 @@
 <script src="js/script-34-royal-ui.js"></script>
 <script src="js/script-35-awards-ui.js?v=2"></script>
 <script src="js/script-36-virtual-rivals.js?v=6"></script>
-<script src="js/script-37-update.js?v=1"></script>
 <style>/* Admin targets: date badge saaf dikhe */
 html body #adminApp .page details.rl33-admin-target-disclosure.daily-target-panel summary.daily-target-heading span.badge{background:#fff7e8!important;color:#4b1838!important;-webkit-text-fill-color:#4b1838!important;text-shadow:none!important;opacity:1!important;font-weight:800!important}
 html body #adminApp .page details.rl33-admin-target-disclosure summary.daily-target-heading span.badge *{color:#4b1838!important;-webkit-text-fill-color:#4b1838!important}</style>
