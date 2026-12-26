@@ -5,6 +5,8 @@ const h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ist=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());
 const add=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const SENIOR=['RL33-M01','RL33-M04','RL33-M05','RL33-M06','RL33-M07'],START='2026-05-11',END='2030-05-11';
+const FROM='2027-04-01',isOpen=()=>ist()>=FROM;
+const wait=()=>`<p><b>UPSC entries open on 1 April 2027</b> (${Math.round((Date.parse(FROM)-Date.parse(ist()))/864e5)} days to go).</p>`;
 const PAPERS=['Prelims GS','CSAT','Mains GS1','Mains GS2','Mains GS3','Mains GS4','Optional PSIR','Essay'];
 const SUBJECTS={
  'School':[0,['English','Hindi','History','Political Science','Sociology','Physical Education','Maths','Science','Social Science','Sanskrit']],
@@ -42,7 +44,8 @@ async function load(id){
  const b=await sb.rpc('rl33_upsc_board');
  const split=new Set(syl.filter(x=>x.title.includes(' › ')).map(x=>x.paper));
  const items=syl.filter(x=>!split.has(x.paper)||x.title.includes(' › ')),keys=new Set(items.map(x=>x.key));
- return{id,senior,syl:items,top:senior?top.filter(x=>keys.has(x.topic)):top,log,tests,reports,targets,board:b.data||[]};
+ const since=(l,k)=>isOpen()?l.filter(x=>x[k]>=FROM):[];
+ return{id,senior,syl:items,top:since(senior?top.filter(x=>keys.has(x.topic)):top,'read_on'),log:since(log,'log_date'),tests:since(tests,'test_date'),reports:since(reports,'report_date'),targets,board:isOpen()?b.data||[]:[]};
 }
 const due=x=>x.stage<3?add(x.read_on,[1,7,30][x.stage]):null;
 const pct=l=>l.length?Math.round(l.reduce((s,t)=>s+100*t.marks_obtained/t.total_marks,0)/l.length):null;
@@ -89,11 +92,17 @@ const grouped=l=>Object.entries(l.reduce((a,x)=>{const i=x.title.search(/ › |:
 const ring=(c,label)=>`<div class="up-stage"><div class="up-ring" style="--p:${c.p}"><b>${Math.round(c.p)}%</b></div><strong>${label}</strong><small>${c.n}/${c.t} done · ${c.left} left</small></div>`;
 function dashboard(d){
  const done=new Set(d.top.map(x=>x.topic)),all=tally(d.syl,done),m=mission(),t=ist();
- const week=d.top.filter(x=>x.read_on>=add(t,-6)&&x.read_on<=t).length,need=Math.ceil(all.left/Math.max(1,m.left/7));
+ const week=d.top.filter(x=>x.read_on>=add(t,-6)&&x.read_on<=t).length,need=Math.ceil(all.left/Math.max(1,(Date.parse(m.end)-Date.parse(t>FROM?t:FROM))/6048e5));
  const marks=[10,25,50,75,100].map(v=>{const at=Math.ceil(all.t*v/100),ok=all.t&&all.n>=at;return`<div class="up-mile${ok?' won':''}"><b>${ok?'🏆':'🔒'} ${v}%</b><small>${ok?'Achieved':(at-all.n)+' more'}</small></div>`}).join('');
- const papers=[...PAPERS,...NCERT].map(p=>{const l=d.syl.filter(x=>x.paper===p);if(!l.length)return'';const c=tally(l,done);
-  return`<details class="up-group" data-g="d:${p}"${level(d.id).open?.has('d:'+p)?' open':''}><summary>${bar(p,`${c.n}/${c.t} · ${Math.round(c.p)}%`,c.p)}</summary>${grouped(l).map(([g,x])=>{const k=tally(x,done);return bar(g,k.n+'/'+k.t,k.p)}).join('')}</details>`}).join('');
- return`<div class="up-hero"><div class="up-ring big" style="--p:${all.p}"><b>${all.p.toFixed(1)}%</b></div><div><small>TOTAL SYLLABUS</small><strong>${all.n} / ${all.t}</strong><small>${all.left} left · ${m.left} days to target</small></div></div>`
+ const paper=p=>{const l=d.syl.filter(x=>x.paper===p);if(!l.length)return'';const c=tally(l,done);
+  return`<details class="up-group" data-g="d:${p}"${level(d.id).open?.has('d:'+p)?' open':''}><summary>${bar(p,`${c.n}/${c.t} · ${Math.round(c.p)}%`,c.p)}</summary>${grouped(l).map(([g,x])=>{const k=tally(x,done);return bar(g,k.n+'/'+k.t,k.p)}).join('')}</details>`};
+ const open=k=>level(d.id).open?.has(k)?' open':'';
+ const papers=STAGES.map(([n,f])=>{const l=d.syl.filter(x=>f(x.paper));if(!l.length)return'';const c=tally(l,done);
+  return`<details class="up-group" data-g="s:${n}"${open('s:'+n)}><summary>${bar(n,`${c.n}/${c.t} · ${Math.round(c.p)}%`,c.p)}</summary>${[...PAPERS,...NCERT].filter(f).map(paper).join('')}</details>`}).join('');
+ const next=d.syl.find(x=>!done.has(x.key)),dues=d.top.filter(x=>due(x)&&due(x)<=t).length;
+ const go=next?`<div class="up-item"><div><small>${isOpen()?'Next topic':'First topic'}</small><b>${h(next.title)}</b><small>${h(next.paper)}</small></div><span><button type="button" data-tab="syllabus" data-paper="${h(next.paper)}">Open</button></span></div>`:'<p>All topics are read.</p>';
+ const todo=`<h4>📖 What to study today</h4>${isOpen()?'':wait()}${go}${dues?`<div class="up-item"><b>${dues} revision${dues>1?'s':''} due</b><span><button type="button" data-tab="today">Revise</button></span></div>`:''}`;
+ return todo+`<div class="up-hero"><div class="up-ring big" style="--p:${all.p}"><b>${all.p.toFixed(1)}%</b></div><div><small>TOTAL SYLLABUS</small><strong>${all.n} / ${all.t}</strong><small>${all.left} left · ${m.left} days to target</small></div></div>`
  +kpis([['Last 7 days',week],['Needed per week',need],['Mission day',m.day+'/'+m.total]])
  +`<h4>🏁 Milestones</h4><div class="up-miles">${marks}</div><h4>🎯 Stages</h4><div class="up-stages">${STAGES.map(([n,f])=>ring(tally(d.syl.filter(x=>f(x.paper)),done),n)).join('')}</div>`
  +`<h4>📚 Subject wise <small>(tap to open)</small></h4>${papers}`;
@@ -112,15 +121,15 @@ function view(d){
  if(s.tab==='syllabus'){
   const m=Object.fromEntries(d.top.map(x=>[x.topic,x]));
   const chips=l=>`<div class="up-chips">${l.map(p=>`<button type="button" data-paper="${p}" aria-pressed="${p===s.paper}">${p}</button>`).join('')}</div>`;
-  return chips(PAPERS)+chips(NCERT)
-  +(grouped(d.syl.filter(x=>x.paper===s.paper)).map(([g,l])=>{const c=tally(l,new Set(Object.keys(m))),k=s.paper+'|'+g;return`<details class="up-group" data-g="${h(k)}"${s.open?.has(k)?' open':''}><summary>${bar(g,`${c.n}/${c.t} · ${Math.round(c.p)}%`,c.p)}</summary>`+l.map(x=>{const y=m[x.key];return`<div class="up-item${y?' done':''}"><div><b>${h(x.title.split(' › ').pop())}</b><small>${y?`Read ${y.read_on} · revision ${y.stage}/3${y.tested?' · tested':''}`:'Not started'}</small></div><span>${y?`<button type="button" data-test="${h(x.key)}">${y.tested?'Test ✓':'Mark tested'}</button><button type="button" data-undo="${h(x.key)}" aria-label="Undo">↩</button>`:`<button type="button" data-read="${h(x.key)}">Mark as read</button>`}</span></div>`}).join('')+'</details>'}).join('')||'<p>Nothing here yet. Please run the SQL files once.</p>');
+  return(isOpen()?'':wait())+chips(PAPERS)+chips(NCERT)
+  +(grouped(d.syl.filter(x=>x.paper===s.paper)).map(([g,l])=>{const c=tally(l,new Set(Object.keys(m))),k=s.paper+'|'+g;return`<details class="up-group" data-g="${h(k)}"${s.open?.has(k)?' open':''}><summary>${bar(g,`${c.n}/${c.t} · ${Math.round(c.p)}%`,c.p)}</summary>`+l.map(x=>{const y=m[x.key];return`<div class="up-item${y?' done':''}"><div><b>${h(x.title.split(' › ').pop())}</b><small>${y?`Read ${y.read_on} · revision ${y.stage}/3${y.tested?' · tested':''}`:'Not started'}</small></div><span>${!isOpen()?'':y?`<button type="button" data-test="${h(x.key)}">${y.tested?'Test ✓':'Mark tested'}</button><button type="button" data-undo="${h(x.key)}" aria-label="Undo">↩</button>`:`<button type="button" data-read="${h(x.key)}">Mark as read</button>`}</span></div>`}).join('')+'</details>'}).join('')||'<p>Nothing here yet. Please run the SQL files once.</p>');
  }
- if(s.tab==='news')return'<h4>📰 Current affairs diary</h4>'+form('news','Today’s news / topic')+entries(d.log,'news');
- if(s.tab==='answer')return'<h4>✍️ Answer writing</h4>'+form('answer','Sawal','<input name="score" type="number" min="0" max="10" step="0.5" placeholder="Apna score /10">')+entries(d.log,'answer');
- if(s.tab==='mistake')return'<h4>🧠 Mistake diary</h4>'+form('mistake','Which question went wrong?')+entries(d.log,'mistake');
+ if(s.tab==='news')return'<h4>📰 Current affairs diary</h4>'+(isOpen()?form:wait)('news','Today’s news / topic')+entries(d.log,'news');
+ if(s.tab==='answer')return'<h4>✍️ Answer writing</h4>'+(isOpen()?form:wait)('answer','Sawal','<input name="score" type="number" min="0" max="10" step="0.5" placeholder="Apna score /10">')+entries(d.log,'answer');
+ if(s.tab==='mistake')return'<h4>🧠 Mistake diary</h4>'+(isOpen()?form:wait)('mistake','Which question went wrong?')+entries(d.log,'mistake');
  if(s.tab==='report')return`<div class="up-chips">${[['week','Weekly'],['month','Monthly'],['all','Overall']].map(([k,n])=>`<button type="button" data-period="${k}" aria-pressed="${k===s.period}">${n}</button>`).join('')}<button type="button" data-print="1">🖨 Print</button></div><div class="up-report">${reportHtml(d,s.period)}</div>`;
  if(s.tab==='awards')return awards(d);
- return'<h4>🏛️ UPSC Preparation Board</h4>'+boardHtml(d);
+ return'<h4>🏛️ UPSC Preparation Board</h4>'+(isOpen()?boardHtml(d):wait());
 }
 function render(box){
  const d=box.data,s=level(d.id);
@@ -159,7 +168,9 @@ function wire(box){
   await save(box,sb.from('rl33_upsc_log').insert({member_id:box.data.id,kind:f.dataset.kind,subject:v.subject,title:v.title.trim(),note:v.note.trim(),score:v.score?+v.score:null}));b.disabled=false};
  box.onchange=e=>{if(e.target.classList.contains('up-pick'))refresh(box,e.target.value)};
 }
-function box(key){const b=document.createElement('section');b.id=key;b.className='up';wire(b);return b}
+/* Desk padhte waqt floating buttons chhupao */
+const reading=new Set(),watch=new IntersectionObserver(l=>{l.forEach(e=>e.isIntersecting?reading.add(e.target):reading.delete(e.target));document.body.classList.toggle('up-reading',reading.size>0)},{rootMargin:'-65% 0px 0px 0px'});
+function box(key){const b=document.createElement('section');b.id=key;b.className='up';wire(b);watch.observe(b);return b}
 
 /* Test form: pick a subject by category */
 function testForm(){
@@ -216,6 +227,7 @@ ${R} .up-mile.won{background:#fff0c4!important;border:2px solid #c99b45}
 .up-group{margin-bottom:7px;padding:10px 12px 2px;border:1px solid #e6cfa0;border-radius:14px}
 .up-group summary{cursor:pointer;list-style:none;font-weight:800}.up-group summary::-webkit-details-marker{display:none}
 .up-group[open]>summary{margin-bottom:8px}`;
+css.textContent+=`\nhtml body.up-reading :is(#stBtn,.rl-quick-dock){display:none!important}`;
 document.head.appendChild(css);
 
 let busy=false;
