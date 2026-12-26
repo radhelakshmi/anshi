@@ -230,6 +230,30 @@ ${R} .up-mile.won{background:#fff0c4!important;border:2px solid #c99b45}
 css.textContent+=`\nhtml body.up-reading :is(#stBtn,.rl-quick-dock){display:none!important}`;
 document.head.appendChild(css);
 
+/* Report Card (Comprehensive Academic Assessment) mein UPSC section, 1 April se */
+function dossier(mode){
+ const admin=mode==='admin',host=$(admin?'rl33AdminDossierPaper':'rl33MemberDossierPaper');if(!host)return;
+ const add=async()=>{
+  const head=host.querySelector('.rl33-dossier-cover');
+  if(!head||head.dataset.up||!isOpen())return;
+  const id=admin?$('dossierAdminMember')?.value:currentMember,pre=admin?'dossierAdmin':'dossierMember';
+  const from=$(pre+'From')?.value||'',to=$(pre+'To')?.value||ist(),a=from>FROM?from:FROM;
+  if(!SENIOR.includes(id)||to<FROM)return;
+  head.dataset.up='1';
+  try{
+   const d=await load(id);if(!head.isConnected)return;
+   const within=x=>x>=a&&x<=to,top=d.top.filter(x=>within(x.read_on)),log=d.log.filter(x=>within(x.log_date));
+   const read=new Set(top.map(x=>x.topic)),ans=log.filter(x=>x.kind==='answer'&&x.score!=null),all=tally(d.syl,read);
+   const cards=[['TOPICS READ',`${all.n} / ${all.t}`],['REVISIONS ON THESE',top.reduce((n,x)=>n+x.stage,0)],['ANSWERS / AVG',ans.length?`${ans.length} · ${(ans.reduce((n,x)=>n+ +x.score,0)/ans.length).toFixed(1)}/10`:'—'],['NEWSPAPER DAYS',new Set(log.filter(x=>x.kind==='news').map(x=>x.log_date)).size]];
+   const rows=STAGES.map(([n,f])=>{const c=tally(d.syl.filter(x=>f(x.paper)),read);return`<tr><td>${n}</td><td>${c.n} / ${c.t}</td><td>${c.p.toFixed(1)}%</td></tr>`}).join('');
+   const no=String(host.querySelectorAll('.rl33-dossier-section').length+1).padStart(2,'0');
+   host.insertAdjacentHTML('beforeend',`<section class="rl33-dossier-section"><div class="rl33-dossier-section-title"><span>${no} · UPSC PREPARATION</span><b>FROM ${h(a)}</b></div><div class="rl33-dossier-kpis">${cards.map(([k,v])=>`<div><small>${k}</small><strong>${h(v)}</strong></div>`).join('')}</div><div class="tablewrap"><table><thead><tr><th>Stage</th><th>Topics read</th><th>Progress</th></tr></thead><tbody>${rows}</tbody></table></div></section>`);
+  }catch(e){delete head.dataset.up;console.warn('UPSC report:',e)}
+ };
+ new MutationObserver(()=>setTimeout(add,300)).observe(host,{childList:true});
+}
+dossier('admin');dossier('member');
+
 let busy=false;
 async function tick(){
  if(busy||document.hidden||typeof D==='undefined')return;busy=true;
