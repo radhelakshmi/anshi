@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i);
 const h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ist=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());
 const add=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
-const SENIOR=['RL33-M01','RL33-M04','RL33-M05','RL33-M06','RL33-M07'],PRELIMS='2030-05-26';
+const SENIOR=['RL33-M01','RL33-M04','RL33-M05','RL33-M06','RL33-M07'],START='2026-05-11',END='2030-05-11';
 const PAPERS=['Prelims GS','CSAT','Mains GS1','Mains GS2','Mains GS3','Mains GS4','Optional PSIR','Essay'];
 const SUBJECTS={
  'School':[0,['English','Hindi','History','Political Science','Sociology','Physical Education','Maths','Science','Social Science','Sanskrit']],
@@ -12,7 +12,22 @@ const SUBJECTS={
  'UPSC Prelims':[200,['General Studies','CSAT']],
  'UPSC Mains':[250,['Essay','GS 1','GS 2','GS 3','GS 4']],
  'UPSC Optional':[250,['PSIR Paper 1','PSIR Paper 2']]};
-const st={};
+const st={},seen=new Set();
+const NCERT=[6,7,8,9,10,11,12].map(n=>'NCERT '+n);
+const isN=x=>String(x.paper).startsWith('NCERT');
+/* Countdown Mission LAK-Anshi ki dates se */
+function mission(){
+ const m=((typeof D!=='undefined'&&D.missions)||[]).find(x=>/lak.?anshi/i.test(x.title||''));
+ const a=Date.parse(m?.start_date||START),b=Date.parse(m?.end_date||END),t=Date.parse(ist()),total=Math.round((b-a)/864e5)+1;
+ const day=Math.max(0,Math.min(total,Math.round((t-a)/864e5)+1));
+ return{left:Math.max(0,Math.round((b-t)/864e5)),day,total,pct:total?100*day/total:0,end:m?.end_date||END};
+}
+const bar=(label,value,pct)=>`<div class="up-bar"><div><span>${h(label)}</span><b>${h(value)}</b></div><i><em style="width:${Math.min(100,pct)}%"></em></i></div>`;
+function graphs(d){
+ const m=mission(),done=new Set(d.top.map(x=>x.topic));
+ const rows=[...PAPERS,...NCERT].map(p=>{const l=d.syl.filter(x=>x.paper===p),n=l.filter(x=>done.has(x.key)).length;return l.length?bar(p,n+'/'+l.length,100*n/l.length):''}).join('');
+ return'<h4>⏳ Mission LAK-Anshi</h4>'+bar(`Day ${m.day} / ${m.total}`,m.pct.toFixed(1)+'%',m.pct)+`<h4>📊 Syllabus progress</h4>${rows}`;
+}
 const level=id=>st[id]||(st[id]={tab:'today',paper:'Prelims GS',period:'month'});
 
 async function load(id){
@@ -25,7 +40,9 @@ async function load(id){
   q(sb.from('member_daily_reports').select('report_date,study_minutes,targets_completed,status,target_status').eq('member_id',id).order('report_date',{ascending:false}).limit(1000)),
   q(sb.from('member_targets').select('title,execution_status').eq('member_id',id).eq('target_date',ist()).order('sequence_no'))]);
  const b=await sb.rpc('rl33_upsc_board');
- return{id,senior,syl,top,log,tests,reports,targets,board:b.data||[]};
+ const split=new Set(syl.filter(x=>x.title.includes(' › ')).map(x=>x.paper));
+ const items=syl.filter(x=>!split.has(x.paper)||x.title.includes(' › ')),keys=new Set(items.map(x=>x.key));
+ return{id,senior,syl:items,top:senior?top.filter(x=>keys.has(x.topic)):top,log,tests,reports,targets,board:b.data||[]};
 }
 const due=x=>x.stage<3?add(x.read_on,[1,7,30][x.stage]):null;
 const pct=l=>l.length?Math.round(l.reduce((s,t)=>s+100*t.marks_obtained/t.total_marks,0)/l.length):null;
@@ -66,19 +83,37 @@ function boardHtml(d){
 const form=(kind,ph,extra='')=>`<form class="up-form" data-kind="${kind}"><select name="subject">${PAPERS.map(p=>`<option>${p}</option>`).join('')}<option>School</option></select><input name="title" required maxlength="200" placeholder="${ph}"><textarea name="note" maxlength="2000" rows="2" placeholder="Short note"></textarea>${extra}<button class="up-go">Save</button></form>`;
 const entries=(l,kind)=>l.filter(x=>x.kind===kind).slice(0,15).map(x=>`<div class="up-item${x.done?' done':''}"><div><b>${h(x.title)}</b><small>${h(x.log_date)} · ${h(x.subject)}${x.score!=null?' · '+h(x.score)+'/10':''}</small>${x.note?`<p>${h(x.note)}</p>`:''}</div><span>${kind==='mistake'?`<button type="button" data-fix="${x.id}">${x.done?'↩':'✓ Fixed'}</button>`:''}<button type="button" data-del="${x.id}" aria-label="Delete">✕</button></span></div>`).join('')||'<p>No entries yet.</p>';
 
+const STAGES=[['Prelims',p=>p==='Prelims GS'||p==='CSAT'],['Mains GS + Essay',p=>p.startsWith('Mains')||p==='Essay'],['PSIR Optional',p=>p==='Optional PSIR'],['NCERT',p=>p.startsWith('NCERT')]];
+function tally(l,done){const n=l.filter(x=>done.has(x.key)).length;return{n,t:l.length,left:l.length-n,p:l.length?100*n/l.length:0}}
+const grouped=l=>Object.entries(l.reduce((a,x)=>{const i=x.title.search(/ › |: /);(a[i<0?x.title:x.title.slice(0,i)]??=[]).push(x);return a},{}));
+const ring=(c,label)=>`<div class="up-stage"><div class="up-ring" style="--p:${c.p}"><b>${Math.round(c.p)}%</b></div><strong>${label}</strong><small>${c.n}/${c.t} done · ${c.left} left</small></div>`;
+function dashboard(d){
+ const done=new Set(d.top.map(x=>x.topic)),all=tally(d.syl,done),m=mission(),t=ist();
+ const week=d.top.filter(x=>x.read_on>=add(t,-6)&&x.read_on<=t).length,need=Math.ceil(all.left/Math.max(1,m.left/7));
+ const marks=[10,25,50,75,100].map(v=>{const at=Math.ceil(all.t*v/100),ok=all.t&&all.n>=at;return`<div class="up-mile${ok?' won':''}"><b>${ok?'🏆':'🔒'} ${v}%</b><small>${ok?'Achieved':(at-all.n)+' more'}</small></div>`}).join('');
+ const papers=[...PAPERS,...NCERT].map(p=>{const l=d.syl.filter(x=>x.paper===p);if(!l.length)return'';const c=tally(l,done);
+  return`<details class="up-group" data-g="d:${p}"${level(d.id).open?.has('d:'+p)?' open':''}><summary>${bar(p,`${c.n}/${c.t} · ${Math.round(c.p)}%`,c.p)}</summary>${grouped(l).map(([g,x])=>{const k=tally(x,done);return bar(g,k.n+'/'+k.t,k.p)}).join('')}</details>`}).join('');
+ return`<div class="up-hero"><div class="up-ring big" style="--p:${all.p}"><b>${all.p.toFixed(1)}%</b></div><div><small>TOTAL SYLLABUS</small><strong>${all.n} / ${all.t}</strong><small>${all.left} left · ${m.left} days to target</small></div></div>`
+ +kpis([['Last 7 days',week],['Needed per week',need],['Mission day',m.day+'/'+m.total]])
+ +`<h4>🏁 Milestones</h4><div class="up-miles">${marks}</div><h4>🎯 Stages</h4><div class="up-stages">${STAGES.map(([n,f])=>ring(tally(d.syl.filter(x=>f(x.paper)),done),n)).join('')}</div>`
+ +`<h4>📚 Subject wise <small>(tap to open)</small></h4>${papers}`;
+}
 function view(d){
  const s=level(d.id),t=ist(),name=Object.fromEntries(d.syl.map(x=>[x.key,x]));
+ if(s.tab==='dash')return dashboard(d);
  if(s.tab==='today'){
+  const m0=new Set(d.top.map(x=>x.topic));
   const dues=d.top.filter(x=>due(x)&&due(x)<=t&&name[x.topic]);
   const open=d.log.filter(x=>x.kind==='mistake'&&!x.done);
-  return(d.senior?kpis([['Prelims 2030 in',Math.max(0,Math.ceil((Date.parse(PRELIMS)-Date.parse(t))/864e5))+' days*'],['Syllabus',d.top.length+'/'+d.syl.length],['Due today',dues.length],['Open mistakes',open.length]]):'')
+  return(d.senior?kpis([['Prelims 2030 in',mission().left+' days*'],...[['UPSC syllabus',false],['NCERT books',true]].map(([n,f])=>{const l=d.syl.filter(x=>isN(x)===f);return[n,l.filter(x=>m0.has(x.key)).length+'/'+l.length]}),['Due today',dues.length],['Open mistakes',open.length]]):'')
   +'<h4>🎯 Today’s targets</h4>'+(d.targets.map(x=>`<div class="up-item${x.execution_status==='Completed'?' done':''}"><b>${x.execution_status==='Completed'?'✅':'⬜'} ${h(x.title)}</b></div>`).join('')||'<p>No target added for today yet.</p>')
-  +(d.senior?'<h4>🔁 Today’s revision</h4>'+(dues.map(x=>`<div class="up-item"><div><b>${h(name[x.topic].title)}</b><small>${h(name[x.topic].paper)} · revision ${x.stage+1}/3</small></div><span><button type="button" data-rev="${h(x.topic)}">✓ Done</button></span></div>`).join('')||'<p>No revision due today.</p>')+'<p class="up-note">*Estimated date for Prelims 2030.</p>':'');
+  +(d.senior?'<h4>🔁 Today’s revision</h4>'+(dues.map(x=>`<div class="up-item"><div><b>${h(name[x.topic].title)}</b><small>${h(name[x.topic].paper)} · revision ${x.stage+1}/3</small></div><span><button type="button" data-rev="${h(x.topic)}">✓ Done</button></span></div>`).join('')||'<p>No revision due today.</p>')+`<p class="up-note">*Mission LAK-Anshi target date (${h(mission().end)}). UPSC has not announced the Prelims 2030 date.</p>`:'');
  }
  if(s.tab==='syllabus'){
   const m=Object.fromEntries(d.top.map(x=>[x.topic,x]));
-  return`<div class="up-chips">${PAPERS.map(p=>`<button type="button" data-paper="${p}" aria-pressed="${p===s.paper}">${p}</button>`).join('')}</div>`
-  +d.syl.filter(x=>x.paper===s.paper).map(x=>{const y=m[x.key];return`<div class="up-item${y?' done':''}"><div><b>${h(x.title)}</b><small>${y?`Read ${y.read_on} · revision ${y.stage}/3${y.tested?' · tested':''}`:'Not started'}</small></div><span>${y?`<button type="button" data-test="${h(x.key)}">${y.tested?'Test ✓':'Mark tested'}</button><button type="button" data-undo="${h(x.key)}" aria-label="Undo">↩</button>`:`<button type="button" data-read="${h(x.key)}">Mark as read</button>`}</span></div>`}).join('');
+  const chips=l=>`<div class="up-chips">${l.map(p=>`<button type="button" data-paper="${p}" aria-pressed="${p===s.paper}">${p}</button>`).join('')}</div>`;
+  return chips(PAPERS)+chips(NCERT)
+  +(grouped(d.syl.filter(x=>x.paper===s.paper)).map(([g,l])=>{const c=tally(l,new Set(Object.keys(m))),k=s.paper+'|'+g;return`<details class="up-group" data-g="${h(k)}"${s.open?.has(k)?' open':''}><summary>${bar(g,`${c.n}/${c.t} · ${Math.round(c.p)}%`,c.p)}</summary>`+l.map(x=>{const y=m[x.key];return`<div class="up-item${y?' done':''}"><div><b>${h(x.title.split(' › ').pop())}</b><small>${y?`Read ${y.read_on} · revision ${y.stage}/3${y.tested?' · tested':''}`:'Not started'}</small></div><span>${y?`<button type="button" data-test="${h(x.key)}">${y.tested?'Test ✓':'Mark tested'}</button><button type="button" data-undo="${h(x.key)}" aria-label="Undo">↩</button>`:`<button type="button" data-read="${h(x.key)}">Mark as read</button>`}</span></div>`}).join('')+'</details>'}).join('')||'<p>Nothing here yet. Please run the SQL files once.</p>');
  }
  if(s.tab==='news')return'<h4>📰 Current affairs diary</h4>'+form('news','Today’s news / topic')+entries(d.log,'news');
  if(s.tab==='answer')return'<h4>✍️ Answer writing</h4>'+form('answer','Sawal','<input name="score" type="number" min="0" max="10" step="0.5" placeholder="Apna score /10">')+entries(d.log,'answer');
@@ -89,7 +124,8 @@ function view(d){
 }
 function render(box){
  const d=box.data,s=level(d.id);
- const tabs=d.senior?[['today','Today'],['syllabus','Syllabus'],['news','News'],['answer','Answer'],['mistake','Mistakes'],['report','Report Card'],['awards','Awards'],['board','Board']]:[['today','Today'],['mistake','Mistakes'],['report','Report Card'],['awards','Awards']];
+ const tabs=d.senior?[['dash','Dashboard'],['today','Today'],['syllabus','Syllabus'],['news','News'],['answer','Answer'],['mistake','Mistakes'],['report','Report Card'],['awards','Awards'],['board','Board']]:[['today','Today'],['mistake','Mistakes'],['report','Report Card'],['awards','Awards']];
+ if(d.senior&&!seen.has(d.id)){seen.add(d.id);s.tab='dash'}
  if(!tabs.some(x=>x[0]===s.tab))s.tab='today';
  const pick=box.id==='upAdmin'?`<select class="up-pick">${((typeof D!=='undefined'&&D.members)||[]).filter(m=>m.status==='Active'&&m.id!=='RL33-M03').map(m=>`<option value="${h(m.id)}"${m.id===d.id?' selected':''}>${h(m.full_name)}</option>`).join('')}</select>`:'';
  box.innerHTML=`<div class="up-head"><small>✦ RL-33 · MISSION LP-2030 ✦</small><h3>🏛️ ${d.senior?'UPSC Desk':'Study Desk'}</h3></div>${pick}<div class="up-tabs">${tabs.map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===s.tab}">${n}</button>`).join('')}</div><div class="up-body">${view(d)}</div>`;
@@ -102,6 +138,8 @@ async function refresh(box,id){
 async function save(box,p){const r=await p;if(r.error){alert('Could not save: '+r.error.message);return false}await refresh(box,box.dataset.me);return true}
 function wire(box){
  box.onclick=async e=>{
+  const sum=e.target.closest('summary');
+  if(sum&&box.data){const s=level(box.data.id),k=sum.parentElement.dataset.g;s.open??=new Set();sum.parentElement.open?s.open.delete(k):s.open.add(k);return}
   const b=e.target.closest('button');if(!b||b.closest('form')||!box.data)return;
   const d=box.data,s=level(d.id),x=b.dataset,T=()=>sb.from('rl33_upsc_topics'),L=()=>sb.from('rl33_upsc_log'),of=k=>d.top.find(y=>y.topic===k);
   if(x.tab||x.paper||x.period){if(x.tab)s.tab=x.tab;if(x.paper)s.paper=x.paper;if(x.period)s.period=x.period;return render(box)}
@@ -158,6 +196,26 @@ ${R} :is(input,textarea,select){width:100%;padding:10px;border:1px solid #d8c3a5
 ${R} .up-card{background:#fff!important}${R} .up-card.won{background:#fff0c4!important;border:2px solid #c99b45}
 .up-note{font-size:11px!important}
 ${R} table{min-width:0!important}${R} th{background:#fff1cc!important;color:#3d1530!important;-webkit-text-fill-color:#3d1530!important;white-space:normal}`;
+css.textContent+=`
+.up-bar{margin:0 0 9px;font-size:12px}.up-bar>div{display:flex;justify-content:space-between;gap:8px;margin-bottom:3px}
+.up-bar i{display:block;height:10px;border-radius:9px;background:#eee0e3;overflow:hidden}
+.up-bar em{display:block;height:100%;background:linear-gradient(90deg,#8a2a52,#d8a94f)}`;
+css.textContent+=`
+.up-hero{display:flex;align-items:center;gap:18px;padding:20px;margin-bottom:10px;border-radius:20px;border:2px solid #d8b56a}
+${R} .up-hero{background:linear-gradient(125deg,#1c0b2e,#4a1238 65%,#7a3f35)!important}
+${R} .up-hero :is(div,small,strong,b){color:#ffe7b0!important;-webkit-text-fill-color:#ffe7b0!important}
+.up-hero strong{display:block;font:700 34px 'Cormorant Garamond',Georgia,serif}.up-hero small{display:block;font-size:12px}
+.up-ring{flex:none;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,#fff 74%,transparent 75%),conic-gradient(#b8862f calc(var(--p)*1%),#eadbe0 0)}
+.up-ring.big{width:110px;height:110px}
+.up-hero .up-ring{background:radial-gradient(closest-side,#2a0f33 74%,transparent 75%),conic-gradient(#ffd36a calc(var(--p)*1%),#6b4a68 0)}
+.up-stages,.up-miles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.up-miles{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.up-stage,.up-mile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:12px 4px;border-radius:14px;border:1px solid #e6cfa0;font-size:12px}
+.up-mile small{font-size:10px}
+${R} .up-mile.won{background:#fff0c4!important;border:2px solid #c99b45}
+.up-group{margin-bottom:7px;padding:10px 12px 2px;border:1px solid #e6cfa0;border-radius:14px}
+.up-group summary{cursor:pointer;list-style:none;font-weight:800}.up-group summary::-webkit-details-marker{display:none}
+.up-group[open]>summary{margin-bottom:8px}`;
 document.head.appendChild(css);
 
 let busy=false;

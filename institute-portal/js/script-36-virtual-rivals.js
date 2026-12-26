@@ -27,7 +27,7 @@ function render(box){
  const rows=box.rows,meId=box.dataset.me,t=state.tab;
  const pick=l=>state.cls?l.filter(x=>x.cls===state.cls):l;
  const list=pick(scored(rows,t)),prev=pick(scored(rows,'p_'+t));
- const move=(x,i)=>{const j=prev.findIndex(p=>p.member_id===x.member_id);if(j<0||!prev[j].score)return'<span class="rk-mv">–</span>';const d=j-i;return d>0?`<span class="rk-mv up">▲ ${d}</span>`:d<0?`<span class="rk-mv down">▼ ${-d}</span>`:'<span class="rk-mv">●</span>'};
+ const move=(x,i)=>{const j=prev.findIndex(p=>p.member_id===x.member_id);if(j<0||!prev[j].score)return'<span class="rk-mv">–</span>';const d=j-i;return d>0?`<span class="rk-mv rk-up">▲ ${d}</span>`:d<0?`<span class="rk-mv rk-down">▼ ${-d}</span>`:'<span class="rk-mv">●</span>'};
  const meI=list.findIndex(x=>x.member_id===meId),me=list[meI];
  let mine='';
  if(me){
@@ -36,7 +36,7 @@ function render(box){
    tip=need<=room?`Study about ${hm(need+1)} more to move ahead of ${h(up.name)}.`:`${h(up.name)} is ${gap.toFixed(1)} points ahead. Focus on study, targets and tests.`}
   mine=`<div class="rk-me"><div class="rk-big">#${meI+1}</div><div class="rk-mid"><small>YOUR RANK</small><b>${h(me.name)}</b><p>${tip}</p></div><div class="rk-score"><b>${me.score.toFixed(1)}</b><small>/100</small>${move(me,meI)}</div></div>`;
  }
- const pod=list.length>=3?`<div class="rk-pod">${[1,0,2].map(i=>{const x=list[i];return`<div class="rk-p p${i+1}${x.member_id===meId?' mine':''}"><div class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</div><span>${['🥇','🥈','🥉'][i]}</span><b>${h(x.name)}</b><strong>${x.score.toFixed(1)}</strong></div>`}).join('')}</div>`:'';
+ const pod=list.length>=3?`<div class="rk-pod">${[1,0,2].map(i=>{const x=list[i];return`<div class="rk-p p${i+1}${x.member_id===meId?' mine':''}"><div class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</div><b>${h(x.name)}</b><strong>${x.score.toFixed(1)}</strong><span class="rk-medal">${['🥇','🥈','🥉'][i]}</span></div>`}).join('')}</div>`:'';
  const awards=id=>(box.awards||[]).filter(a=>a.member_id===id&&a.period===t).map(a=>`<span>${ICON[a.award]||'🏅'} ${h(a.award)} <b>×${h(a.times)}</b></span>`).join('');
  const item=(x,i)=>`<details class="rk-row${i<3?' top'+(i+1):''}${x.member_id===meId?' mine':''}" data-id="${h(x.member_id)}"${state.open===x.member_id?' open':''}><summary><span class="rk-no">${i+1}</span><span class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</span><span class="rk-name"><b>${h(x.name)}${(HON().member[x.member_id]||[]).some(a=>a.startsWith('👑'))?' 👑':''}</b><small>Class ${x.cls} · ${hm(x.study)}</small><i><em style="width:${x.score}%"></em></i></span><span class="rk-pts"><b>${x.score.toFixed(1)}</b>${move(x,i)}</span></summary>
   <div class="rk-det">${[['📚 Study',hm(x.study)],['🎯 Targets',`${x.done}/${x.slots}`],['📝 Test avg',x.test_pct==null?'-':Math.round(x.test_pct)+'%'],['📱 Screen / day',x.screen==null?'-':hm(x.screen)],['🏅 Awards',x.awards]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
@@ -98,8 +98,8 @@ ${R} .rk-row{background:#fff!important}
 .rk em{display:block;height:100%;background:linear-gradient(90deg,#8a2a52,#d8a94f)}
 .rk-pts{text-align:right;display:block}.rk-pts b{display:block;font-size:17px}
 .rk-mv{font-size:11px;font-weight:800}
-${R} .rk-mv.up{color:#1a7f4b!important;-webkit-text-fill-color:#1a7f4b!important}
-${R} .rk-mv.down{color:#b3261e!important;-webkit-text-fill-color:#b3261e!important}
+${R} .rk-mv.rk-up{color:#1a7f4b!important;-webkit-text-fill-color:#1a7f4b!important}
+${R} .rk-mv.rk-down{color:#b3261e!important;-webkit-text-fill-color:#b3261e!important}
 .rk-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;padding:0 12px 10px}
 ${R} .rk-det>div{background:#fbf3f0!important;border-radius:10px;padding:8px}
 .rk-det small{display:block;font-size:11px}
@@ -140,8 +140,8 @@ ${R} .rk-list em,${R} .rk-parts em{background:linear-gradient(90deg,#22d3ee,#a7f
 ${R} .rk-row.top1 .rk-name em{background:linear-gradient(90deg,#fde68a,#fffbeb)!important}
 ${R} .rk-row.top2 .rk-name em{background:linear-gradient(90deg,#cbd5e1,#fff)!important}
 ${R} .rk-row.top3 .rk-name em{background:linear-gradient(90deg,#fdba74,#ffedd5)!important}
-${R} .rk-mv.up{color:#6ee7a8!important;-webkit-text-fill-color:#6ee7a8!important}
-${R} .rk-mv.down{color:#ff9d9d!important;-webkit-text-fill-color:#ff9d9d!important}`;
+${R} .rk-mv.rk-up{color:#6ee7a8!important;-webkit-text-fill-color:#6ee7a8!important}
+${R} .rk-mv.rk-down{color:#ff9d9d!important;-webkit-text-fill-color:#ff9d9d!important}`;
 css.textContent+=`
 ${R} .rk-hon span,${R} .rk-aw>span,${R} .rk-aw>span b{color:#2a1650!important;-webkit-text-fill-color:#2a1650!important}
 ${R} .rk-list .rk-row .rk-name em{background:linear-gradient(90deg,#22d3ee,#4ade80,#facc15,#fb923c,#f472b6)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
@@ -156,6 +156,14 @@ ${R} .rk-parts>div:nth-child(6) em{background:linear-gradient(90deg,#fb923c,#fed
 css.textContent+=`
 html body #memberProfilePhoto,html body img.member-profile-avatar{box-sizing:border-box!important;padding:8px 5px 0!important;background:#fff!important;object-fit:cover!important;object-position:50% 0!important}
 html body img.idcard-photo{object-position:50% 0!important}`;
+/* podium: badi photo aur medal */
+css.textContent+=`
+${R} .rk-p{justify-content:flex-end;gap:10px;min-height:272px}
+${R} .rk-p.p1{min-height:348px}
+${R} .rk-p .rk-av{width:min(120px,85%);height:auto;aspect-ratio:1;font-size:clamp(24px,7vw,34px)}
+${R} .rk-p.p1 .rk-av{width:min(152px,95%);font-size:clamp(28px,8vw,38px)}
+${R} .rk-p .rk-medal{font-size:clamp(34px,10vw,50px);line-height:1.15}
+${R} .rk-p.p1 .rk-medal{font-size:clamp(42px,12vw,64px)}`;
 document.head.appendChild(css);
 
 let busy=false;const last={};
