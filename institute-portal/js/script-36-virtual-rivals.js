@@ -87,7 +87,7 @@ ${R} .rk-p.mine,${R} .rk-row.mine{border:2px solid #8a2a52}
 .rk-av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid #d8b56a}
 ${R} .rk-av{background:linear-gradient(135deg,#5a1a3a,#8a2a52)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
 .rk-av{overflow:hidden}
-html body .rk:not(#a):not(#b):not(#c) .rk-av img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;padding:0!important;background:transparent!important;object-fit:cover!important;object-position:50% 0!important}
+html body .rk:not(#a):not(#b):not(#c) .rk-av img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;transform:scale(1.2);transform-origin:50% 20%;box-sizing:border-box!important;padding:0!important;background:transparent!important;object-fit:cover!important;object-position:50% 0!important}
 .rk-row{border-radius:16px;margin-bottom:8px;border:1px solid #ead9c4;overflow:hidden}
 ${R} .rk-row{background:#fff!important}
 .rk-row summary{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;list-style:none}
