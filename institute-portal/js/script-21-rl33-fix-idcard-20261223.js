@@ -14,7 +14,7 @@
 .line{height:1px;margin:0 26px;background:linear-gradient(90deg,transparent,#d9b56c,transparent)}
 .motto{font-size:8.5px;font-weight:800;letter-spacing:.14em;color:#f0d395;padding:11px 14px 0}
 .photo{width:136px;height:164px;margin:14px auto 0;border-radius:68px 68px 14px 14px;border:3px solid #e6c57c;box-shadow:0 0 0 4px #e6c57c33;background:#fff8ea;color:#7b3157;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;overflow:hidden;flex:none}
-.photo img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .name{font:700 27px/1.15 "Cormorant Garamond",Georgia,serif;padding:12px 22px 0;overflow-wrap:anywhere}
 .role{font-size:10px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:#f6d58f;padding:4px 22px 0}
 .id{align-self:center;margin-top:9px;padding:5px 18px;border:1px solid #d9b56c;border-radius:20px;font-size:13px;font-weight:800;letter-spacing:.14em;max-width:290px;overflow-wrap:anywhere}

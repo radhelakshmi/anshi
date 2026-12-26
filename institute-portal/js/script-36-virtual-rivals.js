@@ -20,7 +20,8 @@ function scored(rows,period){
   return{...r,cls,parts,score:parts.reduce((s,p)=>s+p[1]*p[2],0)};
  }).sort((a,b)=>b.score-a.score||b.study-a.study||String(a.name).localeCompare(String(b.name)));
 }
-const avatar=n=>h(String(n||'?').trim().charAt(0).toUpperCase());
+const avatar=(n,url)=>{const l=h(String(n||'?').trim().charAt(0).toUpperCase());return url?`<img src="${h(url)}" alt="${h(n)}" data-l="${l}" onerror="this.replaceWith(this.dataset.l)">`:l};
+let PHOTO={};
 
 function render(box){
  const rows=box.rows,meId=box.dataset.me,t=state.tab;
@@ -35,9 +36,9 @@ function render(box){
    tip=need<=room?`Study about ${hm(need+1)} more to move ahead of ${h(up.name)}.`:`${h(up.name)} is ${gap.toFixed(1)} points ahead. Focus on study, targets and tests.`}
   mine=`<div class="rk-me"><div class="rk-big">#${meI+1}</div><div class="rk-mid"><small>YOUR RANK</small><b>${h(me.name)}</b><p>${tip}</p></div><div class="rk-score"><b>${me.score.toFixed(1)}</b><small>/100</small>${move(me,meI)}</div></div>`;
  }
- const pod=list.length>=3?`<div class="rk-pod">${[1,0,2].map(i=>{const x=list[i];return`<div class="rk-p p${i+1}${x.member_id===meId?' mine':''}"><div class="rk-av">${avatar(x.name)}</div><span>${['🥇','🥈','🥉'][i]}</span><b>${h(x.name)}</b><strong>${x.score.toFixed(1)}</strong></div>`}).join('')}</div>`:'';
+ const pod=list.length>=3?`<div class="rk-pod">${[1,0,2].map(i=>{const x=list[i];return`<div class="rk-p p${i+1}${x.member_id===meId?' mine':''}"><div class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</div><span>${['🥇','🥈','🥉'][i]}</span><b>${h(x.name)}</b><strong>${x.score.toFixed(1)}</strong></div>`}).join('')}</div>`:'';
  const awards=id=>(box.awards||[]).filter(a=>a.member_id===id&&a.period===t).map(a=>`<span>${ICON[a.award]||'🏅'} ${h(a.award)} <b>×${h(a.times)}</b></span>`).join('');
- const item=(x,i)=>`<details class="rk-row${i<3?' top'+(i+1):''}${x.member_id===meId?' mine':''}" data-id="${h(x.member_id)}"${state.open===x.member_id?' open':''}><summary><span class="rk-no">${i+1}</span><span class="rk-av">${avatar(x.name)}</span><span class="rk-name"><b>${h(x.name)}${(HON().member[x.member_id]||[]).some(a=>a.startsWith('👑'))?' 👑':''}</b><small>Class ${x.cls} · ${hm(x.study)}</small><i><em style="width:${x.score}%"></em></i></span><span class="rk-pts"><b>${x.score.toFixed(1)}</b>${move(x,i)}</span></summary>
+ const item=(x,i)=>`<details class="rk-row${i<3?' top'+(i+1):''}${x.member_id===meId?' mine':''}" data-id="${h(x.member_id)}"${state.open===x.member_id?' open':''}><summary><span class="rk-no">${i+1}</span><span class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</span><span class="rk-name"><b>${h(x.name)}${(HON().member[x.member_id]||[]).some(a=>a.startsWith('👑'))?' 👑':''}</b><small>Class ${x.cls} · ${hm(x.study)}</small><i><em style="width:${x.score}%"></em></i></span><span class="rk-pts"><b>${x.score.toFixed(1)}</b>${move(x,i)}</span></summary>
   <div class="rk-det">${[['📚 Study',hm(x.study)],['🎯 Targets',`${x.done}/${x.slots}`],['📝 Test avg',x.test_pct==null?'-':Math.round(x.test_pct)+'%'],['📱 Screen / day',x.screen==null?'-':hm(x.screen)],['🏅 Awards',x.awards]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
   <div class="rk-aw">${awards(x.member_id)}</div>
   ${(HON().member[x.member_id]||[]).length?`<div class="rk-hon">${HON().member[x.member_id].map(a=>`<span>${h(a)}</span>`).join('')}</div>`:''}
@@ -85,6 +86,8 @@ ${R} .rk-p.mine,${R} .rk-row.mine{border:2px solid #8a2a52}
 .rk-p b{font-size:13px;overflow-wrap:anywhere}.rk-p strong{font-size:20px}
 .rk-av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid #d8b56a}
 ${R} .rk-av{background:linear-gradient(135deg,#5a1a3a,#8a2a52)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.rk-av{overflow:hidden}
+html body .rk:not(#a):not(#b):not(#c) .rk-av img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;padding:7% 4% 0!important;background:#fff!important;object-fit:cover!important;object-position:50% 0!important}
 .rk-row{border-radius:16px;margin-bottom:8px;border:1px solid #ead9c4;overflow:hidden}
 ${R} .rk-row{background:#fff!important}
 .rk-row summary{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;list-style:none}
@@ -149,6 +152,10 @@ ${R} .rk-parts>div:nth-child(4) em{background:linear-gradient(90deg,#f472b6,#fbc
 ${R} .rk-parts>div:nth-child(5) em{background:linear-gradient(90deg,#a78bfa,#ddd6fe)!important}
 ${R} .rk-parts>div:nth-child(6) em{background:linear-gradient(90deg,#fb923c,#fed7aa)!important}
 `;
+/* member photo: upar se na kate (profile, ID card) */
+css.textContent+=`
+html body #memberProfilePhoto,html body img.member-profile-avatar{box-sizing:border-box!important;padding:8px 5px 0!important;background:#fff!important;object-fit:cover!important;object-position:50% 0!important}
+html body img.idcard-photo{object-position:50% 0!important}`;
 document.head.appendChild(css);
 
 let busy=false;const last={};
@@ -165,6 +172,8 @@ async function show(key,me,place){
    if(b){if(b.dataset.tab)state.tab=b.dataset.tab;else state.cls=b.dataset.cls;state.open=null;render(box)}
    else if(s){const id=s.parentElement.dataset.id;state.open=s.parentElement.open?null:id}};}
  const a=await sb.rpc('rl33_ranking_awards');
+ const p=await sb.rpc('rl33_photos');
+ if(!p.error)PHOTO=Object.fromEntries((p.data||[]).map(m=>[m.member_id,m.photo_url]));
  box.dataset.me=me;box.rows=r.data||[];box.awards=a.data||[];render(box);
 }
 async function tick(){
