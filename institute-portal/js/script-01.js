@@ -438,3 +438,12 @@ document.addEventListener('DOMContentLoaded',()=>{const memberContactPanel=$('me
     document.querySelectorAll('[data-drawer="'+a.getAttribute('data-drawer-link')+'"]').forEach(x=>{x.setAttribute('aria-expanded','false');x.textContent='☰';});
   }));
 });
+
+/* Member dashboard: sirf recent 5, baaki button se */
+['memberDailyHistory','memberTestHistory'].forEach(id=>{
+ const list=$(id);if(!list)return;
+ const btn=document.createElement('button');btn.type='button';btn.className='btn light';btn.style.marginTop='10px';
+ let all=false;
+ const apply=()=>{const items=[...list.children];items.forEach((x,i)=>x.style.display=all||i<5?'':'none');btn.hidden=items.length<=5;btn.textContent=all?'▲ Sirf recent 5':`▼ Sabhi dekhein (${items.length})`};
+ btn.onclick=()=>{all=!all;apply()};list.after(btn);new MutationObserver(apply).observe(list,{childList:true});apply();
+});
