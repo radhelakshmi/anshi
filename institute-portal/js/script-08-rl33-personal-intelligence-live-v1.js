@@ -60,8 +60,8 @@
   const studyMins=report&&Number.isFinite(Number(report.study_minutes))?Number(report.study_minutes):Math.floor(actualSeconds/60);
   const screen=report&&Number.isFinite(Number(report.screen_minutes))?Number(report.screen_minutes):null;
   const pending=targets.filter(x=>!['Completed','Cancelled'].includes(x.execution_status));
-  const targetMsg=!total?'No target assigned yet today. Confirm priorities with the Captain and plan your day.':completed===total?'Well done! All of today’s targets are complete. Note your progress, then rest or revise lightly.':`${completed}/${total} completed · ${inProgress} in progress · ${notStarted} not started. ${inProgress?`Tumhara ${inProgress===1?'ek target':'target work'} abhi chal raha hai—session par focus rakho. `:''}${notStarted?`${notStarted} target abhi shuru nahi hue. Agla target apni priority ke hisaab se start karo.`:'Keep working through the rest at your planned pace.'}`;
-  const studyMsg=studyMins>0?`Aaj ${Math.floor(studyMins/60)}h ${studyMins%60}m verified study time record hua hai. Focus banaye rakho aur beech-beech mein chhote breaks lete raho.`:liveTargetIds.size?'A study session is running. Actual time will appear when it ends.':'No completed study time today. It will appear after a session ends.';
+  const targetMsg=!total?'No target assigned yet today. Confirm priorities with the Captain and plan your day.':completed===total?'Well done! All of today’s targets are complete. Note your progress, then rest or revise lightly.':`${completed}/${total} completed · ${inProgress} in progress · ${notStarted} not started. ${inProgress?`Your ${inProgress===1?'target is':'targets are'} running now, so stay focused on the session. `:''}${notStarted?`${notStarted} not started yet. Begin the next one in order of priority.`:'Keep working through the rest at your planned pace.'}`;
+  const studyMsg=studyMins>0?`${Math.floor(studyMins/60)}h ${studyMins%60}m of verified study time recorded today. Stay focused and take short breaks.`:liveTargetIds.size?'A study session is running. Actual time will appear when it ends.':'No completed study time today. It will appear after a session ends.';
   const screenMsg=screen===null?'Screen-time report not submitted yet.':screen>240?'Screen time is high today. Take a screen-free break after essential work.':screen>180?'Watch your screen time. Rest your eyes on the next break.':'Screen time is in a manageable range. Keep the balance.';
   const revisionMsg=report?report.revision_done?'Revision is done. Note a 10-minute recall for tomorrow.':'Revision is not complete. Try a short recap today.':'Revision status updates after the daily report.';
   const englishMsg=report?report.english_practice?'English practice recorded. Daily practice builds confidence.':'English practice is pending. Start with 10–15 minutes of reading or speaking.':'English practice status updates after the daily report.';
@@ -79,15 +79,15 @@
   const msgs=[], h=RL.hourIST(), carry=(old.data||[]).filter(x=>!['Completed','Cancelled'].includes(x.execution_status));
   const ex={};[...(e1.data||[]),...(e2.data||[])].forEach(x=>{const k=String(x.subject||x.subject_name||'Exam').trim();(ex[k]=ex[k]||new Set()).add(x.exam_date)});
   const exText=Object.entries(ex).map(([k,v])=>`${safePi(k)} (${[...v].sort().map(dateLabel).join(', ')})`).join('; ');
-  if(exText)msgs.push(['📝',`Sabse pehle exam: ${exText}. Aaj ka pehla session isi ke revision ko do.`]);
-  if(!total)msgs.push(['🎯','Aaj ka target abhi nahi aaya. Tab tak koi purana topic revise kar lo.']);
-  else if(completed===total)msgs.push(['🏆','Aaj ke saare target ho gaye, shabash! Ab halka revision ya aaram.']);
-  else msgs.push(['🎯',`${completed}/${total} ho gaye. ${inProgress?'Jo chal raha hai use poora karo.':`Ab "${safePi(pending[0]?.title||'')}" se shuru karo, bas 25 minute ka pehla round.`}`]);
-  if(carry.length)msgs.push(['⏳',`Pichhle ${carry.length} kaam bhi baaki hain. Aaj sirf ek uthao: "${safePi(carry[0].title)}".`]);
-  if(screen>240)msgs.push(['📱','Screen time zyada ho gaya hai, phone thoda door rakh do.']);
-  if(report?.status==='Returned')msgs.push(['✅','Report wapas aayi hai, remark dekh ke theek kar do.']);
-  else if(!report&&h>=18)msgs.push(['✅','Sone se pehle report bhejna mat bhoolna.']);
-  else if(report&&!report.revision_done)msgs.push(['🔁','Sone se pehle 10 minute revision kar lena.']);
+  if(exText)msgs.push(['📝',`Nearest exam: ${exText}. Give today’s first session to its revision.`]);
+  if(!total)msgs.push(['🎯','Today’s target has not been set yet. Revise an earlier topic meanwhile.']);
+  else if(completed===total)msgs.push(['🏆','All of today’s targets are done. Well done! Revise lightly or rest.']);
+  else msgs.push(['🎯',`${completed}/${total} done. ${inProgress?'Finish the one that is running.':`Start "${safePi(pending[0]?.title||'')}" next, with a first round of just 25 minutes.`}`]);
+  if(carry.length)msgs.push(['⏳',`${carry.length} earlier task(s) are still pending. Pick just one today: "${safePi(carry[0].title)}".`]);
+  if(screen>240)msgs.push(['📱','Screen time is high. Keep the phone away for a while.']);
+  if(report?.status==='Returned')msgs.push(['✅','Your report was returned. Read the remark and correct it.']);
+  else if(!report&&h>=18)msgs.push(['✅','Remember to send your report before you sleep.']);
+  else if(report&&!report.revision_done)msgs.push(['🔁','Do 10 minutes of revision before you sleep.']);
   box.style.setProperty('display','block','important');
   box.innerHTML=`<div class="rl33-captain-head"><span>CAPTAIN’S NOTES · ${h<12?'Good morning':h<17?'Hello':'Good evening'}, ${nm}</span><b>${dateLabel(d)}</b></div>`+msgs.map(m=>`<div style="display:flex;gap:10px;margin:10px 0"><span style="font-size:22px">${m[0]}</span><div style="background:#f8eef3;color:#3b1830;padding:10px 14px;border-radius:4px 16px 16px 16px">${m[1]}</div></div>`).join('')+'<small class="rl33-pi-muted">These messages are generated from your records.</small>';
  }
@@ -146,10 +146,10 @@
   let streak=0;for(let n=byDay[back(0)]?0:1;byDay[back(n)];n++)streak++;
   const sum=(x,y)=>{let t=0;for(let n=x;n<y;n++)t+=Math.min(24,byDay[back(n)]||0);return t};
   const now7=sum(0,7),prev7=sum(7,14);
-  const card1=(icon,label,val,steps)=>{const got=steps.filter(s=>val>=s),next=steps.find(s=>val<s);return `<div class="rl33-achievement-note"><b>${icon} ${label}: ${val}</b><div>${got.map(s=>'🏅'+s).join(' ')||'First badge coming soon'}</div><div class="rl33-achievement-track"><span style="width:${next?Math.round(val/next*100):100}%"></span></div><small>${next?`Agla badge ${next} par, bas ${next-val} aur`:'All badges earned!'}</small></div>`};
+  const card1=(icon,label,val,steps)=>{const got=steps.filter(s=>val>=s),next=steps.find(s=>val<s);return `<div class="rl33-achievement-note"><b>${icon} ${label}: ${val}</b><div>${got.map(s=>'🏅'+s).join(' ')||'First badge coming soon'}</div><div class="rl33-achievement-track"><span style="width:${next?Math.round(val/next*100):100}%"></span></div><small>${next?`Next badge at ${next}, ${next-val} to go`:'All badges earned!'}</small></div>`};
   summary.innerHTML=`<div class="rl33-captain-head"><span>LIVE ACHIEVEMENT PROGRESS</span><b>${done}/${all} targets · ${pct}%</b></div>`
-   +card1('🎯','Targets poore',done,[10,25,50,100,200,500])+card1('⏱️','Study sessions',finished.length,[10,50,100,250,500])+card1('📚','Study hours',hrs,[25,100,250,500,1000,2000])+card1('🔥','Day streak',streak,[3,7,15,30,60,100])
-   +`<section class="rl33-captain-weekly-note"><div class="rl33-captain-head"><span>THIS WEEK’S SUMMARY</span><b>${safePi(memberName)}</b></div><p>Pichhle 7 din: ${now7.toFixed(1)} ghante. Usse pehle: ${prev7.toFixed(1)} ghante. ${now7>=prev7?'Upar ja rahe ho, lage raho! 🚀':'Thoda dheere hue ho, koi nahi. Aaj se wapas pakdo. 💪'}</p></section>`;
+   +card1('🎯','Targets completed',done,[10,25,50,100,200,500])+card1('⏱️','Study sessions',finished.length,[10,50,100,250,500])+card1('📚','Study hours',hrs,[25,100,250,500,1000,2000])+card1('🔥','Day streak',streak,[3,7,15,30,60,100])
+   +`<section class="rl33-captain-weekly-note"><div class="rl33-captain-head"><span>THIS WEEK’S SUMMARY</span><b>${safePi(memberName)}</b></div><p>Last 7 days: ${now7.toFixed(1)} hours. Previous 7 days: ${prev7.toFixed(1)} hours. ${now7>=prev7?'You are improving. Keep going! 🚀':'A slower week. Pick up the pace from today. 💪'}</p></section>`;
  }
  async function loadWeeklyReviews(){const {data,error}=await sb.from('member_weekly_reviews').select('id,member_id,week_start,week_end,achievements,difficulties,improvement_plan,self_rating,reflection,submitted_at').eq('member_id',currentMember).order('week_start',{ascending:false}).limit(12);if(error)throw error;setPendingBadge(panelByTitle($pi('memberPersonalIntelligence'),'07.5 · Weekly Reflection'),'CONNECTED · LIVE REVIEWS');const hist=$pi('rl33PiReviewHistory');if(hist)hist.innerHTML=data?.length?data.map(x=>`<div class="rl33-pi-row"><div><b>${dateLabel(x.week_start)} – ${dateLabel(x.week_end)}</b><div class="rl33-pi-muted">Submitted ${x.submitted_at?new Date(x.submitted_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'—'} · Rating ${x.self_rating??'—'}/10</div><div><b>Achievements:</b> ${safePi(x.achievements||'—')}</div><div><b>Difficulties:</b> ${safePi(x.difficulties||'—')}</div><div><b>Improvement:</b> ${safePi(x.improvement_plan||'—')}</div><div>${safePi(x.reflection||'')}</div></div></div>`).join(''):'<div class="rl33-pi-empty">No previous weekly reviews.</div>';
   const now=dateOnlyMs(istDate()),d=new Date(now),day=(d.getUTCDay()+6)%7,monday=now-day*86400000-7*86400000,sunday=monday+6*86400000,fmt=n=>new Date(n).toISOString().slice(0,10);const ws=fmt(monday),we=fmt(sunday);if($pi('rl33PiReviewWeek'))$pi('rl33PiReviewWeek').textContent=`${dateLabel(ws)} – ${dateLabel(we)}`;if($pi('rl33PiSubmitReview')){$pi('rl33PiSubmitReview').dataset.weekStart=ws;$pi('rl33PiSubmitReview').dataset.weekEnd=we;}}
