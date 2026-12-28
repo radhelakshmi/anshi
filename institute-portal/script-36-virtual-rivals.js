@@ -1,0 +1,206 @@
+/* RL-33 Ranking Dashboard */
+(()=>{
+const $=i=>document.getElementById(i);
+const h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const hm=m=>{m=Math.round(m);return m<60?m+'m':Math.floor(m/60)+'h '+(m%60)+'m'};
+const CLS={'RL33-M02':'7','RL33-M03':'N','RL33-M08':'11','RL33-M09':'7'},GOAL={'12':300,'11':240,'7':180,N:45};
+const TABS=[['today','Today'],['week','This Week'],['month','This Month'],['all','All-time']];
+const ICON={Sankalp:'🔥','Gyan Deepak':'🪔','Smriti Veer':'🧠','Vani Veer':'🗣️',Ekagra:'🎯',Shoorveer:'⚔️',Tapasvi:'🕉️','Niyam Rakshak':'🛡️','Shreya Sahas':'🚀','Sudarshan Samman':'☸️',Maharathi:'🏹','Vidya Shiromani':'📜','Param Shoorveer':'👑'};
+const HON=()=>window.RL33_HONOURS||{member:{},chaturdarsh:[],academic:[]};
+const state={tab:'week',cls:'',open:null};
+
+function scored(rows,period){
+ const list=rows.filter(r=>r.period===period),maxAw=Math.max(1,...list.map(r=>+r.awards)),today=period.endsWith('today');
+ return list.map(r=>{
+  const cls=CLS[r.member_id]||'12';
+  const goal=+r.goal||GOAL[cls]*r.days,got=r.goal?+r.counted:Math.min(goal,+r.study),study=Math.min(1,got/goal),target=r.slots>0?Math.min(1,r.done/r.slots):0,routine=Math.min(1,r.routine/(3*r.days));
+  const test=(+r.test_pct||0)/100,screen=r.screen==null?0:Math.max(0,Math.min(1,(360-r.screen)/240));
+  const parts=today?[['Study',study,45],['Targets',target,40],['Routine',routine,15]]
+   :[['Study',study,30],['Targets',target,25],['Test marks',test,25],['Routine',routine,10],['Screen control',screen,5],['Awards',r.awards/maxAw,5]];
+  /* Nursery ke test na hon to baaki hisson se 100 mein score */
+  const use=cls==='N'&&r.test_pct==null?parts.filter(p=>p[0]!=='Test marks'):parts,k=100/use.reduce((s,p)=>s+p[2],0);
+  const fair=use.map(p=>[p[0],p[1],+(p[2]*k).toFixed(1)]);
+  return{...r,cls,goal,got,parts:fair,score:use.reduce((s,p)=>s+p[1]*p[2],0)*k};
+ }).sort((a,b)=>b.score-a.score||b.study-a.study||String(a.name).localeCompare(String(b.name)));
+}
+const avatar=(n,url)=>{const l=h(String(n||'?').trim().charAt(0).toUpperCase());return url?`<img src="${h(url)}" alt="${h(n)}" data-l="${l}" onerror="this.replaceWith(this.dataset.l)">`:l};
+let PHOTO={};
+
+function render(box){
+ const rows=box.rows,meId=box.dataset.me,t=state.tab;
+ const pick=l=>state.cls?l.filter(x=>x.cls===state.cls):l;
+ const list=pick(scored(rows,t)),prev=pick(scored(rows,'p_'+t));
+ const move=(x,i)=>{const j=prev.findIndex(p=>p.member_id===x.member_id);if(j<0||!prev[j].score)return'<span class="rk-mv">–</span>';const d=j-i;return d>0?`<span class="rk-mv rk-up">▲ ${d}</span>`:d<0?`<span class="rk-mv rk-down">▼ ${-d}</span>`:'<span class="rk-mv">●</span>'};
+ const meI=list.findIndex(x=>x.member_id===meId),me=list[meI];
+ let mine='';
+ if(me){
+  const up=list[meI-1];let tip='You are in the lead. Keep it up!';
+  if(up){const gap=up.score-me.score,w=me.parts[0][2],need=gap/w*me.goal,room=me.goal-me.got;
+   tip=need<=room?`Study about ${hm(need+1)} more to move ahead of ${h(up.name)}.`:`${h(up.name)} is ${gap.toFixed(1)} points ahead. Focus on study, targets and tests.`}
+  mine=`<div class="rk-me"><div class="rk-big">#${meI+1}</div><div class="rk-mid"><small>YOUR RANK</small><b>${h(me.name)}</b><p>${tip}</p></div><div class="rk-score"><b>${me.score.toFixed(1)}</b><small>/100</small>${move(me,meI)}</div></div>`;
+ }
+ const pod=list.length>=3?`<div class="rk-pod">${[1,0,2].map(i=>{const x=list[i];return`<div class="rk-p p${i+1}${x.member_id===meId?' mine':''}"><div class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</div><b>${h(x.name)}</b><strong>${x.score.toFixed(1)}</strong><span class="rk-medal">${['🥇','🥈','🥉'][i]}</span></div>`}).join('')}</div>`:'';
+ const awards=id=>(box.awards||[]).filter(a=>a.member_id===id&&a.period===t).map(a=>`<span>${ICON[a.award]||'🏅'} ${h(a.award)} <b>×${h(a.times)}</b></span>`).join('');
+ const item=(x,i)=>`<details class="rk-row${i<3?' top'+(i+1):''}${x.member_id===meId?' mine':''}" data-id="${h(x.member_id)}"${state.open===x.member_id?' open':''}><summary><span class="rk-no">${i+1}</span><span class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</span><span class="rk-name"><b>${h(x.name)}${(HON().member[x.member_id]||[]).some(a=>a.startsWith('👑'))?' 👑':''}</b><small>${x.cls==='N'?'Nursery':'Class '+x.cls} · ${hm(x.study)}</small><i><em style="width:${x.score}%"></em></i></span><span class="rk-pts"><b>${x.score.toFixed(1)}</b>${move(x,i)}</span></summary>
+  <div class="rk-det">${[['📚 Study',hm(x.study)],['🎯 Targets',`${x.done}/${x.slots}`],['📝 Test avg',x.test_pct==null?'-':Math.round(x.test_pct)+'%'],['📱 Screen / day',x.screen==null?'-':hm(x.screen)],['🏅 Awards',x.awards]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
+  <div class="rk-aw">${awards(x.member_id)}</div>
+  ${(HON().member[x.member_id]||[]).length?`<div class="rk-hon">${HON().member[x.member_id].map(a=>`<span>${h(a)}</span>`).join('')}</div>`:''}
+  <div class="rk-parts">${x.parts.map(p=>`<div><small>${p[0]}</small><i><em style="width:${p[1]*100}%"></em></i><b>${(p[1]*p[2]).toFixed(1)}/${p[2]}</b></div>`).join('')}</div></details>`;
+ box.innerHTML=`<div class="rk-head"><small>✦ RL-33 · MISSION LP-2030 ✦</small><h3>🏆 RL-33 Ranking</h3><p>Hard work earns rank. Rank earns recognition.</p></div>
+ <div class="rk-tabs">${TABS.map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===t}">${n}</button>`).join('')}</div>
+ <div class="rk-chips">${[['','All'],['12','Class 12'],['11','Class 11'],['7','Class 7'],['N','Nursery']].map(([k,n])=>`<button type="button" data-cls="${k}" aria-pressed="${k===state.cls}">${n}</button>`).join('')}</div>
+ ${mine}${pod}<div class="rk-list">${list.map(item).join('')||'<p>No data yet.</p>'}</div>
+ <div class="rk-roll"><h4>👑 Lakshmi Chaturdarsh Award</h4>${HON().chaturdarsh.map(([y,n])=>`<div><b>${y}</b><span>${h(n)}</span></div>`).join('')}
+ <h4>🎓 Academic Excellence 2025–26</h4><section class="rk-acs">${HON().academic.map(([n,p],i,a)=>`<div class="rk-ac"><b>#${a.findIndex(z=>z[1]===p)+1}</b><span>${h(n)}</span><strong>${p}%</strong></div>`).join('')}</section></div>
+ <p class="rk-note">${t==='today'?'Today’s score: Study 45 · Targets 40 · Routine 15':'Score: Study 30 · Targets 25 · Test 25 · Routine 10 · Screen 5 · Awards 5'}. Study is measured against each class goal.</p>`;
+}
+
+const css=document.createElement('style'),R='html body .rk:not(#a):not(#b):not(#c)';
+css.textContent=`
+.rk{margin:20px 0;padding:clamp(12px,3vw,24px);border-radius:24px;background:#fffaf5;border:1px solid #e6cfa0;box-shadow:0 14px 36px rgba(74,21,51,.12)}
+.rk *{box-sizing:border-box}
+${R} :is(h3,p,div,span,b,small,strong){color:#3d1530!important;-webkit-text-fill-color:#3d1530!important;opacity:1!important;margin:0}
+${R} .rk-head{text-align:center;padding:22px 12px;border-radius:18px;background:linear-gradient(135deg,#3d0f2c,#6b1f42 62%,#9a5b45)!important;border:1px solid #d8b56a}
+${R} .rk-head :is(h3,p,small){color:#fff!important;-webkit-text-fill-color:#fff!important}
+${R} .rk-head h3{font:700 clamp(28px,6vw,40px) 'Cormorant Garamond',Georgia,serif;margin:4px 0}
+.rk-head small{letter-spacing:.18em;font-size:10px;font-weight:800}
+.rk-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:14px 0 10px;padding:5px;border-radius:14px;background:#f4e9ea}
+${R} button{min-height:40px;border:0;border-radius:10px;background:transparent!important;color:#7a4b63!important;-webkit-text-fill-color:#7a4b63!important;font-weight:800;cursor:pointer;box-shadow:none!important;padding:6px 10px;margin:0}
+${R} button[aria-pressed=true]{background:#5a1a3a!important;color:#ffe7b0!important;-webkit-text-fill-color:#ffe7b0!important}
+.rk-chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:12px;padding:0 5px}
+.rk-tabs button,.rk-chips button{width:100%;min-width:0;white-space:nowrap;font-size:12px}
+${R} .rk-chips button{border:1px solid #e6cfa0;border-radius:99px;min-height:34px;font-size:12px}
+.rk-me{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;margin-bottom:14px}
+${R} .rk-me{background:linear-gradient(135deg,#f8e7bd,#fff6df)!important;border:2px solid #c99b45}
+${R} .rk-big{font:800 36px 'Cormorant Garamond',Georgia,serif}
+.rk-mid{flex:1;min-width:0}.rk-mid b{display:block;font-size:18px}.rk-mid p{font-size:13px}.rk-mid small{font-size:10px;letter-spacing:.14em;font-weight:800}
+.rk-score{text-align:right}.rk-score b{font-size:26px}
+.rk-score .rk-mv{display:block}
+.rk-pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch;margin-bottom:14px}
+.rk-p{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:18px 8px;min-height:190px;border-radius:18px}
+${R} .rk-p{background:#fff!important;border:1px solid #ead9c4}
+${R} .rk-p.p1{background:#fff0c4!important;border:2px solid #c99b45}
+${R} .rk-p.p2{background:#f1f3f7!important;border:2px solid #9aa5b8}
+${R} .rk-p.p3{background:#fbe9dc!important;border:2px solid #c07a45}
+${R} .rk-row.top1{background:#fff3cf!important;border:2px solid #c99b45}
+${R} .rk-row.top2{background:#f1f3f7!important;border:2px solid #9aa5b8}
+${R} .rk-row.top3{background:#fbe9dc!important;border:2px solid #c07a45}
+${R} .rk-p.mine,${R} .rk-row.mine{border:2px solid #8a2a52}
+.rk-p b{font-size:13px;overflow-wrap:anywhere}.rk-p strong{font-size:20px}
+.rk-av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid #d8b56a}
+${R} .rk-av{background:linear-gradient(135deg,#5a1a3a,#8a2a52)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.rk-av{overflow:hidden}
+html body .rk:not(#a):not(#b):not(#c) .rk-av img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;transform:scale(1.45);transform-origin:50% 12%;box-sizing:border-box!important;padding:0!important;background:transparent!important;object-fit:cover!important;object-position:50% 0!important}
+.rk-row{border-radius:16px;margin-bottom:8px;border:1px solid #ead9c4;overflow:hidden}
+${R} .rk-row{background:#fff!important}
+.rk-row summary{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;list-style:none}
+.rk-row summary::-webkit-details-marker{display:none}
+.rk-no{width:22px;text-align:center;font-weight:800}
+.rk-name{flex:1;min-width:0;display:block}.rk-name b,.rk-name small{display:block}.rk-name small{font-size:11px}
+.rk i{display:block;height:6px;border-radius:9px;background:#f1e6e8;overflow:hidden}
+.rk em{display:block;height:100%;background:linear-gradient(90deg,#8a2a52,#d8a94f)}
+.rk-pts{text-align:right;display:block}.rk-pts b{display:block;font-size:17px}
+.rk-mv{font-size:11px;font-weight:800}
+${R} .rk-mv.rk-up{color:#1a7f4b!important;-webkit-text-fill-color:#1a7f4b!important}
+${R} .rk-mv.rk-down{color:#b3261e!important;-webkit-text-fill-color:#b3261e!important}
+.rk-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;padding:0 12px 10px}
+${R} .rk-det>div{background:#fbf3f0!important;border-radius:10px;padding:8px}
+.rk-det small{display:block;font-size:11px}
+.rk-aw{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px}.rk-aw:not(:empty){padding-bottom:10px}
+.rk-aw>span{border-radius:99px;padding:5px 10px;font-size:12px}
+${R} .rk-aw>span{background:#fff1cf!important;border:1px solid #d8b56a}
+.rk-parts{padding:0 12px 12px}.rk-parts>div{display:grid;grid-template-columns:100px 1fr 58px;gap:8px;align-items:center;font-size:12px;margin-top:6px}.rk-parts b{text-align:right}
+.rk-hon{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
+${R} .rk-hon span{background:#fff1cc!important;border:1px solid #c99b45;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:800}
+.rk-roll{margin-top:16px;padding:14px;border-radius:18px}
+${R} .rk-roll{background:#fff!important;border:2px solid #c99b45}
+${R} .rk-roll h4{color:#5a1a3a!important;-webkit-text-fill-color:#5a1a3a!important;font:700 20px 'Cormorant Garamond',Georgia,serif;margin:8px 0}
+.rk-roll>div{display:flex;gap:10px;padding:7px 0;border-top:1px solid #f0e2cc;font-size:13px}.rk-roll>div span{flex:1}
+.rk-note{font-size:11px;text-align:center;margin-top:10px!important}`;
+css.textContent+=`
+${R}{background:#140a2b!important;border-color:#ffd36a}
+${R} :is(h3,h4,p,div,span,b,small,strong){color:#fff!important;-webkit-text-fill-color:#fff!important}
+${R} .rk-head{background:linear-gradient(100deg,#7c3aed,#db2777,#f59e0b)!important}
+${R} :is(.rk-tabs,.rk-row,.rk-roll,.rk-me,.rk-det>div){background:#2a1650!important}
+${R} button{color:#e9ddff!important;-webkit-text-fill-color:#e9ddff!important}
+${R} button[aria-pressed=true]{background:#ffd36a!important;color:#2a1650!important;-webkit-text-fill-color:#2a1650!important}
+${R} .rk-pod{align-items:end}
+${R} .rk-p.p1,${R} .rk-row.top1{background:linear-gradient(145deg,#d97706,#78350f)!important}
+${R} .rk-p.p2,${R} .rk-row.top2{background:linear-gradient(145deg,#64748b,#1e293b)!important}
+${R} .rk-p.p3,${R} .rk-row.top3{background:linear-gradient(145deg,#c2410c,#5b1a10)!important}
+${R} .rk-p.p1{min-height:224px}
+${R} .rk-row.mine{border-color:#f472b6}`;
+css.textContent+=`
+${R} .rk-roll h4{color:#ffd36a!important;-webkit-text-fill-color:#ffd36a!important}
+.rk-acs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+${R} .rk-roll .rk-ac{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:16px 8px;border:2px solid #ffd36a;border-radius:18px;background:linear-gradient(145deg,#7c3aed,#3b1266)!important}
+.rk-roll .rk-ac b{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:#ffd36a}
+${R} .rk-roll .rk-ac b{color:#2a1650!important;-webkit-text-fill-color:#2a1650!important}
+.rk-roll .rk-ac span{flex:1;font-weight:800;font-size:14px}.rk-ac strong{font-size:22px}`;
+css.textContent+=`
+${R} .rk-list i,${R} .rk-parts i{height:10px;background:rgba(0,0,0,.45)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)!important}
+${R} .rk-list em,${R} .rk-parts em{background:linear-gradient(90deg,#22d3ee,#a7f3d0)!important;border-radius:9px}
+${R} .rk-row.top1 .rk-name em{background:linear-gradient(90deg,#fde68a,#fffbeb)!important}
+${R} .rk-row.top2 .rk-name em{background:linear-gradient(90deg,#cbd5e1,#fff)!important}
+${R} .rk-row.top3 .rk-name em{background:linear-gradient(90deg,#fdba74,#ffedd5)!important}
+${R} .rk-mv.rk-up{color:#6ee7a8!important;-webkit-text-fill-color:#6ee7a8!important}
+${R} .rk-mv.rk-down{color:#ff9d9d!important;-webkit-text-fill-color:#ff9d9d!important}`;
+css.textContent+=`
+${R} .rk-hon span,${R} .rk-aw>span,${R} .rk-aw>span b{color:#2a1650!important;-webkit-text-fill-color:#2a1650!important}
+${R} .rk-list .rk-row .rk-name em{background:linear-gradient(90deg,#22d3ee,#4ade80,#facc15,#fb923c,#f472b6)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+${R} .rk-parts>div:nth-child(1) em{background:linear-gradient(90deg,#22d3ee,#67e8f9)!important}
+${R} .rk-parts>div:nth-child(2) em{background:linear-gradient(90deg,#22c55e,#86efac)!important}
+${R} .rk-parts>div:nth-child(3) em{background:linear-gradient(90deg,#facc15,#fef08a)!important}
+${R} .rk-parts>div:nth-child(4) em{background:linear-gradient(90deg,#f472b6,#fbcfe8)!important}
+${R} .rk-parts>div:nth-child(5) em{background:linear-gradient(90deg,#a78bfa,#ddd6fe)!important}
+${R} .rk-parts>div:nth-child(6) em{background:linear-gradient(90deg,#fb923c,#fed7aa)!important}
+`;
+/* member photo: upar se na kate (profile, ID card) */
+css.textContent+=`
+html body #memberProfilePhoto,html body img.member-profile-avatar{box-sizing:border-box!important;padding:8px 5px 0!important;background:#fff!important;object-fit:cover!important;object-position:50% 0!important}
+html body img.idcard-photo{object-position:50% 0!important}`;
+/* podium: badi photo aur medal */
+css.textContent+=`
+${R} .rk-p{justify-content:flex-end;gap:10px;min-height:272px}
+${R} .rk-p.p1{min-height:348px}
+${R} .rk-p .rk-av{width:min(120px,85%);height:auto;aspect-ratio:1;font-size:clamp(24px,7vw,34px)}
+${R} .rk-p.p1 .rk-av{width:min(152px,95%);font-size:clamp(28px,8vw,38px)}
+${R} .rk-p .rk-medal{font-size:clamp(34px,10vw,50px);line-height:1.15}
+${R} .rk-p.p1 .rk-medal{font-size:clamp(42px,12vw,64px)}`;
+document.head.appendChild(css);
+
+let busy=false;const last={};
+async function show(key,me,place){
+ const old=$(key);
+ if(old&&old.dataset.me===String(me)&&Date.now()-last[key]<120000)return;
+ if(!old&&Date.now()-(last[key]||0)<15000)return;
+ last[key]=Date.now();
+ const r=await sb.rpc('rl33_ranking');
+ if(r.error){console.warn('Ranking:',r.error.message);return}
+ const g=await sb.rpc('rl33_goals');
+ if(g.error)console.warn('Goals:',g.error.message);
+ const G=Object.fromEntries((g.data||[]).map(x=>[x.member_id+'|'+x.period,x]));
+ (r.data||[]).forEach(x=>{const y=G[x.member_id+'|'+x.period];if(y){x.goal=+y.goal;x.counted=+y.study}});
+ let box=$(key);
+ if(!box){box=document.createElement('section');box.id=key;box.className='rk';if(!place(box))return;
+  box.onclick=e=>{const b=e.target.closest('button'),s=e.target.closest('summary');
+   if(b){if(b.dataset.tab)state.tab=b.dataset.tab;else state.cls=b.dataset.cls;state.open=null;render(box)}
+   else if(s){const id=s.parentElement.dataset.id;state.open=s.parentElement.open?null:id}};}
+ const a=await sb.rpc('rl33_ranking_awards');
+ const p=await sb.rpc('rl33_photos');
+ if(!p.error)PHOTO=Object.fromEntries((p.data||[]).map(m=>[m.member_id,m.photo_url]));
+ box.dataset.me=me;box.rows=r.data||[];box.awards=a.data||[];render(box);
+}
+async function tick(){
+ if(busy||document.hidden||typeof D==='undefined')return;busy=true;
+ try{
+  const mp=$('memberPortal'),admin=$('adminApp');
+  if(mp&&!mp.classList.contains('hidden')&&currentMember)await show('rkMember',currentMember,b=>{const a=$('member-ranking-branch');if(a)a.append(b);return !!a});
+  if(admin&&!admin.classList.contains('hidden')){
+   const root=$('rl33CaptainIntelligence');
+   if(root)await show('rkAdmin','',b=>{const g=root.querySelector('.rl33-pi-grid');g?g.before(b):root.appendChild(b);return true});
+  }
+ }catch(e){console.warn('Ranking:',e)}finally{busy=false}
+}
+setInterval(tick,3000);
+})();
