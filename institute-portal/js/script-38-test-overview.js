@@ -6,26 +6,30 @@ const P=x=>100*x.marks_obtained/x.total_marks, f=n=>n.toFixed(1)+'%';
 const band=p=>p>=90?['g','Strength']:p>=75?['y','Improve']:['r','Weak'];
 const sum=(a,k)=>a.reduce((s,x)=>s+Number(x[k]),0), total=a=>100*sum(a,'marks_obtained')/sum(a,'total_marks');
 document.head.insertAdjacentHTML('beforeend',`<style>
-#rlTA{margin:16px 0;padding:16px;border-radius:22px;background:#150b30;border:1px solid #e3b95b}
-#rlTA *{box-sizing:border-box;color:#f6f2ff!important}
-#rlTA h3,#rlTA h4{color:#ffd56a!important;margin:14px 0 8px}
-#rlTA button{border:1px solid #e3b95b;background:#2b1854;border-radius:99px;padding:9px 15px;margin:0 6px 6px 0;font-weight:700}
-#rlTA button.on{background:#ffd56a;color:#1b0f3a!important}
-#rlTA .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
-#rlTA .card{background:#2b1854;border-radius:14px;padding:12px;min-width:0}
-#rlTA .card b.big{display:block;font-size:24px}
-#rlTA .track{position:relative;height:11px;background:#4a3a73;border-radius:9px;margin:7px 0}
-#rlTA .track i{display:block;height:100%;border-radius:9px}
-#rlTA .track:after{content:"";position:absolute;left:90%;top:-3px;bottom:-3px;width:2px;background:#fff}
-#rlTA .g{background:#2fd08c}#rlTA .y{background:#ffc247}#rlTA .r{background:#ff5d7a}
-#rlTA .tag{padding:2px 9px;border-radius:9px;font-size:12px;color:#150b30!important;font-weight:800}
-#rlTA .cols{display:flex;align-items:flex-end;gap:6px;height:170px;overflow-x:auto}
-#rlTA .col{flex:1 0 34px;text-align:center;font-size:11px}
-#rlTA .col i{display:block;border-radius:6px 6px 0 0;margin:3px 4px}
-#rlTA .wrap{overflow-x:auto}
-#rlTA table{width:100%;border-collapse:collapse;background:transparent}
-#rlTA th,#rlTA td{padding:8px;text-align:left;border-bottom:1px solid #4a3a73;background:#21123f!important;white-space:nowrap}
-@media print{#rlTA{display:none}}
+#rlTA#rlTA#rlTA{margin:16px 0;padding:14px;border-radius:20px;background:#fffdfa!important;border:1px solid #eadfd9;-webkit-print-color-adjust:exact}
+#rlTA#rlTA#rlTA *{box-sizing:border-box;color:#342432!important;-webkit-text-fill-color:#342432!important}
+#rlTA#rlTA#rlTA>h3{font:700 clamp(21px,3vw,28px)/1.2 'Cormorant Garamond',Georgia,serif;margin:14px 0 10px;padding:12px 14px;border-radius:12px;border-left:5px solid #7a55b5;background:linear-gradient(100deg,#f7edf1,#fffaf7)!important;color:#482039!important;-webkit-text-fill-color:#482039!important}
+#rlTA#rlTA#rlTA>h3:first-child{margin-top:0;padding:22px 18px;border:0;border-radius:16px;background:linear-gradient(118deg,#351326 0%,#67213f 58%,#8b3d5c 82%,#9a713b 100%)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+#rlTA#rlTA#rlTA>h4{font:700 20px 'Cormorant Garamond',Georgia,serif;margin:16px 0 8px;color:#4b1832!important;-webkit-text-fill-color:#4b1832!important}
+#rlTA#rlTA#rlTA button{border:1px solid #d9c3cc;background:#fff!important;border-radius:99px;padding:9px 15px;margin:0 6px 6px 0;font-weight:700}
+#rlTA#rlTA#rlTA button.on{background:#67213f!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+#rlTA#rlTA#rlTA .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
+#rlTA#rlTA#rlTA .card{background:linear-gradient(145deg,#fff,#fff9f8)!important;border:1px solid #eadfd9;border-top:3px solid #8c3457;border-radius:12px;padding:12px;min-width:0}
+#rlTA#rlTA#rlTA .card:nth-child(4n+2){border-top-color:#c59a4d}#rlTA#rlTA#rlTA .card:nth-child(4n+3){border-top-color:#4f74b3}#rlTA#rlTA#rlTA .card:nth-child(4n){border-top-color:#2f8f7a}
+#rlTA#rlTA#rlTA .card b.big{display:block;font:700 26px Georgia,serif;color:#4b1832!important;-webkit-text-fill-color:#4b1832!important}
+#rlTA#rlTA#rlTA .track{position:relative;height:11px;background:#eee8ea!important;border-radius:9px;margin:7px 0}
+#rlTA#rlTA#rlTA .track i{display:block;height:100%;border-radius:9px}
+#rlTA#rlTA#rlTA .track:after{content:"";position:absolute;left:90%;top:-3px;bottom:-3px;width:2px;background:#4b1832!important}
+#rlTA#rlTA#rlTA .g{background:#2f9e68!important}#rlTA#rlTA#rlTA .y{background:#d7a43f!important}#rlTA#rlTA#rlTA .r{background:#c94f6d!important}
+#rlTA#rlTA#rlTA .tag{padding:2px 9px;border-radius:9px;font-size:12px;font-weight:800;color:#fff!important;-webkit-text-fill-color:#fff!important}
+#rlTA#rlTA#rlTA .cols{display:flex;align-items:flex-end;gap:6px;height:175px;overflow-x:auto}
+#rlTA#rlTA#rlTA .col{flex:1 0 34px;text-align:center;font-size:11px}
+#rlTA#rlTA#rlTA .col i{display:block;border-radius:6px 6px 0 0;margin:3px 4px}
+#rlTA#rlTA#rlTA .wrap{overflow-x:auto}
+#rlTA#rlTA#rlTA table{width:100%;border-collapse:collapse}
+#rlTA#rlTA#rlTA th,#rlTA#rlTA#rlTA td{padding:8px;text-align:left;border-bottom:1px solid #eadfd9;background:#fff!important;white-space:nowrap}
+#rlTA#rlTA#rlTA th{background:#193957!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+@media print{#rlTA#rlTA#rlTA{display:none}}
 </style>`);
 const box=document.createElement('section'); box.id='rlTA'; anchor.after(box);
 let all=[], type='All', owner=null;
