@@ -1,80 +1,188 @@
-/* RL-33 Test Overview Analysis */
+/* RL-33 Test Analysis Dashboard v4 */
 (()=>{
 const anchor=document.getElementById('memberPrintable'); if(!anchor) return;
 const h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const P=x=>100*x.marks_obtained/x.total_marks, f=n=>n.toFixed(1)+'%';
-const band=p=>p>=90?['g','Strength']:p>=75?['y','Improve']:['r','Weak'];
 const sum=(a,k)=>a.reduce((s,x)=>s+Number(x[k]),0), total=a=>100*sum(a,'marks_obtained')/sum(a,'total_marks');
-document.head.insertAdjacentHTML('beforeend',`<style>
-#rlTA#rlTA#rlTA{margin:16px 0;padding:14px;border-radius:20px;background:#fffdfa!important;border:1px solid #eadfd9;-webkit-print-color-adjust:exact}
-#rlTA#rlTA#rlTA *{box-sizing:border-box;color:#342432!important;-webkit-text-fill-color:#342432!important}
-#rlTA#rlTA#rlTA>h3{font:700 clamp(21px,3vw,28px)/1.2 'Cormorant Garamond',Georgia,serif;margin:14px 0 10px;padding:12px 14px;border-radius:12px;border-left:5px solid #7a55b5;background:linear-gradient(100deg,#f7edf1,#fffaf7)!important;color:#482039!important;-webkit-text-fill-color:#482039!important}
-#rlTA#rlTA#rlTA>h3:first-child{margin-top:0;padding:22px 18px;border:0;border-radius:16px;background:linear-gradient(118deg,#351326 0%,#67213f 58%,#8b3d5c 82%,#9a713b 100%)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
-#rlTA#rlTA#rlTA>h4{font:700 20px 'Cormorant Garamond',Georgia,serif;margin:16px 0 8px;color:#4b1832!important;-webkit-text-fill-color:#4b1832!important}
-#rlTA#rlTA#rlTA button{border:1px solid #d9c3cc;background:#fff!important;border-radius:99px;padding:9px 15px;margin:0 6px 6px 0;font-weight:700}
-#rlTA#rlTA#rlTA button.on{background:#67213f!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
-#rlTA#rlTA#rlTA .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
-#rlTA#rlTA#rlTA .card{background:linear-gradient(145deg,#fff,#fff9f8)!important;border:1px solid #eadfd9;border-top:3px solid #8c3457;border-radius:12px;padding:12px;min-width:0}
-#rlTA#rlTA#rlTA .card:nth-child(4n+2){border-top-color:#c59a4d}#rlTA#rlTA#rlTA .card:nth-child(4n+3){border-top-color:#4f74b3}#rlTA#rlTA#rlTA .card:nth-child(4n){border-top-color:#2f8f7a}
-#rlTA#rlTA#rlTA .card b.big{display:block;font:700 26px Georgia,serif;color:#4b1832!important;-webkit-text-fill-color:#4b1832!important}
-#rlTA#rlTA#rlTA .track{position:relative;height:11px;background:#eee8ea!important;border-radius:9px;margin:7px 0}
-#rlTA#rlTA#rlTA .track i{display:block;height:100%;border-radius:9px}
-#rlTA#rlTA#rlTA .track:after{content:"";position:absolute;left:90%;top:-3px;bottom:-3px;width:2px;background:#4b1832!important}
-#rlTA#rlTA#rlTA .g{background:#2f9e68!important}#rlTA#rlTA#rlTA .y{background:#d7a43f!important}#rlTA#rlTA#rlTA .r{background:#c94f6d!important}
-#rlTA#rlTA#rlTA .tag{padding:2px 9px;border-radius:9px;font-size:12px;font-weight:800;color:#fff!important;-webkit-text-fill-color:#fff!important}
-#rlTA#rlTA#rlTA .cols{display:flex;align-items:flex-end;gap:6px;height:175px;overflow-x:auto}
-#rlTA#rlTA#rlTA .col{flex:1 0 34px;text-align:center;font-size:11px}
-#rlTA#rlTA#rlTA .col i{display:block;border-radius:6px 6px 0 0;margin:3px 4px}
-#rlTA#rlTA#rlTA .wrap{overflow-x:auto}
-#rlTA#rlTA#rlTA table{width:100%;border-collapse:collapse}
-#rlTA#rlTA#rlTA th,#rlTA#rlTA#rlTA td{padding:8px;text-align:left;border-bottom:1px solid #eadfd9;background:#fff!important;white-space:nowrap}
-#rlTA#rlTA#rlTA th{background:#193957!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
-@media print{#rlTA#rlTA#rlTA{display:none}}
-</style>`);
-const box=document.createElement('section'); box.id='rlTA'; anchor.after(box);
-let all=[], type='All', owner=null;
-const closed=()=>{owner=null;box.innerHTML=`<h3>📊 Test Overview Analysis</h3><p>School aur RL-33 ke saare tests, ek click mein.</p><button data-open>Analyse tests</button>`};
+const C={g:'#23865a',y:'#b7791f',r:'#b83b5e',m:'#67213f',gold:'#c59a4d',blue:'#4f74b3'};
+const band=p=>p>=90?['g','Strong']:p>=75?['y','Improve']:['r','Needs work'];
+const day=d=>{const t=new Date(String(d).slice(0,10)+'T00:00:00');return isNaN(t)?String(d??''):t.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})};
+const byDate=a=>[...a].sort((x,y)=>String(x.test_date).localeCompare(String(y.test_date)));
+const diff=d=>d==null?'<em>Not enough data</em>':Math.abs(d)<.05?'<em>No change</em>':`<em class="${d>0?'up':'down'}">${d>0?'▲':'▼'} ${Math.abs(d).toFixed(1)}</em>`;
+const plan=p=>p>=90?'Keep the level: 1 revision and 1 mock test every week.':p>=75?'Make a mistake list, rewrite lost topics and take 2 timed tests a week.':'Study 45 minutes daily: revise NCERT, make short notes, practise writing. Re-test in 7 days.';
 
+const css=`
+#rlTA#rlTA#rlTA{margin:16px 0;padding:12px;border-radius:20px;background:#fffdfa!important;border:1px solid #eadfd9;font-size:14px;line-height:1.45}
+#rlTA#rlTA#rlTA *{box-sizing:border-box;color:#342432!important;-webkit-text-fill-color:currentColor!important}
+#rlTA#rlTA#rlTA .hero{padding:18px;border-radius:16px;background:linear-gradient(118deg,#351326,#67213f 60%,#9a713b)!important}
+#rlTA#rlTA#rlTA .hero *{color:#fff!important}
+#rlTA#rlTA#rlTA .hero b{display:block;font:700 26px/1.2 'Cormorant Garamond',Georgia,serif}
+#rlTA#rlTA#rlTA .bar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+#rlTA#rlTA#rlTA button{border:1px solid #d9c3cc;background:#fff!important;border-radius:99px;padding:8px 14px;font-weight:700;cursor:pointer}
+#rlTA#rlTA#rlTA button.on{background:#67213f!important;border-color:#67213f;color:#fff!important}
+#rlTA#rlTA#rlTA .tabs{border-bottom:1px solid #eadfd9;padding-bottom:10px}
+#rlTA#rlTA#rlTA .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;margin-bottom:10px}
+#rlTA#rlTA#rlTA .kpis{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+#rlTA#rlTA#rlTA .card{background:#fff!important;border:1px solid #eadfd9;border-radius:14px;padding:14px;min-width:0;box-shadow:0 3px 10px #3513260d}
+#rlTA#rlTA#rlTA h4{margin:0 0 8px;font:700 19px 'Cormorant Garamond',Georgia,serif;color:#4b1832!important}
+#rlTA#rlTA#rlTA .big{display:block;font:700 27px Georgia,serif;color:#4b1832!important}
+#rlTA#rlTA#rlTA .muted{color:#75666f!important;font-size:12px}
+#rlTA#rlTA#rlTA .scroll{overflow-x:auto}
+#rlTA#rlTA#rlTA svg{display:block}
+#rlTA#rlTA#rlTA .row{margin:9px 0}
+#rlTA#rlTA#rlTA .row div{display:flex;justify-content:space-between;gap:8px}
+#rlTA#rlTA#rlTA .track{display:block;height:10px;background:#f0e9ec!important;border-radius:9px;overflow:hidden}
+#rlTA#rlTA#rlTA .track i{display:block;height:100%;border-radius:9px}
+#rlTA#rlTA#rlTA em{font-style:normal;font-weight:800}
+#rlTA#rlTA#rlTA em.up{color:#23865a!important}#rlTA#rlTA#rlTA em.down{color:#b83b5e!important}
+#rlTA#rlTA#rlTA .tag{padding:2px 9px;border-radius:9px;font-size:12px;font-weight:800;color:#fff!important}
+#rlTA#rlTA#rlTA .next{border-left:5px solid #c59a4d;margin-bottom:10px}
+#rlTA#rlTA#rlTA table{width:100%;border-collapse:collapse}
+#rlTA#rlTA#rlTA th,#rlTA#rlTA#rlTA td{padding:9px;text-align:left;border-bottom:1px solid #eadfd9;white-space:nowrap}
+#rlTA#rlTA#rlTA th{background:#193957!important;color:#fff!important}
+#rlTA#rlTA#rlTA input[type=search]{width:100%;padding:10px;border:1px solid #d9c3cc;border-radius:10px;background:#fff!important;margin-bottom:8px}
+@media print{#rlTA#rlTA#rlTA{display:none}}`;
+document.head.insertAdjacentHTML('beforeend',`<style>${css}</style>`);
+const box=document.createElement('section'); box.id='rlTA'; anchor.after(box);
+let all=[], type='', tab='Overview', sub='', owner=null, preview=false;
+const hero='<div class="hero"><b>Test Analysis Dashboard</b><span>School and RL-33 tests are always analysed separately.</span></div>';
+const closed=()=>{owner=null;box.innerHTML=hero+'<div class="bar"><button data-open>Analyse tests</button></div>'};
+
+/* Full papers (50+ marks) are compared with full papers only */
 function analyse(list){
  const groups={};
- list.forEach(x=>(groups[(x.subject||'Other').trim()]??=[]).push(x));
+ byDate(list).forEach(x=>(groups[(x.subject||'Other').trim()]??=[]).push(x));
  return Object.entries(groups).map(([name,l])=>{
-  const full=l.filter(x=>x.total_marks>=50), use=full.length?full:l;   /* bade paper ki tulna bade paper se */
-  const last=use.at(-1), prev=use.at(-2), avg=total(l), now=P(last);
-  return {name,avg,last,now,change:prev?now-P(prev):null,need:Math.max(0,Math.ceil(.9*last.total_marks-last.marks_obtained))};
+  const full=l.filter(x=>x.total_marks>=50), use=full.length?full:l;
+  const last=use.at(-1), old=use.slice(0,-1), now=P(last), avg=total(use);
+  const best=old.length?Math.max(...old.map(P)):null;
+  return {name,all:l,last,now,avg,best,vb:best==null?null:now-best,va:old.length?now-avg:null,
+   need:Math.max(0,Math.ceil(.9*last.total_marks-last.marks_obtained))};
  }).sort((a,b)=>a.now-b.now);
 }
-const tip=s=>s.now>=90?'Level banaye rakho: hafte mein 1 revision aur 1 mock.':s.now>=75?'Galtiyon ki list banao, kate hue topics dobara likho aur hafte mein 2 timed test do.':'Roz 45 min: NCERT dobara, short notes, phir likhkar practice. 7 din mein re-test.';
-const move=c=>c==null?'Tulna ke liye aur test chahiye':c>0?`▲ ${f(c)} badha`:c<0?`▼ ${f(-c)} kam hua`:'Koi badlav nahi';
 
-function draw(){
- const types=['All',...new Set(all.map(x=>x.test_type))];
- const list=type==='All'?all:all.filter(x=>x.test_type===type);
- let html=`<h3>📊 Test Overview Analysis</h3><div>${types.map(t=>`<button data-type="${h(t)}" class="${t===type?'on':''}">${h(t)}</button>`).join('')}<button data-close>▲ Close</button></div>`;
- if(!list.length){box.innerHTML=html+'<p>Abhi koi test record nahi hai.</p>';return}
- /* School aur RL-33 ko alag-alag analyse karte hain */
- const kinds=[...new Set(list.map(x=>x.test_type))];
- kinds.forEach(k=>{
-  const l=list.filter(x=>x.test_type===k), s=analyse(l), o=total(l), best=s.at(-1), low=s[0];
-  html+=`<h3>${h(k)} · ${l.length} tests</h3><div class="grid">
-<div class="card">Overall<b class="big">${f(o)}</b>${sum(l,'marks_obtained')}/${sum(l,'total_marks')}</div>
-<div class="card">90%+ subjects<b class="big">${s.filter(x=>x.now>=90).length}/${s.length}</b>latest paper</div>
-<div class="card">Strongest<b class="big">${f(best.now)}</b>${h(best.name)}</div>
-<div class="card">Sabse kamzor<b class="big">${f(low.now)}</b>${h(low.name)}</div></div>
-<h4>Test trend (purane se naye)</h4><div class="cols">${l.map(x=>`<div class="col">${Math.round(P(x))}<i class="${band(P(x))[0]}" style="height:${P(x)*1.1}px"></i>${h(String(x.subject||'').slice(0,4))}<br>${h(String(x.test_date).slice(5,10))}</div>`).join('')}</div>
-<h4>Subject analysis (priority order)</h4><div class="grid">${s.map(x=>`<div class="card"><b>${h(x.name)}</b> <span class="tag ${band(x.now)[0]}">${band(x.now)[1]}</span><div class="track"><i class="${band(x.now)[0]}" style="width:${x.now}%"></i></div>Latest ${x.last.marks_obtained}/${x.last.total_marks} (${f(x.now)}) · Average ${f(x.avg)}<br>${move(x.change)}<br>${x.need?`90% ke liye +${x.need} marks`:'✅ 90% target poora'}<br>💡 ${tip(x)}</div>`).join('')}</div>`;
- });
- html+=`<h4>Saare test records</h4><div class="wrap"><table><tr><th>Date</th><th>Type</th><th>Subject</th><th>Test</th><th>Marks</th><th>%</th></tr>${[...list].reverse().map(x=>`<tr><td>${h(x.test_date)}</td><td>${h(x.test_type)}</td><td>${h(x.subject)}</td><td>${h(x.test_name)}</td><td>${h(x.marks_obtained)}/${h(x.total_marks)}</td><td>${f(P(x))}</td></tr>`).join('')}</table></div>`;
- box.innerHTML=html;
+/* Charts */
+function line(tests,labelSubject){
+ const w=Math.max(300,tests.length*52+40), x=i=>tests.length<2?w/2:40+i*(w-64)/(tests.length-1), y=v=>20+(100-v)*1.5;
+ let s=`<div class="scroll"><svg width="${w}" height="215" viewBox="0 0 ${w} 215" role="img" aria-label="Score trend in percent">`;
+ [0,25,50,75,100].forEach(v=>s+=`<line x1="30" x2="${w-6}" y1="${y(v)}" y2="${y(v)}" stroke="#eee6e9"/><text x="2" y="${y(v)+4}" font-size="10" fill="#75666f">${v}</text>`);
+ s+=`<line x1="30" x2="${w-6}" y1="${y(90)}" y2="${y(90)}" stroke="${C.g}" stroke-dasharray="5 4"/>`;
+ s+=`<polyline fill="none" stroke="${C.m}" stroke-width="2.5" points="${tests.map((t,i)=>x(i)+','+y(P(t))).join(' ')}"/>`;
+ tests.forEach((t,i)=>s+=`<circle cx="${x(i)}" cy="${y(P(t))}" r="5" fill="${C[band(P(t))[0]]}"><title>${h(t.subject)} ${h(t.test_name)}: ${f(P(t))}</title></circle><text x="${x(i)}" y="${y(P(t))-9}" text-anchor="middle" font-size="11" font-weight="700" fill="#342432">${Math.round(P(t))}</text><text x="${x(i)}" y="190" text-anchor="middle" font-size="10" fill="#342432">${h(day(t.test_date))}</text>${labelSubject?`<text x="${x(i)}" y="205" text-anchor="middle" font-size="10" fill="#75666f">${h(String(t.subject||'').slice(0,4))}</text>`:''}`);
+ return s+'</svg></div><span class="muted">Dashed line = 90% target</span>';
 }
+const hbar=(label,p,color,right)=>`<div class="row"><div><span>${label}</span><span>${right??f(p)}</span></div><span class="track"><i style="width:${Math.min(100,Math.max(0,p))}%;background:${color}!important"></i></span></div>`;
+function donut(p,color){
+ return `<svg width="130" height="130" viewBox="0 0 42 42" style="margin:auto" role="img" aria-label="${f(p)}"><circle cx="21" cy="21" r="15.9" fill="none" stroke="#f0e9ec" stroke-width="6"/><circle cx="21" cy="21" r="15.9" fill="none" stroke="${color}" stroke-width="6" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="25"/><text x="21" y="23" text-anchor="middle" font-size="7" font-weight="700" fill="#342432">${Math.round(p)}%</text></svg>`;
+}
+const kpi=(label,value,note)=>`<div class="card">${label}<b class="big">${value}</b><span class="muted">${note}</span></div>`;
+
+/* Views */
+function overview(l,s){
+ const low=s[0], top=s.at(-1), counts=['g','y','r'].map(k=>s.filter(x=>band(x.now)[0]===k).length);
+ return `<div class="grid kpis">${kpi('Overall score',f(total(l)),sum(l,'marks_obtained')+'/'+sum(l,'total_marks')+' marks')}${kpi('Tests taken',l.length,s.length+' subjects')}${kpi('Strongest',f(top.now),h(top.name))}${kpi('Needs attention',f(low.now),h(low.name))}</div>
+<div class="card next"><h4>Next action</h4>${low.need?`<b>${h(low.name)}</b>: ${low.need} more mark${low.need>1?'s':''} to reach 90%. ${plan(low.now)}`:'Every subject is at 90% or above. Keep revising weekly.'}</div>
+<div class="card" style="margin-bottom:10px"><h4>Score trend (all tests)</h4>${line(byDate(l),true)}</div>
+<div class="grid"><div class="card"><h4>Latest score by subject</h4>${s.map(x=>hbar(h(x.name),x.now,C[band(x.now)[0]])).join('')}</div>
+<div class="card"><h4>Subject status</h4>${['Strong (90+)','Improve (75–89)','Needs work (below 75)'].map((t,i)=>hbar(t,100*counts[i]/s.length,C[['g','y','r'][i]],counts[i])).join('')}</div></div>`;
+}
+function subjects(l,s){
+ const x=s.find(v=>v.name===sub)||s[0]; sub=x.name; const [k,t]=band(x.now);
+ return `<div class="bar">${s.map(v=>`<button data-sub="${h(v.name)}" class="${v.name===sub?'on':''}">${h(v.name)}</button>`).join('')}</div>
+<div class="grid"><div class="card"><h4>${h(x.name)} <span class="tag" style="background:${C[k]}!important">${t}</span></h4>${donut(x.now,C[k])}<p>Latest: <b>${x.last.marks_obtained}/${x.last.total_marks}</b> on ${h(day(x.last.test_date))}<br>vs Previous best: ${diff(x.vb)}<br>vs Subject average: ${diff(x.va)}<br>vs Overall score: ${diff(x.now-total(l))}</p></div>
+<div class="card"><h4>Comparison</h4>${hbar('Latest',x.now,C.m)}${x.best==null?'':hbar('Previous best',x.best,C.gold)}${hbar('Subject average',x.avg,C.blue)}${hbar('Overall score',total(l),'#8a7b84')}<h4 style="margin-top:14px">Marks in latest test</h4>${hbar('Scored',x.now,C.g,x.last.marks_obtained)}${hbar('Lost',100-x.now,C.r,x.last.total_marks-x.last.marks_obtained)}</div></div>
+<div class="card" style="margin-bottom:10px"><h4>${h(x.name)} score history</h4>${line(x.all)}${x.all.some(t=>t.total_marks<50)?'<div class="muted">Comparisons use papers of 50+ marks only; smaller tests appear in this chart.</div>':''}</div>
+<div class="card next"><h4>Study plan</h4>${x.need?x.need+(x.need>1?' more marks':' more mark')+' to reach 90%. ':'90% target achieved. '}${plan(x.now)}</div>`;
+}
+function report(l,s){
+ const items=(a,fn,none)=>a.length?'<ul>'+a.map(x=>'<li>'+fn(x)+'</li>').join('')+'</ul>':`<p class="muted">${none}</p>`;
+ const card=(title,body)=>`<div class="card"><h4>${title}</h4>${body}</div>`;
+ const up=s.filter(x=>x.vb>0), down=s.filter(x=>x.vb<0), one=s.filter(x=>x.best==null), weak=s.filter(x=>x.now<90), good=s.filter(x=>x.now>=90);
+ return `<div class="card next"><h4>Conclusion</h4>Overall score is <b>${f(total(l))}</b>. ${good.length} of ${s.length} subjects are at 90% or above. ${weak.length?`First priority is <b>${h(weak[0].name)}</b> (${f(weak[0].now)}).`:'Focus on keeping this level.'}</div>
+<div class="grid">${card('Strengths',items(good.reverse(),x=>`${h(x.name)}: ${f(x.now)}`,'No subject at 90% yet.'))}
+${card('Where you are lacking',items(weak,x=>`${h(x.name)}: ${x.need} mark${x.need>1?'s':''} short of 90%`,'No gaps.'))}
+${card('Improved',items(up,x=>`${h(x.name)}: ${diff(x.vb)} above previous best`,'No new personal best.'))}
+${card('Dropped',items(down,x=>`${h(x.name)}: ${diff(x.vb)} below previous best`,'No drop.'))}</div>
+${card('Action plan',items(weak,x=>`<b>${h(x.name)}</b>: ${plan(x.now)}`,plan(100)))}
+${one.length?`<p class="muted">Only one comparable test so far: ${one.map(x=>h(x.name)).join(', ')}.</p>`:''}`;
+}
+const table=l=>`<div class="scroll"><table><tr><th>Date</th><th>Type</th><th>Subject</th><th>Test</th><th>Marks</th><th>Score</th></tr>${byDate(l).reverse().map(x=>`<tr><td>${h(day(x.test_date))} ${h(String(x.test_date).slice(0,4))}</td><td>${h(x.test_type)}</td><td>${h(x.subject)}</td><td>${h(x.test_name)}</td><td>${h(x.marks_obtained)}/${h(x.total_marks)}</td><td>${f(P(x))}</td></tr>`).join('')}</table></div>`;
+const records=l=>`<div class="card"><h4>All test records</h4><input type="search" placeholder="Search subject, test or date" aria-label="Search records">${table(l)}<div class="bar"><button data-csv>Download CSV</button><button data-upload>Preview a CSV file</button><input type="file" accept=".csv" hidden></div><div class="muted">CSV columns: test_date, test_type, subject, test_name, marks_obtained, total_marks. Preview only, nothing is saved to the database.</div></div>`;
+
+const pick=()=>all;
+const kinds=l=>[...new Set(l.map(x=>x.test_type))];
+function draw(){
+ const list=pick(), types=kinds(all);
+ if(!types.includes(type)) type=types[0];
+ const btn=(a,attr,cur)=>a.map(t=>`<button data-${attr}="${h(t)}" class="${t===cur?'on':''}">${h(t)}</button>`).join('');
+ let body='';
+ if(!list.length) body='<p>No test records yet.</p>';
+ else{
+  /* One test type at a time: School and RL-33 are never mixed */
+  const k=type, l=list.filter(x=>x.test_type===k), s=analyse(l);
+  if(tab==='Records') body=records(list);
+  else body=`<h4>${h(k)} · ${l.length} tests</h4>`+{Overview:overview,Subjects:subjects,Report:report}[tab](l,s);
+ }
+ box.innerHTML=hero+`<div class="bar">${btn(types,'type',type)}</div><div class="bar tabs">${btn(['Overview','Subjects','Report','Records'],'tab',tab)}</div>${preview?'<p class="card next">Showing the uploaded CSV preview. Close to return to your saved records.</p>':''}${body}<div class="bar"><button data-print>Print / Save PDF</button><button data-close>Close</button></div>`;
+ box.querySelectorAll('.scroll').forEach(e=>{if(e.querySelector('svg'))e.scrollLeft=e.scrollWidth});
+}
+
+function download(){
+ const keys=['test_date','test_type','subject','test_name','marks_obtained','total_marks'];
+ const cell=v=>{let s=String(v??''); if(/^[=+\-@]/.test(s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"'};
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(['\ufeff'+[keys.join(','),...pick().map(x=>keys.map(k=>cell(x[k])).join(','))].join('\n')],{type:'text/csv'}));
+ a.download='rl33-test-records.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function parseCSV(text){
+ const rows=[[]]; let v='',q=false; text=text.replace(/^\ufeff/,'');
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){v+='"';i++}else q=false}else v+=c}
+  else if(c==='"')q=true; else if(c===','){rows.at(-1).push(v);v=''} else if(c==='\n'){rows.at(-1).push(v);v='';rows.push([])} else if(c!=='\r')v+=c;
+ }
+ rows.at(-1).push(v);
+ const head=rows.shift().map(s=>s.trim().toLowerCase());
+ return rows.map(r=>Object.fromEntries(head.map((k,i)=>[k,(r[i]??'').trim()])))
+  .map(x=>({...x,test_type:x.test_type||'School Test',marks_obtained:Number(x.marks_obtained),total_marks:Number(x.total_marks)}))
+  .filter(x=>x.subject&&x.total_marks>0&&x.marks_obtained>=0&&x.marks_obtained<=x.total_marks);
+}
+function print(){
+ const w=window.open('','_blank'); if(!w){alert('Please allow pop-ups to print the report.');return}
+ const list=pick();
+ const parts=kinds(list).map(k=>{const l=list.filter(x=>x.test_type===k),s=analyse(l);return `<h2>${h(k)}</h2>`+overview(l,s)+report(l,s)}).join('');
+ w.document.write(`<!doctype html><meta charset="utf-8"><title>RL-33 Test Report</title><style>${css.replace(/@media print\{.*\}\}/,'')}body{font-family:Arial,sans-serif;margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card{break-inside:avoid}</style><section id="rlTA">${hero}${parts}<div class="card"><h4>All test records</h4>${table(list)}</div></section>`);
+ w.document.close(); setTimeout(()=>{w.focus();w.print()},300);
+}
+
+box.addEventListener('input',e=>{
+ if(e.target.type!=='search') return;
+ const q=e.target.value.toLowerCase();
+ box.querySelectorAll('tr').forEach((r,i)=>r.hidden=i>0&&!r.textContent.toLowerCase().includes(q));
+});
+box.addEventListener('change',async e=>{
+ if(e.target.type!=='file'||!e.target.files[0]) return;
+ const rows=parseCSV(await e.target.files[0].text());
+ if(!rows.length){alert('No valid rows found. Check the column names.');return}
+ if(owner!==currentMember) return closed();
+ all=rows; type=''; preview=true; draw();
+});
 box.addEventListener('click',async e=>{
  const b=e.target.closest('button'); if(!b) return;
  if(b.hasAttribute('data-close')) return closed();
- if(b.dataset.type){ if(owner!==currentMember) return closed(); type=b.dataset.type; return draw(); }
- const id=currentMember; b.textContent='Loading…';
- const r=await sb.from('member_tests').select('*').eq('member_id',id).order('test_date');
- if(r.error||id!==currentMember){b.textContent='Load nahi hua, dobara try karein';return}
- all=r.data.filter(x=>Number(x.total_marks)>0); owner=id; type='All'; draw();
+ if(b.hasAttribute('data-open')){
+  const id=currentMember; b.textContent='Loading…';
+  const r=await sb.from('member_tests').select('*').eq('member_id',id).order('test_date');
+  if(r.error||id!==currentMember){b.textContent='Could not load. Tap to retry';return}
+  all=r.data.filter(x=>Number(x.total_marks)>0); owner=id; type=''; tab='Overview'; sub=''; preview=false; return draw();
+ }
+ if(owner!==currentMember) return closed();
+ if(b.dataset.type) type=b.dataset.type;
+ else if(b.dataset.tab) tab=b.dataset.tab;
+ else if(b.dataset.sub) sub=b.dataset.sub;
+ else if(b.hasAttribute('data-csv')) return download();
+ else if(b.hasAttribute('data-upload')) return box.querySelector('input[type=file]').click();
+ else if(b.hasAttribute('data-print')) return print();
+ draw();
 });
 closed();
 })();
