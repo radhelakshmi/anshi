@@ -3,7 +3,7 @@
 const $=i=>document.getElementById(i);
 const h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const hm=m=>{m=Math.round(m);return m<60?m+'m':Math.floor(m/60)+'h '+(m%60)+'m'};
-const CLS={'RL33-M02':'7','RL33-M08':'11','RL33-M09':'7'},GOAL={'12':330,'11':270,'7':180};
+const CLS={'RL33-M02':'7','RL33-M03':'N','RL33-M08':'11','RL33-M09':'7'},GOAL={'12':300,'11':240,'7':180,N:45};
 const TABS=[['today','Today'],['week','This Week'],['month','This Month'],['all','All-time']];
 const ICON={Sankalp:'🔥','Gyan Deepak':'🪔','Smriti Veer':'🧠','Vani Veer':'🗣️',Ekagra:'🎯',Shoorveer:'⚔️',Tapasvi:'🕉️','Niyam Rakshak':'🛡️','Shreya Sahas':'🚀','Sudarshan Samman':'☸️',Maharathi:'🏹','Vidya Shiromani':'📜','Param Shoorveer':'👑'};
 const HON=()=>window.RL33_HONOURS||{member:{},chaturdarsh:[],academic:[]};
@@ -13,11 +13,14 @@ function scored(rows,period){
  const list=rows.filter(r=>r.period===period),maxAw=Math.max(1,...list.map(r=>+r.awards)),today=period.endsWith('today');
  return list.map(r=>{
   const cls=CLS[r.member_id]||'12';
-  const study=Math.min(1,r.study/(GOAL[cls]*r.days)),target=r.slots>0?Math.min(1,r.done/r.slots):0,routine=Math.min(1,r.routine/(3*r.days));
+  const goal=+r.goal||GOAL[cls]*r.days,got=r.goal?+r.counted:Math.min(goal,+r.study),study=Math.min(1,got/goal),target=r.slots>0?Math.min(1,r.done/r.slots):0,routine=Math.min(1,r.routine/(3*r.days));
   const test=(+r.test_pct||0)/100,screen=r.screen==null?0:Math.max(0,Math.min(1,(360-r.screen)/240));
   const parts=today?[['Study',study,45],['Targets',target,40],['Routine',routine,15]]
    :[['Study',study,30],['Targets',target,25],['Test marks',test,25],['Routine',routine,10],['Screen control',screen,5],['Awards',r.awards/maxAw,5]];
-  return{...r,cls,parts,score:parts.reduce((s,p)=>s+p[1]*p[2],0)};
+  /* Nursery ke test na hon to baaki hisson se 100 mein score */
+  const use=cls==='N'&&r.test_pct==null?parts.filter(p=>p[0]!=='Test marks'):parts,k=100/use.reduce((s,p)=>s+p[2],0);
+  const fair=use.map(p=>[p[0],p[1],+(p[2]*k).toFixed(1)]);
+  return{...r,cls,goal,got,parts:fair,score:use.reduce((s,p)=>s+p[1]*p[2],0)*k};
  }).sort((a,b)=>b.score-a.score||b.study-a.study||String(a.name).localeCompare(String(b.name)));
 }
 const avatar=(n,url)=>{const l=h(String(n||'?').trim().charAt(0).toUpperCase());return url?`<img src="${h(url)}" alt="${h(n)}" data-l="${l}" onerror="this.replaceWith(this.dataset.l)">`:l};
@@ -32,20 +35,20 @@ function render(box){
  let mine='';
  if(me){
   const up=list[meI-1];let tip='You are in the lead. Keep it up!';
-  if(up){const gap=up.score-me.score,w=t==='today'?45:30,need=gap/w*GOAL[me.cls]*me.days,room=GOAL[me.cls]*me.days-me.study;
+  if(up){const gap=up.score-me.score,w=me.parts[0][2],need=gap/w*me.goal,room=me.goal-me.got;
    tip=need<=room?`Study about ${hm(need+1)} more to move ahead of ${h(up.name)}.`:`${h(up.name)} is ${gap.toFixed(1)} points ahead. Focus on study, targets and tests.`}
   mine=`<div class="rk-me"><div class="rk-big">#${meI+1}</div><div class="rk-mid"><small>YOUR RANK</small><b>${h(me.name)}</b><p>${tip}</p></div><div class="rk-score"><b>${me.score.toFixed(1)}</b><small>/100</small>${move(me,meI)}</div></div>`;
  }
  const pod=list.length>=3?`<div class="rk-pod">${[1,0,2].map(i=>{const x=list[i];return`<div class="rk-p p${i+1}${x.member_id===meId?' mine':''}"><div class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</div><b>${h(x.name)}</b><strong>${x.score.toFixed(1)}</strong><span class="rk-medal">${['🥇','🥈','🥉'][i]}</span></div>`}).join('')}</div>`:'';
  const awards=id=>(box.awards||[]).filter(a=>a.member_id===id&&a.period===t).map(a=>`<span>${ICON[a.award]||'🏅'} ${h(a.award)} <b>×${h(a.times)}</b></span>`).join('');
- const item=(x,i)=>`<details class="rk-row${i<3?' top'+(i+1):''}${x.member_id===meId?' mine':''}" data-id="${h(x.member_id)}"${state.open===x.member_id?' open':''}><summary><span class="rk-no">${i+1}</span><span class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</span><span class="rk-name"><b>${h(x.name)}${(HON().member[x.member_id]||[]).some(a=>a.startsWith('👑'))?' 👑':''}</b><small>Class ${x.cls} · ${hm(x.study)}</small><i><em style="width:${x.score}%"></em></i></span><span class="rk-pts"><b>${x.score.toFixed(1)}</b>${move(x,i)}</span></summary>
+ const item=(x,i)=>`<details class="rk-row${i<3?' top'+(i+1):''}${x.member_id===meId?' mine':''}" data-id="${h(x.member_id)}"${state.open===x.member_id?' open':''}><summary><span class="rk-no">${i+1}</span><span class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</span><span class="rk-name"><b>${h(x.name)}${(HON().member[x.member_id]||[]).some(a=>a.startsWith('👑'))?' 👑':''}</b><small>${x.cls==='N'?'Nursery':'Class '+x.cls} · ${hm(x.study)}</small><i><em style="width:${x.score}%"></em></i></span><span class="rk-pts"><b>${x.score.toFixed(1)}</b>${move(x,i)}</span></summary>
   <div class="rk-det">${[['📚 Study',hm(x.study)],['🎯 Targets',`${x.done}/${x.slots}`],['📝 Test avg',x.test_pct==null?'-':Math.round(x.test_pct)+'%'],['📱 Screen / day',x.screen==null?'-':hm(x.screen)],['🏅 Awards',x.awards]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
   <div class="rk-aw">${awards(x.member_id)}</div>
   ${(HON().member[x.member_id]||[]).length?`<div class="rk-hon">${HON().member[x.member_id].map(a=>`<span>${h(a)}</span>`).join('')}</div>`:''}
   <div class="rk-parts">${x.parts.map(p=>`<div><small>${p[0]}</small><i><em style="width:${p[1]*100}%"></em></i><b>${(p[1]*p[2]).toFixed(1)}/${p[2]}</b></div>`).join('')}</div></details>`;
  box.innerHTML=`<div class="rk-head"><small>✦ RL-33 · MISSION LP-2030 ✦</small><h3>🏆 RL-33 Ranking</h3><p>Hard work earns rank. Rank earns recognition.</p></div>
  <div class="rk-tabs">${TABS.map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===t}">${n}</button>`).join('')}</div>
- <div class="rk-chips">${[['','All'],['12','Class 12'],['11','Class 11'],['7','Class 7']].map(([k,n])=>`<button type="button" data-cls="${k}" aria-pressed="${k===state.cls}">${n}</button>`).join('')}</div>
+ <div class="rk-chips">${[['','All'],['12','Class 12'],['11','Class 11'],['7','Class 7'],['N','Nursery']].map(([k,n])=>`<button type="button" data-cls="${k}" aria-pressed="${k===state.cls}">${n}</button>`).join('')}</div>
  ${mine}${pod}<div class="rk-list">${list.map(item).join('')||'<p>No data yet.</p>'}</div>
  <div class="rk-roll"><h4>👑 Lakshmi Chaturdarsh Award</h4>${HON().chaturdarsh.map(([y,n])=>`<div><b>${y}</b><span>${h(n)}</span></div>`).join('')}
  <h4>🎓 Academic Excellence 2025–26</h4><section class="rk-acs">${HON().academic.map(([n,p],i,a)=>`<div class="rk-ac"><b>#${a.findIndex(z=>z[1]===p)+1}</b><span>${h(n)}</span><strong>${p}%</strong></div>`).join('')}</section></div>
@@ -64,7 +67,7 @@ ${R} .rk-head h3{font:700 clamp(28px,6vw,40px) 'Cormorant Garamond',Georgia,seri
 .rk-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:14px 0 10px;padding:5px;border-radius:14px;background:#f4e9ea}
 ${R} button{min-height:40px;border:0;border-radius:10px;background:transparent!important;color:#7a4b63!important;-webkit-text-fill-color:#7a4b63!important;font-weight:800;cursor:pointer;box-shadow:none!important;padding:6px 10px;margin:0}
 ${R} button[aria-pressed=true]{background:#5a1a3a!important;color:#ffe7b0!important;-webkit-text-fill-color:#ffe7b0!important}
-.rk-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px;padding:0 5px}
+.rk-chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:12px;padding:0 5px}
 .rk-tabs button,.rk-chips button{width:100%;min-width:0;white-space:nowrap;font-size:12px}
 ${R} .rk-chips button{border:1px solid #e6cfa0;border-radius:99px;min-height:34px;font-size:12px}
 .rk-me{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;margin-bottom:14px}
@@ -174,6 +177,10 @@ async function show(key,me,place){
  last[key]=Date.now();
  const r=await sb.rpc('rl33_ranking');
  if(r.error){console.warn('Ranking:',r.error.message);return}
+ const g=await sb.rpc('rl33_goals');
+ if(g.error)console.warn('Goals:',g.error.message);
+ const G=Object.fromEntries((g.data||[]).map(x=>[x.member_id+'|'+x.period,x]));
+ (r.data||[]).forEach(x=>{const y=G[x.member_id+'|'+x.period];if(y){x.goal=+y.goal;x.counted=+y.study}});
  let box=$(key);
  if(!box){box=document.createElement('section');box.id=key;box.className='rk';if(!place(box))return;
   box.onclick=e=>{const b=e.target.closest('button'),s=e.target.closest('summary');

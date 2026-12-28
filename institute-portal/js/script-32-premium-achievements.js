@@ -125,21 +125,23 @@ ${P} .pa-print{width:100%;margin-top:14px;min-height:46px;border:0;border-radius
    const num=(icon,name,rule,val,goal,unit,extra=true)=>[icon,name,rule,extra&&val>=goal,val/goal*100,`${Math.floor(val*10)/10} / ${goal} ${unit}`];
    const yes=(icon,name,rule,v)=>[icon,name,rule,!!v,v?100:0,v?'Done':r0?'Not done today':'Awaiting report approval'];
    const gain=d15.p-prev15.p;
+   /* class goal: [din ke, 15 din ke, 90 din ke ghante] */
+   const G={'RL33-M03':[.75,9,54],'RL33-M02':[3,37.5,225],'RL33-M09':[3,37.5,225],'RL33-M08':[4,50,300]}[id]||[5,62.5,375];
    const groups=[
     ['☀️ Daily',[
      ['🔥','Sankalp','All of today’s targets',d0.n>0&&d0.done===d0.n,d0.p,d0.n?`${d0.done} / ${d0.n} targets`:'No target today'],
-     num('📚','Gyan Deepak','4 hours in a day (timer or report, whichever is higher)',today_h,4,'hours'),
+     num('📚','Gyan Deepak',`${G[0]<1?'45 minutes':G[0]+' hours'} in a day (timer or report, whichever is higher)`,today_h,G[0],'hours'),
      yes('🔁','Smriti Veer','Revision',r0&&r0.revision_done),
      yes('🗣️','Vani Veer','English practice',r0&&r0.english_practice),
      ['🏹','Ekagra','Screen time up to 2 hours',screen!==null&&screen<=120,screen!==null&&screen<=120?100:0,screen===null?'Awaiting report approval':`${(screen/60).toFixed(1)} hours screen`]]],
     ['⚔️ 15 Days',[
      num('🛡️','Shoorveer',`85% targets done + targets on 10 days (now ${d15.days})`,d15.p,85,'%',d15.days>=10),
-     num('⏳','Tapasvi','50 study hours',study(0,14),50,'hours'),
+     num('⏳','Tapasvi',`${G[1]} study hours`,study(0,14),G[1],'hours'),
      num('📜','Niyam Rakshak','12 days of reports',rdays(15),12,'din'),
-     ['🌅','Shreya Sahas','Targets 10% better than the previous 15 days',prev15.n>0&&d15.n>0&&gain>=10,prev15.n?gain*10:0,prev15.n?`${gain>0?'+':''}${gain}% badlav`:'No earlier record']]],
+     ['🌅','Shreya Sahas','Targets 10% better than the previous 15 days, or 90%+ in both',prev15.n>0&&d15.n>0&&(gain>=10||(d15.p>=90&&prev15.p>=90)),prev15.n?gain*10:0,prev15.n?`${gain>0?'+':''}${gain}% badlav`:'No earlier record']]],
     ['👑 90 Days',[
      num('☸️','Sudarshan Samman',`90% targets done + targets on 60 days (now ${d90.days})`,d90.p,90,'%',d90.days>=60),
-     num('🏔️','Maharathi','300 study hours',study(0,89),300,'hours'),
+     num('🏔️','Maharathi',`${G[2]} study hours`,study(0,89),G[2],'hours'),
      num('🎓','Vidya Shiromani','85% test average (kam se kam 3 test)',avg,85,'%',recent.length>=3),
      num('🛡️','Param Shoorveer','80 days of reports',rdays(90),80,'din')]]];
    const count=g=>g[1].filter(a=>a[3]).length,won=groups.reduce((s,g)=>s+count(g),0);
