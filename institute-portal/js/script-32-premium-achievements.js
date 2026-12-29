@@ -169,13 +169,13 @@ ${Q} .pa-print{background:#6b1f42!important;color:#ffe7b0!important;-webkit-text
     ['⚔️ 15 Days',[
      num('🛡️','Shoorveer',`85% targets done + targets on 10 days (now ${d15.days})`,d15.p,85,'%',d15.days>=10),
      num('⏳','Tapasvi',`${G[1]} study hours`,study(0,14),G[1],'hours'),
-     num('📜','Niyam Rakshak','12 days of reports',rdays(15),12,'din'),
-     ['🌅','Shreya Sahas','Targets 10% better than the previous 15 days, or 90%+ in both',prev15.n>0&&d15.n>0&&(gain>=10||(d15.p>=90&&prev15.p>=90)),prev15.n?gain*10:0,prev15.n?`${gain>0?'+':''}${gain}% badlav`:'No earlier record']]],
+     num('📜','Niyam Rakshak','12 days of reports',rdays(15),12,'days'),
+     ['🌅','Shreya Sahas','Targets 10% better than the previous 15 days, or 90%+ in both',prev15.n>0&&d15.n>0&&(gain>=10||(d15.p>=90&&prev15.p>=90)),prev15.n?gain*10:0,prev15.n?`${gain>0?'+':''}${gain}% change`:'No earlier record']]],
     ['👑 90 Days',[
      num('☸️','Sudarshan Samman',`90% targets done + targets on 60 days (now ${d90.days})`,d90.p,90,'%',d90.days>=60),
      num('🏔️','Maharathi',`${G[2]} study hours`,study(0,89),G[2],'hours'),
-     num('🎓','Vidya Shiromani','85% test average (kam se kam 3 test)',avg,85,'%',recent.length>=3),
-     num('🛡️','Param Shoorveer','80 days of reports',rdays(90),80,'din')]]];
+     num('🎓','Vidya Shiromani','85% test average (at least 3 tests)',avg,85,'%',recent.length>=3),
+     num('🛡️','Param Shoorveer','80 days of reports',rdays(90),80,'days')]]];
    const count=g=>g[1].filter(a=>a[3]).length,won=groups.reduce((s,g)=>s+count(g),0);
    const aw=await sb.rpc('rl33_sync_awards',{p_member_id:String(id)});
    const got=Object.fromEntries((aw.data||[]).map(x=>[x.k,x]));
@@ -187,18 +187,18 @@ ${Q} .pa-print{background:#6b1f42!important;color:#ffe7b0!important;-webkit-text
    const norm=s=>String(s||'').trim().toLowerCase();
    const plan=e=>{const days=Math.round((new Date(e.d)-new Date(today))/864e5),old=tests.find(t=>norm(t.subject)===norm(e.s));
     const goal=old?Math.min(100,old.p+(old.p<60?15:old.p<85?8:3)):75;
-    const steps=days<=1?['Short notes aur formulae/points dohrao','No new topics; sleep on time']:days<=4?['Roz ek full revision','Ek sample paper time lagakar','Galtiyan alag likho']:['Syllabus ko dino me baanto','A practice test every 2 days','Revision only in the last 3 days'];
+    const steps=days<=1?['Revise short notes and formulae','No new topics; sleep on time']:days<=4?['One full revision daily','One timed sample paper','Note your mistakes separately']:['Split the syllabus across the days','A practice test every 2 days','Revision only in the last 3 days'];
     return `<div class="pa-c" style="margin-bottom:10px"><strong>${h(e.s)} · ${h(e.n)}</strong><div>${nice(e.d)} · ${days===0?'Today':days+' days left'}</div><div>${old?`Last score ${old.p}% → `:''}Goal ${goal}%</div><ul>${steps.map(s=>`<li>${s}</li>`).join('')}</ul></div>`};
    let box=document.getElementById('paDash');if(!box){box=document.createElement('div');box.id='paDash';anchor.parentElement.appendChild(box);}
    anchor.style.display='none';
    box.innerHTML=`<div class="pa-hero"><div class="pa-ring" style="background:conic-gradient(#f5d58a ${won/13*100}%,rgba(255,255,255,.2) 0)"><div><b>${won}/13</b><small>awards</small></div></div><div class="pa-name"><div class="pa-eye">✦ RL-33 SAMMAN ✦</div><div class="pa-title">👑 ${title}</div></div><div class="pa-streak"><b>🔥 ${streak}</b><small>day streak · best ${best}</small></div></div>
    <button type="button" class="pa-print">🖨️ Print / Save PDF</button>
    <div class="pa-note">Since June 2026</div><div class="pa-chips">${aw.error?'<span class="pa-chip">SQL setup pending</span>':(aw.data||[]).map(x=>`<span class="pa-chip">${h(x.k)} <b>×${x.times}</b></span>`).join('')||'<span class="pa-chip">No awards recorded yet</span>'}</div>
-   <details><summary>How is this counted?</summary>Daily: today · 15 Days: last 15 days · 90 Days: last 90 days.<br>Awards x / 13: awards whose condition is currently met.<br>Title: 0–2 Sadhak, 3–5 Veer, 6–8 Shoorveer, 9–11 Maharathi, 12–13 RL-33 Ratna.<br>Streak: 1 June 2026 se lagataar din jinka score 80 ya zyada ho (Study 45, Targets 40, Routine 10: revision, English, screen 2 ghante tak; Streak 5: har lagataar din ka 1 ank, 5 tak). Holiday aur pending report par streak ruka rehta hai.</details>
+   <details><summary>How is this counted?</summary>Daily: today · 15 Days: last 15 days · 90 Days: last 90 days.<br>Awards x / 13: awards whose condition is currently met.<br>Title: 0–2 Sadhak, 3–5 Veer, 6–8 Shoorveer, 9–11 Maharathi, 12–13 RL-33 Ratna.<br>Streak: consecutive days since 1 June 2026 with a score of 80 or more (Study 45, Targets 40, Routine 10: revision, English, screen up to 2 hours; Streak 5: 1 mark per streak day, up to 5). Holidays and pending reports pause the streak.</details>
    <div class="pa-tabs">${groups.map((g,i)=>`<button type="button" data-t="${i}" aria-pressed="${i===tab}">${g[0]}</button>`).join('')}</div>
    ${groups.map((g,i)=>`<div data-p="${i}"${i===tab?'':' hidden'}><div class="pa-mile">Earned: ${count(g)} / ${g[1].length}</div><div class="pa-grid" data-n="${g[1].length}">${g[1].map(card).join('')}</div></div>`).join('')}
-   <h4>🏛️ SHAHI SAMMAN</h4><div class="pa-grid pa-two"><div class="pa-c pa-royal" style="--a:#92650f;--b:#4a1033"><b>👑 Lakshmi Chaturdarsh</b><div>Sarvashreshtha: padhai, charitra, daya aur seva. Captain dwara.<br><br>2025: Priya Gupta · Shreya<br>2026: Priya Gupta · Anshika</div></div><div class="pa-c pa-royal" style="--a:#0e7490;--b:#2a1052"><b>🌟 Pranshi Netritva</b><div>Zimmedari aur sabki madad. Captain dwara.</div></div></div>
-   <h4>📝 PICHHLE RESULTS</h4>${tests.slice(0,5).map(t=>`<div class="pa-c pa-row"><div class="pa-top"><div><strong>${h(t.subject)}</strong><div class="pa-rule">${h(t.test_name)} · ${nice(t.test_date)}</div></div><b>${t.marks_obtained}/${t.total_marks} (${t.p}%)</b></div>${bar(t.p)}</div>`).join('')||'<div class="pa-c">No results recorded yet.</div>'}
+   <h4>🏛️ SHAHI SAMMAN</h4><div class="pa-grid pa-two"><div class="pa-c pa-royal" style="--a:#92650f;--b:#4a1033"><b>👑 Lakshmi Chaturdarsh</b><div>The best in study, character, kindness and service. Awarded by the Captain.<br><br>2025: Priya Gupta · Shreya<br>2026: Priya Gupta · Anshika</div></div><div class="pa-c pa-royal" style="--a:#0e7490;--b:#2a1052"><b>🌟 Pranshi Netritva</b><div>Responsibility and helping everyone. Awarded by the Captain.</div></div></div>
+   <h4>📝 PAST RESULTS</h4>${tests.slice(0,5).map(t=>`<div class="pa-c pa-row"><div class="pa-top"><div><strong>${h(t.subject)}</strong><div class="pa-rule">${h(t.test_name)} · ${nice(t.test_date)}</div></div><b>${t.marks_obtained}/${t.total_marks} (${t.p}%)</b></div>${bar(t.p)}</div>`).join('')||'<div class="pa-c">No results recorded yet.</div>'}
    <h4>🎓 EXAM PLAN</h4>${exams.slice(0,4).map(plan).join('')||'<div class="pa-c">No upcoming published exams.</div>'}`;
    box.onclick=e=>{if(e.target.closest('.pa-print'))return printBox(box);const b=e.target.closest('[data-t]');if(!b)return;tab=+b.dataset.t;box.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));box.querySelectorAll('[data-p]').forEach(x=>x.hidden=+x.dataset.p!==tab)};
    who=id;last=Date.now();

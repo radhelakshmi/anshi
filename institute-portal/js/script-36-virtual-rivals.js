@@ -33,7 +33,7 @@ const hcard=(rows,n,line,big)=>{const r=who(rows,n);return`<div class="rl-h"${r?
 function honours(rows){
  const H=HON();
  const ch=H.chaturdarsh.slice().reverse().map(([y,s])=>`<h4>${h(y)}</h4><div class="rl-grid">${s.split(' · ').map(v=>{const[n,x]=v.replace(')','').split(' (');return hcard(rows,n,x?'👑 '+x:'👑 Lakshmi Chaturdarsh')}).join('')}</div>`).join('');
- const ac=H.academic.map(([n,p],i,a)=>hcard(rows,n,'Rank '+(a.findIndex(z=>z[1]===p)+1)+' · Report dekhein',p+'%')).join('');
+ const ac=H.academic.map(([n,p],i,a)=>hcard(rows,n,'Rank '+(a.findIndex(z=>z[1]===p)+1)+' · View report',p+'%')).join('');
  return`<div class="rk-roll"><div class="rl-sw">${[['ch','👑 Lakshmi Chaturdarsh'],['ac','🎓 Academic report']].map(([k,n])=>`<div role="button" tabindex="0" data-hon="${k}" class="${state.hon===k?'on':''}">${n}</div>`).join('')}</div>${state.hon==='ch'?ch:`<h4>Academic Excellence 2025–26</h4><div class="rl-grid">${ac}</div>`}</div>`;
 }
 
@@ -41,7 +41,7 @@ function honours(rows){
 async function report(id){
  let d=$('rlRep');
  if(!d){d=document.createElement('dialog');d.id='rlRep';document.body.appendChild(d);d.onclick=e=>{if(e.target===d||e.target.closest('.x'))d.close()}}
- d.innerHTML='<p>Report khul rahi hai…</p>';if(!d.open)d.showModal();d.dataset.id=id;
+ d.innerHTML='<p>Opening report…</p>';if(!d.open)d.showModal();d.dataset.id=id;
  const[rk,ph,rt,aw,ra]=await Promise.all([sb.rpc('rl33_ranking'),sb.rpc('rl33_photos'),
   sb.rpc('rl33_report_tests',{p_member_id:String(id)}),
   sb.rpc('rl33_sync_awards',{p_member_id:String(id)}),sb.rpc('rl33_ranking_awards')]);
@@ -59,13 +59,13 @@ async function report(id){
  const hon=HON().member[id]||[];
  const sk=((await sb.rpc('rl33_streaks')).data||[]).find(x=>x.member_id===id);
  if(d.dataset.id!==String(id))return;
- d.innerHTML=`<div class="rl-top"><div class="x" role="button" tabindex="0" aria-label="Band karein">✕</div><div class="rl-ph">${avatar(m.name,url)}</div><h3>${h(m.name)}</h3><p>${h(window.RL33_CLASS(id).label)}</p>${hon.map(a=>`<span>${h(a)}</span>`).join('')}</div>
- ${sk?`<h4>🔥 Streak (1 June se)</h4>${box([['Abhi',sk.current_streak+' din'],['Sabse lambi',sk.best_streak+' din'],['Shart','Score 80+']])}`:''}
- <h4>📚 Study aur targets</h4>${per.length?`<table><tr><th>Samay<th>Study<th>Targets</tr>${per.map(([n,r])=>`<tr><td>${n}<td>${hm(r.study)}<td>${r.done}/${r.slots}`).join('')}</table>`:'<p>Data nahi mila.</p>'}
- <h4>📝 Test marks</h4>${ts.error?'<p>Test marks load nahi hue.</p>':T.length?box([['Total marks',sum('marks_obtained')+' / '+sum('total_marks')],['Average',pc(sum('marks_obtained')/sum('total_marks')*100)],['Highest',pc(Math.max(...T.map(t=>t.p)))],['Lowest',pc(Math.min(...T.map(t=>t.p)))],['Total tests',T.length],['Latest',pc(T[0].p)]])+`<table><tr><th>Subject / Test<th>Marks<th>%</tr>${T.map(t=>`<tr><td>${h(t.subject)}<small>${h(t.test_name)} · ${h(t.test_date)}</small><td>${t.marks_obtained}/${t.total_marks}<td>${Math.round(t.p)}`).join('')}</table>`:'<p>Is member ke test marks yahan uplabdh nahi hain.</p>'}
- <h4>🏅 Awards</h4>${got.length?box(got.map(a=>[(ICON[a.k]||'🏅')+' '+h(a.k),'× '+a.times])):'<p>Koi award nahi dikh raha.</p>'}`;
+ d.innerHTML=`<div class="rl-top"><div class="x" role="button" tabindex="0" aria-label="Close">✕</div><div class="rl-ph">${avatar(m.name,url)}</div><h3>${h(m.name)}</h3><p>${h(window.RL33_CLASS(id).label)}</p>${hon.map(a=>`<span>${h(a)}</span>`).join('')}</div>
+ ${sk?`<h4>🔥 Streak (since 1 June)</h4>${box([['Current',sk.current_streak+' days'],['Best',sk.best_streak+' days'],['Rule','Score 80+']])}`:''}
+ <h4>📚 Study and targets</h4>${per.length?`<table><tr><th>Period<th>Study<th>Targets</tr>${per.map(([n,r])=>`<tr><td>${n}<td>${hm(r.study)}<td>${r.done}/${r.slots}`).join('')}</table>`:'<p>No data found.</p>'}
+ <h4>📝 Test marks</h4>${ts.error?'<p>Test marks could not be loaded.</p>':T.length?box([['Total marks',sum('marks_obtained')+' / '+sum('total_marks')],['Average',pc(sum('marks_obtained')/sum('total_marks')*100)],['Highest',pc(Math.max(...T.map(t=>t.p)))],['Lowest',pc(Math.min(...T.map(t=>t.p)))],['Total tests',T.length],['Latest',pc(T[0].p)]])+`<table><tr><th>Subject / Test<th>Marks<th>%</tr>${T.map(t=>`<tr><td>${h(t.subject)}<small>${h(t.test_name)} · ${h(t.test_date)}</small><td>${t.marks_obtained}/${t.total_marks}<td>${Math.round(t.p)}`).join('')}</table>`:'<p>No test marks available for this member.</p>'}
+ <h4>🏅 Awards</h4>${got.length?box(got.map(a=>[(ICON[a.k]||'🏅')+' '+h(a.k),'× '+a.times])):'<p>No awards to show.</p>'}`;
 }
-document.addEventListener('click',e=>{const c=e.target.closest('[data-rep]');if(c)report(c.dataset.rep).catch(x=>{console.warn('Report:',x);const d=$('rlRep');if(d)d.innerHTML='<p>Report nahi khul payi.</p><div class="x">✕ Band karein</div>'})});
+document.addEventListener('click',e=>{const c=e.target.closest('[data-rep]');if(c)report(c.dataset.rep).catch(x=>{console.warn('Report:',x);const d=$('rlRep');if(d)d.innerHTML='<p>The report could not be opened.</p><div class="x">✕ Close</div>'})});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-rep],[data-hon],#rlRep .x')){e.preventDefault();e.target.click()}});
 
 function render(box){
@@ -87,7 +87,7 @@ function render(box){
   <div class="rk-det">${[['📚 Study',hm(x.study)],['🎯 Targets',`${x.done}/${x.slots}`],['📝 Test avg',x.test_pct==null?'-':Math.round(x.test_pct)+'%'],['📱 Screen / day',x.screen==null?'-':hm(x.screen)],['🏅 Awards',x.awards]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
   <div class="rk-aw">${awards(x.member_id)}</div>
   ${(HON().member[x.member_id]||[]).length?`<div class="rk-hon">${HON().member[x.member_id].map(a=>`<span>${h(a)}</span>`).join('')}</div>`:''}
-  <div class="rl-go" role="button" tabindex="0" data-rep="${h(x.member_id)}">📄 Poori report dekhein</div>
+  <div class="rl-go" role="button" tabindex="0" data-rep="${h(x.member_id)}">📄 View full report</div>
   <div class="rk-parts">${x.parts.map(p=>`<div><small>${p[0]}</small><i><em style="width:${p[1]*100}%"></em></i><b>${(p[1]*p[2]).toFixed(1)}/${p[2]}</b></div>`).join('')}</div></details>`;
  box.innerHTML=`<div class="rk-head"><small>✦ RL-33 · MISSION LP-2030 ✦</small><h3>🏆 RL-33 Ranking</h3><p>Hard work earns rank. Rank earns recognition.</p></div>
  <div class="rk-tabs">${TABS.map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===t}">${n}</button>`).join('')}</div>

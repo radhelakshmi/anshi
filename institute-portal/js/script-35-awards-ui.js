@@ -52,7 +52,7 @@ async function awards(id){
  return (r.data||[]).filter(x=>+x.times>0).sort((a,b)=>b.times-a.times);
 }
 const total=a=>a.reduce((s,x)=>s+Number(x.times),0);
-const cards=a=>a.map((x,i)=>`<div class="c" style="background:linear-gradient(145deg,${HUE[i%HUE.length]},#2a0f26)"><span>${AW[x.k]||'🏅'} ${h(x.k)}</span><b>× ${h(x.times)}</b><small>Aakhri: ${nice(x.last_on)}</small></div>`).join('');
+const cards=a=>a.map((x,i)=>`<div class="c" style="background:linear-gradient(145deg,${HUE[i%HUE.length]},#2a0f26)"><span>${AW[x.k]||'🏅'} ${h(x.k)}</span><b>× ${h(x.times)}</b><small>Last: ${nice(x.last_on)}</small></div>`).join('');
 
 /* report: dossier banne par awards section jodo */
 function watchReport(paperId){
@@ -63,7 +63,7 @@ function watchReport(paperId){
   const box=document.createElement('section');box.className='aw35';box.innerHTML='<h3>🏆 Awards &amp; Honours</h3><p>Loading…</p>';
   host.appendChild(box);
   try{const a=await awards(id);
-   box.innerHTML=`<h3>🏆 Awards &amp; Honours</h3>${honour(id)}<p>Since June 2026: <b>${total(a)}</b> awards · ${a.length} tarah ke</p>${a.length?`<div class="g">${cards(a)}</div>`:'<p>No awards recorded yet.</p>'}`;
+   box.innerHTML=`<h3>🏆 Awards &amp; Honours</h3>${honour(id)}<p>Since June 2026: <b>${total(a)}</b> awards · ${a.length} types</p>${a.length?`<div class="g">${cards(a)}</div>`:'<p>No awards recorded yet.</p>'}`;
   }catch(e){console.warn('Report awards:',e);box.innerHTML='<h3>🏆 Awards &amp; Honours</h3><p>Awards could not be opened.</p>'}
  };
  new MutationObserver(add).observe(host,{childList:true});add();
@@ -84,9 +84,9 @@ async function board(){
   if(!box){box=document.createElement('section');box.id='aw35Board';box.className='aw35';const grid=root.querySelector('.rl33-pi-grid');grid?grid.before(box):root.appendChild(box)}
   const open=[...box.querySelectorAll('details[open]')].map(d=>d.dataset.id);
   const sum=rows.reduce((s,r)=>s+total(r.a||[]),0),top=rows.find(r=>r.a&&total(r.a)>0);
-  box.innerHTML=`<h3>🏆 Team Awards Board</h3><p>Total team awards: <b>${sum}</b>${top?` · Sabse aage: <b>${h(top.m.full_name)}</b>`:''}</p>
-  <div class="g">${rows.map((r,i)=>`<div class="c" role="button" tabindex="0" data-rep="${h(r.m.id)}" style="background:linear-gradient(145deg,${HUE[i%HUE.length]},#2a0f26)">${PH[r.m.id]?`<img class="awph" src="${h(PH[r.m.id])}" alt="">`:''}<span>${r.a&&total(r.a)?['🥇','🥈','🥉'][i]||'🏅':'▫️'} ${h(r.m.full_name||r.m.id)}</span><b>${r.a?total(r.a):'—'}</b><small>${r.a?(r.a.length?'awards':'Abhi koi award nahi'):'Could not load'}</small></div>`).join('')}</div>
-  ${rows.filter(r=>r.a?.length).map(r=>`<details data-id="${h(r.m.id)}" style="margin-top:10px" ${open.includes(String(r.m.id))?'open':''}><summary style="cursor:pointer;color:#fff">${h(r.m.full_name)} ke awards dekhein</summary><div class="g">${cards(r.a)}</div></details>`).join('')}`;
+  box.innerHTML=`<h3>🏆 Team Awards Board</h3><p>Total team awards: <b>${sum}</b>${top?` · Leading: <b>${h(top.m.full_name)}</b>`:''}</p>
+  <div class="g">${rows.map((r,i)=>`<div class="c" role="button" tabindex="0" data-rep="${h(r.m.id)}" style="background:linear-gradient(145deg,${HUE[i%HUE.length]},#2a0f26)">${PH[r.m.id]?`<img class="awph" src="${h(PH[r.m.id])}" alt="">`:''}<span>${r.a&&total(r.a)?['🥇','🥈','🥉'][i]||'🏅':'▫️'} ${h(r.m.full_name||r.m.id)}</span><b>${r.a?total(r.a):'—'}</b><small>${r.a?(r.a.length?'awards':'No awards yet'):'Could not load'}</small></div>`).join('')}</div>
+  ${rows.filter(r=>r.a?.length).map(r=>`<details data-id="${h(r.m.id)}" style="margin-top:10px" ${open.includes(String(r.m.id))?'open':''}><summary style="cursor:pointer;color:#fff">${h(r.m.full_name)} – view awards</summary><div class="g">${cards(r.a)}</div></details>`).join('')}`;
   last=Date.now();
  }finally{busy=false}
 }
@@ -118,7 +118,8 @@ ${K}{display:flex;flex-direction:column;box-shadow:0 12px 26px rgba(61,15,44,.22
 ${K} .meta .chip{font-weight:800}
 ${K} .meta .chip:first-child{background:#f5d58a!important;color:#3d0f2c!important;-webkit-text-fill-color:#3d0f2c!important}
 ${K} .rl-obj{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-${K} .rl-obj.open{display:block}
+${K} .rl-obj{background:transparent!important}
+${K} .rl-obj.rl-full{display:block!important;-webkit-line-clamp:unset}
 ${K} .rl-more{align-self:flex-start;margin:0 0 8px;padding:6px 14px;border-radius:99px;border:1px solid #f5d58a!important;background:transparent!important;color:#f5d58a!important;-webkit-text-fill-color:#f5d58a!important;font-weight:700;cursor:pointer}
 ${K} .mission-progress-head{margin-top:auto}`;
 document.head.appendChild(s);
@@ -128,8 +129,8 @@ const fix=()=>host.querySelectorAll('.mission-card:not([data-rl])').forEach(c=>{
  const chip=c.querySelector('.meta .chip'),v=chip?.textContent.trim();
  if(/^\d+$/.test(v||''))chip.textContent='Phase '+v;
  const p=c.querySelector('.days+p');
- if(p&&p.textContent.length>130){p.className='rl-obj';const b=document.createElement('button');b.type='button';b.className='rl-more';b.textContent='Poora padhein';
-  b.onclick=()=>{b.textContent=p.classList.toggle('open')?'Chhota karein':'Poora padhein'};p.after(b)}
+ if(p&&p.textContent.length>130){p.className='rl-obj';const b=document.createElement('button');b.type='button';b.className='rl-more';b.textContent='Read more';
+  b.onclick=()=>{b.textContent=p.classList.toggle('rl-full')?'Show less':'Read more'};p.after(b)}
 });
 new MutationObserver(fix).observe(host,{childList:true});fix();
 })();
