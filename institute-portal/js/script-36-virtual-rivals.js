@@ -52,7 +52,7 @@ async function report(id){
  const per=TABS.map(([k,n])=>[n,rows.find(r=>r.member_id===id&&r.period===k)]).filter(x=>x[1]);
  const got=(aw.data||[]).filter(a=>+a.times>0);
  const hon=HON().member[id]||[];
- d.innerHTML=`<div class="top"><div class="x" role="button" tabindex="0" aria-label="Band karein">✕</div><div class="rl-ph">${avatar(m.name,url)}</div><h3>${h(m.name)}</h3><p>${h(window.RL33_CLASS(id).label)}</p>${hon.map(a=>`<span>${h(a)}</span>`).join('')}</div>
+ d.innerHTML=`<div class="rl-top"><div class="x" role="button" tabindex="0" aria-label="Band karein">✕</div><div class="rl-ph">${avatar(m.name,url)}</div><h3>${h(m.name)}</h3><p>${h(window.RL33_CLASS(id).label)}</p>${hon.map(a=>`<span>${h(a)}</span>`).join('')}</div>
  <h4>📚 Study aur targets</h4>${per.length?`<table><tr><th>Samay<th>Study<th>Targets</tr>${per.map(([n,r])=>`<tr><td>${n}<td>${hm(r.study)}<td>${r.done}/${r.slots}`).join('')}</table>`:'<p>Data nahi mila.</p>'}
  <h4>📝 Test marks</h4>${ts.error?'<p>Test marks load nahi hue.</p>':T.length?box([['Total marks',sum('marks_obtained')+' / '+sum('total_marks')],['Average',pc(sum('marks_obtained')/sum('total_marks')*100)],['Highest',pc(Math.max(...T.map(t=>t.p)))],['Lowest',pc(Math.min(...T.map(t=>t.p)))],['Total tests',T.length],['Latest',pc(T[0].p)]])+`<table><tr><th>Subject / Test<th>Marks<th>%</tr>${T.map(t=>`<tr><td>${h(t.subject)}<small>${h(t.test_name)} · ${h(t.test_date)}</small><td>${t.marks_obtained}/${t.total_marks}<td>${Math.round(t.p)}`).join('')}</table>`:'<p>Is member ke test marks yahan uplabdh nahi hain.</p>'}
  <h4>🏅 Awards</h4>${got.length?box(got.map(a=>[(ICON[a.k]||'🏅')+' '+h(a.k),'× '+a.times])):'<p>Koi award nahi dikh raha.</p>'}`;
@@ -218,8 +218,8 @@ ${Z} .rl-go{margin:0 12px 10px;padding:12px;text-align:center;border-radius:12px
 #rlRep{width:min(560px,94vw);max-height:90vh;padding:14px;border:2px solid #c99b45;border-radius:22px;background:#fffaf5;font:500 14px Manrope,system-ui,sans-serif;overflow:auto}
 #rlRep::backdrop{background:rgba(30,6,18,.75)}
 html body #rlRep :is(div,p,span,b,small,h3,h4,td,th){color:#2b1520!important;-webkit-text-fill-color:#2b1520!important;margin:0}
-html body #rlRep .top{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px;border-radius:16px;background:linear-gradient(135deg,#3d0f2c,#6b1f42 62%,#9a6b3f)}
-html body #rlRep .top :is(h3,p,span,.x){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #rlRep .rl-top{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px;border-radius:16px;background:linear-gradient(135deg,#3d0f2c,#6b1f42 62%,#9a6b3f)}
+html body #rlRep .rl-top :is(h3,p,span,.x){color:#fff!important;-webkit-text-fill-color:#fff!important}
 #rlRep h3{font:700 30px 'Cormorant Garamond',Georgia,serif}
 #rlRep .x{position:absolute;right:10px;top:8px;padding:8px 12px;cursor:pointer;font-size:18px}
 html body #rlRep h4{font:700 21px 'Cormorant Garamond',Georgia,serif;margin:18px 0 8px;color:#641d38!important;-webkit-text-fill-color:#641d38!important}
@@ -227,7 +227,12 @@ html body #rlRep h4{font:700 21px 'Cormorant Garamond',Georgia,serif;margin:18px
 #rlRep .st>div{background:#fff;border:1px solid #ead9c4;border-radius:12px;padding:8px}
 #rlRep .st :is(small,b){display:block;font-size:11px}#rlRep .st b{font-size:15px}
 #rlRep table{width:100%;border-collapse:collapse;background:#fff}
-#rlRep :is(td,th){padding:7px;border-bottom:1px solid #ead9c4;text-align:left}#rlRep td small{display:block;font-size:11px}`;
+#rlRep :is(td,th){padding:7px;border-bottom:1px solid #ead9c4;text-align:left}#rlRep td small{display:block;font-size:11px}
+html body #rlRep .rl-top{display:flex!important;flex-direction:column!important;flex:none!important;height:auto!important;min-height:0!important;max-height:none!important;position:relative!important;overflow:visible!important;margin:0!important}
+html body #rlRep .rl-top>*{position:static!important;flex:none!important;transform:none!important}
+html body #rlRep .rl-top>.x{position:absolute!important}
+html body #rlRep .rl-top .rl-ph{width:104px!important;height:104px!important;overflow:hidden!important;margin:6px!important}
+html body #rlRep th{position:static!important;background:#5a1a3a!important;color:#fff!important;-webkit-text-fill-color:#fff!important}`;
 document.head.appendChild(css);
 
 let busy=false;const last={};
