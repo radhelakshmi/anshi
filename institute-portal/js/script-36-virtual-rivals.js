@@ -14,7 +14,8 @@ function scored(rows,period){
   const c=window.RL33_CLASS(r.member_id),cls=c.label;
   const goal=+r.goal||c.g[0]*60*r.days,got=r.goal?+r.counted:Math.min(goal,+r.study),study=Math.min(1,got/goal),target=r.slots>0?Math.min(1,r.done/r.slots):0,routine=Math.min(1,r.routine/(3*r.days));
   const test=(+r.test_pct||0)/100,screen=r.screen==null?0:Math.max(0,Math.min(1,(360-r.screen)/240));
-  const parts=today?[['Study',study,45],['Targets',target,40],['Routine',routine,15]]
+  const sp=STREAK[r.member_id]?.streak_points;
+  const parts=today?[['Study',study,45],['Targets',target,40],...(sp==null?[['Routine',routine,15]]:[['Routine',routine,10],['Streak',sp/5,5]])]
    :[['Study',study,30],['Targets',target,25],['Test marks',test,25],['Routine',routine,10],['Screen control',screen,5],['Awards',r.awards/maxAw,5]];
   /* Nursery ke test na hon to baaki hisson se 100 mein score */
   const use=c.level<=0&&r.test_pct==null?parts.filter(p=>p[0]!=='Test marks'):parts,k=100/use.reduce((s,p)=>s+p[2],0);
@@ -23,7 +24,8 @@ function scored(rows,period){
  }).sort((a,b)=>b.score-a.score||b.study-a.study||String(a.name).localeCompare(String(b.name)));
 }
 const avatar=(n,url)=>{const l=h(String(n||'?').trim().charAt(0).toUpperCase());return url?`<img src="${h(url)}" alt="${h(n)}" data-l="${l}" onerror="this.replaceWith(this.dataset.l)">`:l};
-let PHOTO={};
+let PHOTO={},STREAK={};
+const fire=id=>STREAK[id]?` <span class="rl-fire">🔥 ${STREAK[id].current_streak}</span>`:'';
 
 /* naam se member dhoondo (honours me naam likhe hain) */
 const who=(rows,n)=>rows.find(r=>String(r.name).split(' ')[0]===n.split(' ')[0]);
@@ -40,9 +42,11 @@ async function report(id){
  let d=$('rlRep');
  if(!d){d=document.createElement('dialog');d.id='rlRep';document.body.appendChild(d);d.onclick=e=>{if(e.target===d||e.target.closest('.x'))d.close()}}
  d.innerHTML='<p>Report khul rahi hai…</p>';if(!d.open)d.showModal();d.dataset.id=id;
- const[rk,ph,ts,aw]=await Promise.all([sb.rpc('rl33_ranking'),sb.rpc('rl33_photos'),
-  sb.from('member_tests').select('subject,test_name,marks_obtained,total_marks,test_date').eq('member_id',id).order('test_date',{ascending:false}),
-  sb.rpc('rl33_sync_awards',{p_member_id:String(id)})]);
+ const[rk,ph,rt,aw,ra]=await Promise.all([sb.rpc('rl33_ranking'),sb.rpc('rl33_photos'),
+  sb.rpc('rl33_report_tests',{p_member_id:String(id)}),
+  sb.rpc('rl33_sync_awards',{p_member_id:String(id)}),sb.rpc('rl33_ranking_awards')]);
+ /* SQL abhi na chala ho to purana tareeka */
+ const ts=rt.error?await sb.from('member_tests').select('subject,test_name,marks_obtained,total_marks,test_date').eq('member_id',id).order('test_date',{ascending:false}):rt;
  if(d.dataset.id!==String(id))return;
  const rows=rk.data||[],m=rows.find(r=>r.member_id===id&&r.period==='all')||rows.find(r=>r.member_id===id)||{name:id};
  const url=((ph.data||[]).find(x=>x.member_id===id)||{}).photo_url||PHOTO[id];
@@ -50,9 +54,13 @@ async function report(id){
  const T=(ts.data||[]).filter(t=>+t.total_marks>0).map(t=>({...t,p:t.marks_obtained/t.total_marks*100}));
  const sum=k=>T.reduce((s,t)=>s+Number(t[k]),0),pc=v=>v.toFixed(1)+'%';
  const per=TABS.map(([k,n])=>[n,rows.find(r=>r.member_id===id&&r.period===k)]).filter(x=>x[1]);
- const got=(aw.data||[]).filter(a=>+a.times>0);
+ let got=(aw.data||[]).filter(a=>+a.times>0);
+ if(!got.length)got=(ra.data||[]).filter(a=>a.member_id===id&&a.period==='all'&&+a.times>0).map(a=>({k:a.award,times:a.times}));
  const hon=HON().member[id]||[];
+ const sk=((await sb.rpc('rl33_streaks')).data||[]).find(x=>x.member_id===id);
+ if(d.dataset.id!==String(id))return;
  d.innerHTML=`<div class="rl-top"><div class="x" role="button" tabindex="0" aria-label="Band karein">✕</div><div class="rl-ph">${avatar(m.name,url)}</div><h3>${h(m.name)}</h3><p>${h(window.RL33_CLASS(id).label)}</p>${hon.map(a=>`<span>${h(a)}</span>`).join('')}</div>
+ ${sk?`<h4>🔥 Streak (1 June se)</h4>${box([['Abhi',sk.current_streak+' din'],['Sabse lambi',sk.best_streak+' din'],['Shart','Score 80+']])}`:''}
  <h4>📚 Study aur targets</h4>${per.length?`<table><tr><th>Samay<th>Study<th>Targets</tr>${per.map(([n,r])=>`<tr><td>${n}<td>${hm(r.study)}<td>${r.done}/${r.slots}`).join('')}</table>`:'<p>Data nahi mila.</p>'}
  <h4>📝 Test marks</h4>${ts.error?'<p>Test marks load nahi hue.</p>':T.length?box([['Total marks',sum('marks_obtained')+' / '+sum('total_marks')],['Average',pc(sum('marks_obtained')/sum('total_marks')*100)],['Highest',pc(Math.max(...T.map(t=>t.p)))],['Lowest',pc(Math.min(...T.map(t=>t.p)))],['Total tests',T.length],['Latest',pc(T[0].p)]])+`<table><tr><th>Subject / Test<th>Marks<th>%</tr>${T.map(t=>`<tr><td>${h(t.subject)}<small>${h(t.test_name)} · ${h(t.test_date)}</small><td>${t.marks_obtained}/${t.total_marks}<td>${Math.round(t.p)}`).join('')}</table>`:'<p>Is member ke test marks yahan uplabdh nahi hain.</p>'}
  <h4>🏅 Awards</h4>${got.length?box(got.map(a=>[(ICON[a.k]||'🏅')+' '+h(a.k),'× '+a.times])):'<p>Koi award nahi dikh raha.</p>'}`;
@@ -73,9 +81,9 @@ function render(box){
    tip=need<=room?`Study about ${hm(need+1)} more to move ahead of ${h(up.name)}.`:`${h(up.name)} is ${gap.toFixed(1)} points ahead. Focus on study, targets and tests.`}
   mine=`<div class="rk-me"><div class="rk-big">#${meI+1}</div><div class="rk-mid"><small>YOUR RANK</small><b>${h(me.name)}</b><p>${tip}</p></div><div class="rk-score"><b>${me.score.toFixed(1)}</b><small>/100</small>${move(me,meI)}</div></div>`;
  }
- const pod=list.length>=3?`<div class="rk-pod">${[1,0,2].map(i=>{const x=list[i];return`<div role="button" tabindex="0" data-rep="${h(x.member_id)}" class="rk-p p${i+1}${x.member_id===meId?' mine':''}"><div class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</div><b>${h(x.name)}</b><strong>${x.score.toFixed(1)}</strong><span class="rk-medal">${['🥇','🥈','🥉'][i]}</span></div>`}).join('')}</div>`:'';
+ const pod=list.length>=3?`<div class="rk-pod">${[1,0,2].map(i=>{const x=list[i];return`<div role="button" tabindex="0" data-rep="${h(x.member_id)}" class="rk-p p${i+1}${x.member_id===meId?' mine':''}"><div class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</div><b>${h(x.name)}${fire(x.member_id)}</b><strong>${x.score.toFixed(1)}</strong><span class="rk-medal">${['🥇','🥈','🥉'][i]}</span></div>`}).join('')}</div>`:'';
  const awards=id=>(box.awards||[]).filter(a=>a.member_id===id&&a.period===t).map(a=>`<span>${ICON[a.award]||'🏅'} ${h(a.award)} <b>×${h(a.times)}</b></span>`).join('');
- const item=(x,i)=>`<details class="rk-row${i<3?' top'+(i+1):''}${x.member_id===meId?' mine':''}" data-id="${h(x.member_id)}"${state.open===x.member_id?' open':''}><summary><span class="rk-no">${i+1}</span><span class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</span><span class="rk-name"><b>${h(x.name)}${(HON().member[x.member_id]||[]).some(a=>a.startsWith('👑'))?' 👑':''}</b><small>${x.cls} · ${hm(x.study)}</small><i><em style="width:${x.score}%"></em></i></span><span class="rk-pts"><b>${x.score.toFixed(1)}</b>${move(x,i)}</span></summary>
+ const item=(x,i)=>`<details class="rk-row${i<3?' top'+(i+1):''}${x.member_id===meId?' mine':''}" data-id="${h(x.member_id)}"${state.open===x.member_id?' open':''}><summary><span class="rk-no">${i+1}</span><span class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</span><span class="rk-name"><b>${h(x.name)}${(HON().member[x.member_id]||[]).some(a=>a.startsWith('👑'))?' 👑':''}${fire(x.member_id)}</b><small>${x.cls} · ${hm(x.study)}</small><i><em style="width:${x.score}%"></em></i></span><span class="rk-pts"><b>${x.score.toFixed(1)}</b>${move(x,i)}</span></summary>
   <div class="rk-det">${[['📚 Study',hm(x.study)],['🎯 Targets',`${x.done}/${x.slots}`],['📝 Test avg',x.test_pct==null?'-':Math.round(x.test_pct)+'%'],['📱 Screen / day',x.screen==null?'-':hm(x.screen)],['🏅 Awards',x.awards]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
   <div class="rk-aw">${awards(x.member_id)}</div>
   ${(HON().member[x.member_id]||[]).length?`<div class="rk-hon">${HON().member[x.member_id].map(a=>`<span>${h(a)}</span>`).join('')}</div>`:''}
@@ -86,7 +94,7 @@ function render(box){
  <div class="rk-chips">${[['','All'],...[...new Map(scored(rows,t).sort((a,b)=>b.level-a.level).map(x=>[x.cls,x.cls]))]].map(([k,n])=>`<button type="button" data-cls="${k}" aria-pressed="${k===state.cls}">${n}</button>`).join('')}</div>
  ${mine}${pod}<div class="rk-list">${list.map(item).join('')||'<p>No data yet.</p>'}</div>
  ${honours(rows)}
- <p class="rk-note">${t==='today'?'Today’s score: Study 45 · Targets 40 · Routine 15':'Score: Study 30 · Targets 25 · Test 25 · Routine 10 · Screen 5 · Awards 5'}. Study is measured against each class goal.</p>`;
+ <p class="rk-note">${t==='today'?'Today’s score: Study 45 · Targets 40 · Routine 10 · Streak 5':'Score: Study 30 · Targets 25 · Test 25 · Routine 10 · Screen 5 · Awards 5'}. Study is measured against each class goal.</p>`;
 }
 
 const css=document.createElement('style'),R='html body .rk:not(#a):not(#b):not(#c)';
@@ -255,6 +263,8 @@ async function show(key,me,place){
    else if(s){const id=s.parentElement.dataset.id;state.open=s.parentElement.open?null:id}};}
  const a=await sb.rpc('rl33_ranking_awards');
  const p=await sb.rpc('rl33_photos');
+ const st=await sb.rpc('rl33_streaks');
+ if(!st.error)STREAK=Object.fromEntries((st.data||[]).map(x=>[x.member_id,x]));
  if(!p.error)PHOTO=Object.fromEntries((p.data||[]).map(m=>[m.member_id,m.photo_url]));
  box.dataset.me=me;box.rows=r.data||[];box.awards=a.data||[];render(box);
 }

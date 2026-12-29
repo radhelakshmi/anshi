@@ -74,6 +74,28 @@ ${P} .pa-c small{border-color:rgba(255,255,255,.25)}
 ${P} .pa-bar{background:rgba(255,255,255,.22)!important}${P} .pa-bar i{background:linear-gradient(90deg,#fff3bf,#ffc83d)}
 ${P} .pa-print{width:100%;margin-top:14px;min-height:46px;border:0;border-radius:40px;background:linear-gradient(90deg,#ffe9a8,#f5b942)!important;color:#2a1052!important;-webkit-text-fill-color:#2a1052!important;font-weight:800;cursor:pointer}
 #memberPersonalIntelligence .rl33-pi-accordion-body>h3[hidden]{display:none!important}`;
+ /* website theme: maroon, gold, cream */
+ const Q='html body #memberPortal #paDash:not(#z1):not(#z2)';
+ css.textContent+=`
+${Q}{background:#fffaf5!important;border:1px solid #e6cfa0!important}
+${Q} :is(div,span,b,strong,li,small,p,summary){color:#3d1530!important;-webkit-text-fill-color:#3d1530!important}
+${Q} h4{color:#641d38!important;-webkit-text-fill-color:#641d38!important;border-color:#e6cfa0!important}
+${Q} .pa-hero{background:linear-gradient(135deg,#3d0f2c,#6b1f42 62%,#9a6b3f)!important;border:2px solid #e8c57e!important}
+${Q} .pa-hero :is(div,span,b,small){color:#fff!important;-webkit-text-fill-color:#fff!important}
+${Q} .pa-ring div{background:#4a1230!important}
+${Q} :is(.pa-chip,details){background:#fff!important;border:1px solid #ead9c4!important}
+${Q} .pa-tabs{background:#f4e9ea!important}
+${Q} .pa-tabs button{color:#6b1f42!important;-webkit-text-fill-color:#6b1f42!important;font-size:14px}
+${Q} .pa-tabs button[aria-pressed=true]{background:#6b1f42!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+${Q} .pa-c{background:#fff!important;border:1px solid #ead9c4!important;border-top:4px solid #6b1f42!important;box-shadow:0 6px 16px rgba(74,21,51,.08)!important}
+${Q} .pa-c.pa-won{background:linear-gradient(180deg,#fff3cf,#fffdf6)!important;border:2px solid #c99b45!important}
+${Q} .pa-c.pa-royal{background:linear-gradient(180deg,#fff3cf,#fff)!important;border:2px solid #c99b45!important;box-shadow:none!important}
+${Q} :is(.pa-icon,.pa-tag){background:#f7edf1!important}
+${Q} .pa-won .pa-tag{background:#1f7a4d!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+${Q} .pa-rule{color:#6f5361!important;-webkit-text-fill-color:#6f5361!important}
+${Q} .pa-bar{background:#f1e6e8!important}
+${Q} .pa-bar i{background:linear-gradient(90deg,#6b1f42,#c99b45)!important}
+${Q} .pa-print{background:#6b1f42!important;color:#ffe7b0!important;-webkit-text-fill-color:#ffe7b0!important}`;
  document.head.appendChild(css);
  let last=0,busy=false,who=null,tab=0;
  function printBox(box){
@@ -86,10 +108,10 @@ ${P} .pa-print{width:100%;margin-top:14px;min-height:46px;border:0;border-radius
   w.document.write(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${h(name)} - Samman</title><style>${css.textContent}
   @page{size:A4;margin:0}
   *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  html,body{margin:0;background:#140a2b;font-family:system-ui,sans-serif}
-  .bg{position:fixed;inset:0;background:#140a2b;z-index:-1}
+  html,body{margin:0;background:#fffaf5;font-family:system-ui,sans-serif}
+  .bg{position:fixed;inset:0;background:#fffaf5;z-index:-1}
   table{width:100%;border-collapse:collapse}td{padding:0 8mm}.gap{height:9mm}
-  #memberPortal #paDash{background:#140a2b!important;border:0;box-shadow:none;margin:0;padding:0}
+  #memberPortal #paDash{background:#fffaf5!important;border:0;box-shadow:none;margin:0;padding:0}
   #memberPortal #paDash .pa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   #memberPortal #paDash :is(.pa-c,.pa-hero,.pa-chips){break-inside:avoid;box-shadow:none}
   #memberPortal #paDash h4{break-after:avoid}
@@ -129,7 +151,8 @@ ${P} .pa-print{width:100%;margin-top:14px;min-height:46px;border:0;border-radius
    const recent=tests.filter(t=>within(t.test_date,0,89)),avg=recent.length?Math.round(recent.reduce((s,t)=>s+t.p,0)/recent.length):0;
    const d0=tg(0,0),d15=tg(0,14),prev15=tg(15,29),d90=tg(0,89),today_h=study(0,0),r0=ok.find(r=>r.report_date===today);
    const screen=r0&&r0.screen_minutes!=null?Number(r0.screen_minutes):null;
-   let streak=0;for(let i=0;i<90;i++){const d=ago(i),r=reports.find(x=>x.report_date===d);if(r&&r.status==='Approved'&&!holiday(r))streak++;else if(i===0||(r&&(holiday(r)||r.status==='Submitted')))continue;else break}
+   const sr=await sb.rpc('rl33_streaks'),sk=(sr.data||[]).find(x=>x.member_id===id);
+   const streak=sk?sk.current_streak:'—',best=sk?sk.best_streak:'—';
    /* [icon, naam, shart, mila?, progress %, abhi] */
    const num=(icon,name,rule,val,goal,unit,extra=true)=>[icon,name,rule,extra&&val>=goal,val/goal*100,`${Math.floor(val*10)/10} / ${goal} ${unit}`];
    const yes=(icon,name,rule,v)=>[icon,name,rule,!!v,v?100:0,v?'Done':r0?'Not done today':'Awaiting report approval'];
@@ -168,10 +191,10 @@ ${P} .pa-print{width:100%;margin-top:14px;min-height:46px;border:0;border-radius
     return `<div class="pa-c" style="margin-bottom:10px"><strong>${h(e.s)} · ${h(e.n)}</strong><div>${nice(e.d)} · ${days===0?'Today':days+' days left'}</div><div>${old?`Last score ${old.p}% → `:''}Goal ${goal}%</div><ul>${steps.map(s=>`<li>${s}</li>`).join('')}</ul></div>`};
    let box=document.getElementById('paDash');if(!box){box=document.createElement('div');box.id='paDash';anchor.parentElement.appendChild(box);}
    anchor.style.display='none';
-   box.innerHTML=`<div class="pa-hero"><div class="pa-ring" style="background:conic-gradient(#f5d58a ${won/13*100}%,rgba(255,255,255,.2) 0)"><div><b>${won}/13</b><small>awards</small></div></div><div class="pa-name"><div class="pa-eye">✦ RL-33 SAMMAN ✦</div><div class="pa-title">👑 ${title}</div></div><div class="pa-streak"><b>🔥 ${streak}</b><small>day report streak</small></div></div>
+   box.innerHTML=`<div class="pa-hero"><div class="pa-ring" style="background:conic-gradient(#f5d58a ${won/13*100}%,rgba(255,255,255,.2) 0)"><div><b>${won}/13</b><small>awards</small></div></div><div class="pa-name"><div class="pa-eye">✦ RL-33 SAMMAN ✦</div><div class="pa-title">👑 ${title}</div></div><div class="pa-streak"><b>🔥 ${streak}</b><small>day streak · best ${best}</small></div></div>
    <button type="button" class="pa-print">🖨️ Print / Save PDF</button>
    <div class="pa-note">Since June 2026</div><div class="pa-chips">${aw.error?'<span class="pa-chip">SQL setup pending</span>':(aw.data||[]).map(x=>`<span class="pa-chip">${h(x.k)} <b>×${x.times}</b></span>`).join('')||'<span class="pa-chip">No awards recorded yet</span>'}</div>
-   <details><summary>How is this counted?</summary>Daily: today · 15 Days: last 15 days · 90 Days: last 90 days.<br>Awards x / 13: awards whose condition is currently met.<br>Title: 0–2 Sadhak, 3–5 Veer, 6–8 Shoorveer, 9–11 Maharathi, 12–13 RL-33 Ratna.<br>Streak: consecutive days with approved reports (holidays do not break it).</details>
+   <details><summary>How is this counted?</summary>Daily: today · 15 Days: last 15 days · 90 Days: last 90 days.<br>Awards x / 13: awards whose condition is currently met.<br>Title: 0–2 Sadhak, 3–5 Veer, 6–8 Shoorveer, 9–11 Maharathi, 12–13 RL-33 Ratna.<br>Streak: 1 June 2026 se lagataar din jinka score 80 ya zyada ho (Study 45, Targets 40, Routine 10: revision, English, screen 2 ghante tak; Streak 5: har lagataar din ka 1 ank, 5 tak). Holiday aur pending report par streak ruka rehta hai.</details>
    <div class="pa-tabs">${groups.map((g,i)=>`<button type="button" data-t="${i}" aria-pressed="${i===tab}">${g[0]}</button>`).join('')}</div>
    ${groups.map((g,i)=>`<div data-p="${i}"${i===tab?'':' hidden'}><div class="pa-mile">Earned: ${count(g)} / ${g[1].length}</div><div class="pa-grid" data-n="${g[1].length}">${g[1].map(card).join('')}</div></div>`).join('')}
    <h4>🏛️ SHAHI SAMMAN</h4><div class="pa-grid pa-two"><div class="pa-c pa-royal" style="--a:#92650f;--b:#4a1033"><b>👑 Lakshmi Chaturdarsh</b><div>Sarvashreshtha: padhai, charitra, daya aur seva. Captain dwara.<br><br>2025: Priya Gupta · Shreya<br>2026: Priya Gupta · Anshika</div></div><div class="pa-c pa-royal" style="--a:#0e7490;--b:#2a1052"><b>🌟 Pranshi Netritva</b><div>Zimmedari aur sabki madad. Captain dwara.</div></div></div>

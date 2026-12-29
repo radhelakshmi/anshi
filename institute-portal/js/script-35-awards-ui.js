@@ -100,3 +100,36 @@ function watchProfile(){
 watchReport('rl33MemberDossierPaper');watchReport('rl33AdminDossierPaper');watchProfile();
 setInterval(board,3000);
 })();
+
+/* RL-33: profile photo, member information aur mission cards ki finishing */
+(()=>{
+const P='html body #memberPortal #memberRecord:not(#z1):not(#z2)',I=P+' #memberProfileDetails>.member-detail-item',K='html body #memberPortal:not(#z1):not(#z2) #memberMissions .mission-card';
+const s=document.createElement('style');
+s.textContent=`
+${P} .member-profile-avatar-wrap{width:clamp(112px,28vw,156px)!important;height:clamp(112px,28vw,156px)!important;flex:none}
+${P} #memberProfilePhoto{width:100%!important;height:100%!important;padding:0!important;border-radius:50%!important;border:4px solid #e8c57e!important;box-shadow:0 0 0 5px rgba(255,255,255,.18),0 12px 26px rgba(0,0,0,.35)!important;object-fit:cover!important;object-position:50% 12%!important}
+${I}{background:linear-gradient(180deg,#fff,#fff8ee)!important;border:1px solid #ead9c4!important;border-top:4px solid #6b1f42!important;box-shadow:0 6px 16px rgba(74,21,51,.08)!important}
+${I} small{color:#8a6428!important;-webkit-text-fill-color:#8a6428!important}
+${I} b{color:#3d1530!important;-webkit-text-fill-color:#3d1530!important}
+${I} small::before{background:#f7edf1!important}
+${P} #memberProfileDetails>.member-detail-item:is(:nth-child(9),:nth-child(10)){background:linear-gradient(135deg,#3d0f2c,#6b1f42 65%,#8a5a3c)!important;border:2px solid #e8c57e!important}
+${P} #memberProfileDetails>.member-detail-item:is(:nth-child(9),:nth-child(10)) :is(small,b){color:#fff!important;-webkit-text-fill-color:#fff!important}
+${K}{display:flex;flex-direction:column;box-shadow:0 12px 26px rgba(61,15,44,.22)!important}
+${K} .meta .chip{font-weight:800}
+${K} .meta .chip:first-child{background:#f5d58a!important;color:#3d0f2c!important;-webkit-text-fill-color:#3d0f2c!important}
+${K} .rl-obj{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+${K} .rl-obj.open{display:block}
+${K} .rl-more{align-self:flex-start;margin:0 0 8px;padding:6px 14px;border-radius:99px;border:1px solid #f5d58a!important;background:transparent!important;color:#f5d58a!important;-webkit-text-fill-color:#f5d58a!important;font-weight:700;cursor:pointer}
+${K} .mission-progress-head{margin-top:auto}`;
+document.head.appendChild(s);
+const host=document.getElementById('memberMissions');if(!host)return;
+const fix=()=>host.querySelectorAll('.mission-card:not([data-rl])').forEach(c=>{
+ c.dataset.rl=1;
+ const chip=c.querySelector('.meta .chip'),v=chip?.textContent.trim();
+ if(/^\d+$/.test(v||''))chip.textContent='Phase '+v;
+ const p=c.querySelector('.days+p');
+ if(p&&p.textContent.length>130){p.className='rl-obj';const b=document.createElement('button');b.type='button';b.className='rl-more';b.textContent='Poora padhein';
+  b.onclick=()=>{b.textContent=p.classList.toggle('open')?'Chhota karein':'Poora padhein'};p.after(b)}
+});
+new MutationObserver(fix).observe(host,{childList:true});fix();
+})();
