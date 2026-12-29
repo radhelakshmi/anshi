@@ -1,3 +1,12 @@
+/* class har 1 April ko apne aap badhti hai (base = session 2026-27) */
+window.RL33_CLASS=id=>{
+  const n=new Date(Date.now()+19800000),y=n.getUTCFullYear(),m=n.getUTCMonth()+1;
+  const base={'RL33-M02':7,'RL33-M03':-1,'RL33-M08':11,'RL33-M09':7}[id]??12,l=base+(m<4?y-1:y)-2026;
+  const sem=(l-13)*2+(m>=8?1:m<=3?2:0);
+  const label=l===-2?'Nursery':l===-1?'LKG':l===0?'UKG':l<=12?'Class '+l:sem<1?'College Entry':sem>6?'Graduate':'BAPSH Sem '+sem;
+  const g=l<0?[.75,9,54]:l===0?[1,12.5,75]:l<=8?[3,37.5,225]:l<=10?[3.5,43.75,262.5]:l===11?[4,50,300]:[5,62.5,375];
+  return{level:l,label,g};
+};
 (()=>{
  const h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
  const key=ms=>new Date(ms).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
@@ -126,7 +135,7 @@ ${P} .pa-print{width:100%;margin-top:14px;min-height:46px;border:0;border-radius
    const yes=(icon,name,rule,v)=>[icon,name,rule,!!v,v?100:0,v?'Done':r0?'Not done today':'Awaiting report approval'];
    const gain=d15.p-prev15.p;
    /* class goal: [din ke, 15 din ke, 90 din ke ghante] */
-   const G={'RL33-M03':[.75,9,54],'RL33-M02':[3,37.5,225],'RL33-M09':[3,37.5,225],'RL33-M08':[4,50,300]}[id]||[5,62.5,375];
+   const G=window.RL33_CLASS(id).g;
    const groups=[
     ['☀️ Daily',[
      ['🔥','Sankalp','All of today’s targets',d0.n>0&&d0.done===d0.n,d0.p,d0.n?`${d0.done} / ${d0.n} targets`:'No target today'],
