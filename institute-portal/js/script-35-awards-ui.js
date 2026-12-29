@@ -27,6 +27,8 @@ html body .aw35 h3,html body #adminApp .aw35 h3,html body #memberPortal .aw35 h3
 .aw35 .c{padding:12px;border-radius:14px;border:1px solid rgba(255,227,154,.6);break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 html body .aw35 .c b{display:block;font-size:26px}
 .aw35 small{font-size:11px}
+html body .aw35 .c[data-rep]{text-align:center;cursor:pointer;box-shadow:0 8px 18px rgba(74,21,51,.12)}
+html body .aw35 img.awph{display:block;width:84px!important;height:84px!important;margin:0 auto 8px;border-radius:50%;border:3px solid #c99b45;object-fit:cover;object-position:50% 20%}
 html body .aw35:not(#a):not(#b):not(#c) :is(p,small,span,b,summary){color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}
 .rl33-dossier-paper *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 /* 3. captain desk */
@@ -75,6 +77,7 @@ async function board(){
  if($('aw35Board')&&Date.now()-last<300000)return;
  busy=true;
  try{
+  const ph=await sb.rpc('rl33_photos'),PH=Object.fromEntries((ph.data||[]).map(x=>[x.member_id,x.photo_url]));
   const rows=await Promise.all(D.members.filter(m=>m.id).map(async m=>{try{return{m,a:await awards(m.id)}}catch(e){return{m,a:null}}}));
   rows.sort((x,y)=>total(y.a||[])-total(x.a||[]));
   let box=$('aw35Board');
@@ -82,7 +85,7 @@ async function board(){
   const open=[...box.querySelectorAll('details[open]')].map(d=>d.dataset.id);
   const sum=rows.reduce((s,r)=>s+total(r.a||[]),0),top=rows.find(r=>r.a&&total(r.a)>0);
   box.innerHTML=`<h3>🏆 Team Awards Board</h3><p>Total team awards: <b>${sum}</b>${top?` · Sabse aage: <b>${h(top.m.full_name)}</b>`:''}</p>
-  <div class="g">${rows.map((r,i)=>`<div class="c" style="background:linear-gradient(145deg,${HUE[i%HUE.length]},#2a0f26)"><span>${r.a&&total(r.a)?['🥇','🥈','🥉'][i]||'🏅':'▫️'} ${h(r.m.full_name||r.m.id)}</span><b>${r.a?total(r.a):'—'}</b><small>${r.a?(r.a.length?'awards':'Abhi koi award nahi'):'Could not load'}</small></div>`).join('')}</div>
+  <div class="g">${rows.map((r,i)=>`<div class="c" role="button" tabindex="0" data-rep="${h(r.m.id)}" style="background:linear-gradient(145deg,${HUE[i%HUE.length]},#2a0f26)">${PH[r.m.id]?`<img class="awph" src="${h(PH[r.m.id])}" alt="">`:''}<span>${r.a&&total(r.a)?['🥇','🥈','🥉'][i]||'🏅':'▫️'} ${h(r.m.full_name||r.m.id)}</span><b>${r.a?total(r.a):'—'}</b><small>${r.a?(r.a.length?'awards':'Abhi koi award nahi'):'Could not load'}</small></div>`).join('')}</div>
   ${rows.filter(r=>r.a?.length).map(r=>`<details data-id="${h(r.m.id)}" style="margin-top:10px" ${open.includes(String(r.m.id))?'open':''}><summary style="cursor:pointer;color:#fff">${h(r.m.full_name)} ke awards dekhein</summary><div class="g">${cards(r.a)}</div></details>`).join('')}`;
   last=Date.now();
  }finally{busy=false}
