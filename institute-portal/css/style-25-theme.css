@@ -1,0 +1,29 @@
+/* RL-33 theme: maroon, gold, cream (Ranking, Awards Board, Live Insight) */
+html body :where(.rk,.aw35,#rlTeamLive,#rlLiveDash):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7){background:#fffaf5!important;border:1px solid #e6cfa0!important}
+html body :where(.rk,.aw35,#rlTeamLive,#rlLiveDash):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) *{color:#2b1520!important;-webkit-text-fill-color:#2b1520!important}
+html body :where(.rk,.aw35,#rlTeamLive,#rlLiveDash):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) :is(h3,h4){color:#641d38!important;-webkit-text-fill-color:#641d38!important}
+html body .rk:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) .rk-head{background:linear-gradient(135deg,#3d0f2c,#6b1f42 62%,#9a6b3f)!important}
+html body .rk:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) .rk-head *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .rk:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) .rk-tabs{background:#f4e9ea!important}
+html body .rk:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) button{background:#fff!important;border:1px solid #ead9c4!important}
+html body .rk:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) button[aria-pressed=true]{background:#6b1f42!important}
+html body .rk:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) button[aria-pressed=true]{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .rk:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) :is(.rk-row,.rk-roll,.rk-me,.rk-det>div,.rk-roll .rk-ac){background:#fff!important;border:1px solid #ead9c4!important}
+html body .rk:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) :is(.rk-p.p1,.rk-row.top1){background:#fff3cf!important;border:2px solid #c99b45!important}
+html body .rk:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) :is(.rk-p.p2,.rk-row.top2){background:#f1f2f5!important;border:2px solid #9aa1ad!important}
+html body .rk:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) :is(.rk-p.p3,.rk-row.top3){background:#fbe9dc!important;border:2px solid #b9784a!important}
+html body .rk:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) :is(.rk-list,.rk-parts) i{background:#f1e6e8!important;box-shadow:none!important}
+html body .rk:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) :is(.rk-list .rk-row .rk-name,.rk-parts>div:nth-child(n)) em{background:linear-gradient(90deg,#6b1f42,#c99b45)!important;box-shadow:none!important}
+html body .rk:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) .rk-mv.rk-up{color:#1a7f4b!important;-webkit-text-fill-color:#1a7f4b!important}
+html body .rk:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) .rk-mv.rk-down{color:#b3261e!important;-webkit-text-fill-color:#b3261e!important}
+html body .aw35:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) .c{background:#fff!important;border:1px solid #ead9c4!important;border-top:4px solid #6b1f42!important}
+html body .aw35:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) .g>.c:nth-child(1){border:2px solid #c99b45!important}
+html body .aw35:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) .g>.c:nth-child(2){border:2px solid #9aa1ad!important}
+html body .aw35:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) .g>.c:nth-child(3){border:2px solid #b9784a!important}
+html body :is(#rlTeamLive,#rlLiveDash):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) :is(.lv-kpi,.lv-t,.lv-box,details,td){background:#fff!important;border:1px solid #ead9c4!important}
+html body :is(#rlTeamLive,#rlLiveDash):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) .lv-kpi:nth-child(n){background:#f9eef1!important;border-left:4px solid #6b1f42!important}
+html body :is(#rlTeamLive,#rlLiveDash):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) i{background:#f1e6e8!important}
+html body :is(#rlTeamLive,#rlLiveDash):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7) em{background:linear-gradient(90deg,#6b1f42,#c99b45)!important}
+html body :is(#rlTeamLive,#rlLiveDash):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) h3{color:#641d38!important;-webkit-text-fill-color:#641d38!important}
+html body .rk:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) .rk-av{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .rk:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) .rk-tabs button{padding-left:2px!important;padding-right:2px!important;font-size:13px!important}
