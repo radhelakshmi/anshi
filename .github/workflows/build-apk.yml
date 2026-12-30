@@ -59,8 +59,8 @@ jobs:
                   applicationId 'com.rl33.official'
                   minSdk 24
                   targetSdk 34
-                  versionCode 5
-                  versionName '3.0'
+                  versionCode 8
+                  versionName '4.0'
               }
           }
           EOF
@@ -76,6 +76,7 @@ jobs:
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
               <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+              <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
               <application
                   android:label="RL-33 Official"
                   android:icon="@mipmap/ic_launcher"
@@ -168,8 +169,17 @@ jobs:
               private long left;
               private volatile boolean canPull = true;
 
-              class Bridge {
+              public class Bridge {
                   @JavascriptInterface public void pull(boolean ok) { canPull = ok; }
+                  @JavascriptInterface public void state(String role, String name) {
+                      Reminder.prefs(MainActivity.this).edit().putString("role", role).putString("name", name).apply();
+                  }
+                  @JavascriptInterface public void report(boolean done) {
+                      Reminder.prefs(MainActivity.this).edit().putString("report", done ? Reminder.today() : "").apply();
+                  }
+                  @JavascriptInterface public void session(String id, String status, int left) {
+                      Reminder.session(MainActivity.this, id, status, left);
+                  }
                   @JavascriptInterface public void print() {
                       runOnUiThread(() -> ((PrintManager) getSystemService(Context.PRINT_SERVICE)).print(
                           "RL-33 Report", webView.createPrintDocumentAdapter("RL-33 Report"), new PrintAttributes.Builder().build()));
@@ -186,10 +196,29 @@ jobs:
                   super.onStop();
                   if (unlocked) left = System.currentTimeMillis();
               }
+              private void menu() {
+                  boolean off = Reminder.prefs(this).getBoolean("off", false);
+                  String[] items = {"🎯 Focus 25 minute", "🎯 Focus 45 minute", off ? "🔔 Shree reminders chalu karo" : "🔕 Shree reminders band karo", "📱 Screen time permission"};
+                  new AlertDialog.Builder(this).setTitle("RL-33 • Shree").setItems(items, (d, w) -> {
+                      if (w < 2) Reminder.focus(this, w == 0 ? 25 : 45);
+                      else if (w == 2) Reminder.prefs(this).edit().putBoolean("off", !off).apply();
+                      else startActivity(new Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS));
+                  }).show();
+              }
               private void open() {
                   unlocked = true; asking = false;
                   left = System.currentTimeMillis();
                   lockCover.setVisibility(View.GONE);
+                  Reminder.showScreenTime(this);
+                  SharedPreferences sp = getSharedPreferences("lock", MODE_PRIVATE);
+                  if (!Reminder.allowed(this) && !sp.getBoolean("askedUsage", false)) {
+                      sp.edit().putBoolean("askedUsage", true).apply();
+                      new AlertDialog.Builder(this).setTitle("Screen time dikhayein?")
+                          .setMessage("Agli screen par RL-33 Official ko Usage access dein. Screen time sirf is phone par dikhega, kahin bheja nahi jata.")
+                          .setNegativeButton("Abhi nahi", null)
+                          .setPositiveButton("Allow karein", (d, w) -> startActivity(new Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS)))
+                          .show();
+                  }
               }
               private void lock() {
                   lockCover.setVisibility(View.VISIBLE);
@@ -285,6 +314,11 @@ jobs:
                       @Override public void onPageFinished(WebView view, String url) {
                           view.evaluateJavascript("(function(){window.print=function(){RL.print()};if(!window.rlPull){window.rlPull=1;document.addEventListener('touchstart',function(e){var n=e.target,ok=!document.querySelector('dialog[open]');while(n&&n.nodeType==1){if(n.scrollTop>0)ok=false;n=n.parentElement}RL.pull(ok)},true)}var m=document.querySelector('meta[name=viewport]');if(m)m.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no';var c=document.createElement('style');c.textContent='*{-webkit-tap-highlight-color:transparent;-webkit-user-select:none!important;-webkit-touch-callout:none!important}input,textarea,[contenteditable=true]{-webkit-user-select:text!important}html,body{overflow-x:hidden}';document.head.appendChild(c)})()", null);
                           swipe.setRefreshing(false);
+                          try {
+                              java.util.Scanner in = new java.util.Scanner(getAssets().open("rl.js"), "UTF-8").useDelimiter("\\A");
+                              view.evaluateJavascript(in.next(), null);
+                              in.close();
+                          } catch (java.io.IOException ignored) { }
                           splash.setVisibility(View.GONE);
                           if (!failed) offlinePanel.setVisibility(View.GONE);
                       }
@@ -359,7 +393,7 @@ jobs:
                   intro.addView(splashStatus, sp);
 
                   TextView version = new TextView(this);
-                  version.setText("Android App • Version 3.0");
+                  version.setText("Android App • Version 4.0");
                   version.setTextColor(Color.rgb(230, 204, 160));
                   version.setTextSize(11);
                   LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-2, -2);
@@ -397,6 +431,15 @@ jobs:
                   offlinePanel = offline;
                   offlinePanel.setVisibility(View.GONE);
                   root.addView(offlinePanel, new FrameLayout.LayoutParams(-1, -1));
+                  TextView gear = new TextView(this);
+                  gear.setText("⚙️");
+                  gear.setTextSize(22);
+                  gear.setPadding(dp(10), dp(6), dp(10), dp(6));
+                  gear.setAlpha(0.85f);
+                  gear.setOnClickListener(v -> menu());
+                  FrameLayout.LayoutParams gp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START);
+                  gp.setMargins(dp(8), 0, 0, dp(12));
+                  root.addView(gear, gp);
                   lockCover = new View(this);
                   lockCover.setBackgroundColor(Color.rgb(74, 16, 40));
                   lockCover.setClickable(true);
@@ -437,7 +480,10 @@ jobs:
                   try {
                       String ext = file.substring(file.lastIndexOf('.') + 1);
                       String type = ext.equals("js") ? "application/javascript" : android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
-                      return new WebResourceResponse(type, "UTF-8", getAssets().open("site/" + file));
+                      java.io.InputStream in = getAssets().open("site/" + file);
+                      if (ext.equals("html")) in = new java.io.SequenceInputStream(new java.io.ByteArrayInputStream(
+                          "<!DOCTYPE html><script>window.print=function(){RL.print()}</script>".getBytes()), in);
+                      return new WebResourceResponse(type, "UTF-8", in);
                   } catch (java.io.IOException e) {
                       return null;
                   }
@@ -498,36 +544,163 @@ jobs:
           }
           EOF
 
+          mkdir -p app/src/main/assets
+          cat > app/src/main/assets/rl.js <<'EOF'
+          (function(){if(window.rlW)return;window.rlW=1;var seen=false;
+          async function tick(){try{
+           var on=function(i){var e=document.getElementById(i);return e&&!e.classList.contains('hidden')};
+           if(on('adminApp')){seen=true;RL.state('admin','Captain');return}
+           if(!on('memberPortal')||typeof currentMember==='undefined'||!currentMember){if(seen&&on('loginGate')){seen=false;RL.state('','')}return}
+           seen=true;var id=String(currentMember),day=new Date(Date.now()+19800000).toISOString().slice(0,10);
+           var m=((typeof D!=='undefined'&&D.members)||[]).find(function(x){return String(x.id)===id});
+           RL.state('member',m?String(m.full_name).replace('Queen','').trim().split(' ')[0]:'');
+           var r=await sb.from('member_daily_reports').select('id').eq('member_id',id).eq('report_date',day);
+           if(!r.error)RL.report(r.data.length>0);
+           var q=await sb.from('member_study_sessions').select('id,status,planned_minutes,started_at,paused_seconds,pause_started_at').eq('member_id',id).eq('session_date',day);
+           (q.data||[]).forEach(function(x){
+            var end=x.status==='paused'?Date.parse(x.pause_started_at):Date.now();
+            var left=(x.planned_minutes||0)*60-((end-Date.parse(x.started_at))/1000-(x.paused_seconds||0));
+            RL.session(String(x.id),x.status,Math.max(0,Math.round(left)||0))});
+          }catch(e){console.warn(e)}}
+          setInterval(tick,10000);tick()})();
+          EOF
+
           cat > app/src/main/java/com/rl33/official/Reminder.java <<'EOF'
           package com.rl33.official;
 
           import android.app.*;
           import android.content.*;
+          import android.app.usage.UsageEvents;
+          import android.app.usage.UsageStatsManager;
           import android.os.Build;
 
           public class Reminder extends BroadcastReceiver {
-              static void schedule(Context c) {
-                  java.util.Calendar t = java.util.Calendar.getInstance();
-                  t.set(java.util.Calendar.HOUR_OF_DAY, 18);
-                  t.set(java.util.Calendar.MINUTE, 0);
-                  if (t.getTimeInMillis() <= System.currentTimeMillis()) t.add(java.util.Calendar.DATE, 1);
-                  PendingIntent p = PendingIntent.getBroadcast(c, 0, new Intent(c, Reminder.class),
+              static final int[][] TIME = {{6,30},{8,0},{10,30},{13,0},{16,0},{18,30},{20,0},{21,0},{22,0},{22,45},{23,30}};
+              static final String[][] TEXT = {
+                  {"Good morning! 🌸", "Hi, main Shree, aapki RL-33 assistant. Kaise ho? Aaj ke targets dekh lo!"},
+                  {"Shree yahan 👋", "Ek baar leaderboard jhaank lo, dekho aapka rank kahan hai 👀"},
+                  {"Padhai time 📚", "Chalo ji, timer on karo aur shuru ho jao!"},
+                  {"Good afternoon ☀️", "Ek target aur nipta lete hain? Aap kar sakte ho!"},
+                  {"Chhota sa break? 🥤", "Paani piyo, phir thoda revision kar lo."},
+                  {"Good evening 🌆", "Aaj kaisa raha? Bache hue targets dekh lo."},
+                  {"English time 🗣️", "Thodi English practice ho jaye? Vani Veer aapka wait kar raha hai."},
+                  {"Report time 📝", "Shree bol rahi hoon: aaj ki report submit kar do ji."},
+                  {"Report yaad hai na? 😊", "Abhi submit kar do, baad me neend aa jayegi."},
+                  {"Bas 2 minute ⏳", "Report submit nahi ki ho to abhi kar lo."},
+                  {"Last reminder 🌙", "Din khatam hone wala hai. Report check karke so jao. Good night!"}};
+
+              static SharedPreferences prefs(Context c) { return c.getSharedPreferences("shree", Context.MODE_PRIVATE); }
+              static String today() { return new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(new java.util.Date()); }
+              static void later(Context c, int code, long seconds) {
+                  ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).setAndAllowWhileIdle(
+                      AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + seconds * 1000, ping(c, code, code));
+              }
+              static void focus(Context c, int minutes) {
+                  prefs(c).edit().putLong("focus", System.currentTimeMillis() + minutes * 60000L).apply();
+                  later(c, 201, minutes * 60L);
+                  post(c, 4, "Focus mode shuru 🎯", minutes + " minute tak Shree chup rahegi. Lag jao!", false);
+              }
+              static void session(Context c, String id, String status, int left) {
+                  String old = prefs(c).getString("s" + id, "");
+                  if (status.equals(old)) return;
+                  prefs(c).edit().putString("s" + id, status).apply();
+                  AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+                  if (status.equals("active")) {
+                      if (left > 0) later(c, 200, left);
+                      post(c, 4, old.equals("paused") ? "Wapas shuru ▶️" : "Timer shuru ⏱️", "Shabash! Mann lagakar padho. - Shree", false);
+                  } else {
+                      am.cancel(ping(c, 200, 200));
+                      if (status.equals("paused")) post(c, 4, "Timer ruka hua hai ⏸️", "Break ke baad resume karna mat bhoolna ji.", false);
+                      else if (status.equals("completed") && !old.isEmpty()) post(c, 4, "Target complete 🎉", "Bahut badhiya! Report me likhna mat bhoolna.", false);
+                  }
+              }
+              static PendingIntent ping(Context c, int code, int k) {
+                  return PendingIntent.getBroadcast(c, code, new Intent(c, Reminder.class).putExtra("k", k),
                       PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-                  ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE))
-                      .setInexactRepeating(AlarmManager.RTC_WAKEUP, t.getTimeInMillis(), AlarmManager.INTERVAL_DAY, p);
+              }
+              static void schedule(Context c) {
+                  AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+                  for (int k = 0; k < TIME.length; k++) {
+                      java.util.Calendar t = java.util.Calendar.getInstance();
+                      t.set(java.util.Calendar.HOUR_OF_DAY, TIME[k][0]);
+                      t.set(java.util.Calendar.MINUTE, TIME[k][1]);
+                      t.set(java.util.Calendar.SECOND, 0);
+                      if (t.getTimeInMillis() <= System.currentTimeMillis()) t.add(java.util.Calendar.DATE, 1);
+                      am.setInexactRepeating(AlarmManager.RTC_WAKEUP, t.getTimeInMillis(), AlarmManager.INTERVAL_DAY, ping(c, k, k));
+                  }
+                  am.setInexactRepeating(AlarmManager.RTC, System.currentTimeMillis() + 60000,
+                      AlarmManager.INTERVAL_FIFTEEN_MINUTES, ping(c, 100, -1));
+              }
+              static boolean allowed(Context c) {
+                  AppOpsManager ops = (AppOpsManager) c.getSystemService(Context.APP_OPS_SERVICE);
+                  return ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(),
+                      c.getPackageName()) == AppOpsManager.MODE_ALLOWED;
+              }
+              static long todayMinutes(Context c) {
+                  java.util.Calendar t = java.util.Calendar.getInstance();
+                  t.set(java.util.Calendar.HOUR_OF_DAY, 0);
+                  t.set(java.util.Calendar.MINUTE, 0);
+                  t.set(java.util.Calendar.SECOND, 0);
+                  long now = System.currentTimeMillis(), total = 0;
+                  UsageEvents ev = ((UsageStatsManager) c.getSystemService(Context.USAGE_STATS_SERVICE))
+                      .queryEvents(t.getTimeInMillis(), now);
+                  java.util.HashMap<String, Long> open = new java.util.HashMap<>();
+                  UsageEvents.Event e = new UsageEvents.Event();
+                  while (ev.getNextEvent(e)) {
+                      String key = e.getPackageName() + e.getClassName();
+                      if (e.getEventType() == 1) open.put(key, e.getTimeStamp());
+                      else if (e.getEventType() == 2 || e.getEventType() == 23) {
+                          Long from = open.remove(key);
+                          if (from != null) total += e.getTimeStamp() - from;
+                      }
+                  }
+                  for (long from : open.values()) total += now - from;
+                  return total / 60000;
+              }
+              static void post(Context c, int id, String title, String text, boolean quiet) {
+                  NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+                  String ch = quiet ? "screen" : "daily";
+                  Notification.Builder b;
+                  if (Build.VERSION.SDK_INT >= 26) {
+                      nm.createNotificationChannel(new NotificationChannel(ch, quiet ? "Screen time" : "Shree reminders",
+                          quiet ? NotificationManager.IMPORTANCE_LOW : NotificationManager.IMPORTANCE_DEFAULT));
+                      b = new Notification.Builder(c, ch);
+                  } else b = new Notification.Builder(c);
+                  nm.notify(id, b.setSmallIcon(android.R.drawable.ic_popup_reminder)
+                      .setContentTitle(title).setContentText(text)
+                      .setStyle(new Notification.BigTextStyle().bigText(text))
+                      .setOngoing(quiet).setOnlyAlertOnce(true).setAutoCancel(!quiet)
+                      .setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
+                      .build());
+              }
+              static void showScreenTime(Context c) {
+                  if (!allowed(c)) return;
+                  long m = todayMinutes(c);
+                  post(c, 2, "📱 Aaj ka screen time: " + m / 60 + "h " + m % 60 + "m", "RL-33 • Shree", true);
+                  String day = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(new java.util.Date());
+                  SharedPreferences sp = c.getSharedPreferences("screen", Context.MODE_PRIVATE);
+                  if (m >= 180 && !day.equals(sp.getString("warned", ""))) {
+                      sp.edit().putString("warned", day).apply();
+                      post(c, 3, "Aankhon ko aaram do 👀", "Aaj phone 3 ghante se zyada chal gaya. Thoda break lo ji. - Shree", false);
+                  }
               }
               @Override public void onReceive(Context c, Intent i) {
                   if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) { schedule(c); return; }
-                  NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-                  Notification.Builder b;
-                  if (Build.VERSION.SDK_INT >= 26) {
-                      nm.createNotificationChannel(new NotificationChannel("daily", "Daily reminder", NotificationManager.IMPORTANCE_DEFAULT));
-                      b = new Notification.Builder(c, "daily");
-                  } else b = new Notification.Builder(c);
-                  nm.notify(1, b.setSmallIcon(android.R.drawable.ic_popup_reminder)
-                      .setContentTitle("RL-33").setContentText("Aaj ke target poore hue? App kholkar dekho.")
-                      .setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
-                      .setAutoCancel(true).build());
+                  int k = i.getIntExtra("k", -1);
+                  if (k == 200) post(c, 4, "Time poora ⏰", "Aapka target time ho gaya. Timer complete kar do ji!", false);
+                  if (k == 201) post(c, 4, "Focus poora 🌟", "Wah! Ab thoda break le lo.", false);
+                  SharedPreferences sp = prefs(c);
+                  if (k >= 0 && k < TEXT.length && !sp.getBoolean("off", false) && System.currentTimeMillis() >= sp.getLong("focus", 0)) {
+                      String role = sp.getString("role", ""), name = sp.getString("name", "");
+                      if (role.equals("admin")) {
+                          if (k == 0) post(c, 1, "Good morning Captain 🌸", "Aaj ke targets assign kar do.", false);
+                          if (k == 5) post(c, 1, "Good evening Captain", "Team ki progress ek baar dekh lo.", false);
+                          if (k == 7) post(c, 1, "Reports check karo 📝", "Aaj ki reports approve karna baaki ho sakta hai.", false);
+                      } else if (k < 7 || !today().equals(sp.getString("report", ""))) {
+                          post(c, 1, TEXT[k][0], (name.isEmpty() ? "" : "Hi " + name + "! ") + TEXT[k][1], false);
+                      }
+                  }
+                  showScreenTime(c);
               }
           }
           EOF
@@ -535,7 +708,7 @@ jobs:
           mkdir -p app/src/main/res/mipmap-anydpi-v26 app/src/main/res/drawable-nodpi app/src/main/res/values-v31
           cp assets/rl33-app-192.png app/src/main/res/drawable-nodpi/ic_fg.png
           echo '<resources><color name="brand">#4A1028</color></resources>' > app/src/main/res/values/colors.xml
-          echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/brand"/><foreground><inset android:drawable="@drawable/ic_fg" android:inset="18%"/></foreground></adaptive-icon>' > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/brand"/><foreground><inset android:drawable="@drawable/ic_fg" android:inset="17%"/></foreground></adaptive-icon>' > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           echo '<resources><style name="RL33Theme" parent="android:style/Theme.Material.Light.NoActionBar"><item name="android:colorAccent">#C89A55</item><item name="android:statusBarColor">#4A1028</item><item name="android:navigationBarColor">#4A1028</item><item name="android:windowSplashScreenBackground">#4A1028</item></style></resources>' > app/src/main/res/values-v31/styles.xml
 
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
@@ -558,6 +731,10 @@ jobs:
           for x in ./*.css ./*.png ./*.js css js assets "$DIR"; do
             if [ "$x" != "." ] && [ -e "$x" ]; then cp -r --parents "$x" $SITE/; fi
           done
+          LOGO=assets/rl33-app-192.png
+          convert $LOGO -fuzz 10% -trim +repage -resize '432x432^' -gravity center -extent 432x432 \
+            \( -size 432x432 xc:none -fill white -draw 'circle 216,216 216,3' \) -alpha set -compose DstIn -composite round.png
+          for f in app/src/main/res/mipmap-*/ic_launcher.png app/src/main/res/drawable-nodpi/ic_fg.png; do cp round.png "$f"; done
           find $SITE -name '*.png' -o -name '*.webp' | while read -r f; do
             mogrify -resize '1200x1200>' -quality 80 "$f"
           done
@@ -573,6 +750,6 @@ jobs:
       - name: Upload RL-33 Official APK
         uses: actions/upload-artifact@v4
         with:
-          name: RL-33-Official-APK-v3.0
+          name: RL-33-Official-APK-v4.0
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
