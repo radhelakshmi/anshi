@@ -47,20 +47,35 @@ jobs:
           android {
               namespace 'com.rl33.official'
               compileSdk 34
+              signingConfigs { release {
+                  storeFile file('release.jks')
+                  storePassword System.getenv('KEYSTORE_PASSWORD')
+                  keyAlias 'rl33'
+                  keyPassword System.getenv('KEYSTORE_PASSWORD')
+              } }
+              buildTypes { release { signingConfig signingConfigs.release } }
+              lint { checkReleaseBuilds false }
               defaultConfig {
                   applicationId 'com.rl33.official'
                   minSdk 24
                   targetSdk 34
-                  versionCode 3
-                  versionName '2.0'
+                  versionCode 5
+                  versionName '3.0'
               }
           }
           EOF
+
+          cat >> app/build.gradle <<'EOF'
+          dependencies { implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0' }
+          EOF
+          echo 'android.useAndroidX=true' > gradle.properties
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
               <application
                   android:label="RL-33 Official"
                   android:icon="@mipmap/ic_launcher"
@@ -77,6 +92,9 @@ jobs:
                           <category android:name="android.intent.category.LAUNCHER" />
                       </intent-filter>
                   </activity>
+                  <receiver android:name=".Reminder" android:exported="false">
+                      <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+                  </receiver>
               </application>
           </manifest>
           EOF
@@ -122,6 +140,15 @@ jobs:
           import android.widget.Toast;
           import android.webkit.ServiceWorkerController;
           import android.webkit.ValueCallback;
+          import android.app.AlertDialog;
+          import android.app.KeyguardManager;
+          import android.content.SharedPreferences;
+          import android.print.PrintAttributes;
+          import android.print.PrintManager;
+          import android.text.InputType;
+          import android.webkit.JavascriptInterface;
+          import android.widget.EditText;
+          import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
           import android.webkit.WebResourceResponse;
 
           public class MainActivity extends Activity {
@@ -135,12 +162,76 @@ jobs:
               private boolean failed;
               private ValueCallback<Uri[]> fileCallback;
 
+              private SwipeRefreshLayout swipe;
+              private View lockCover;
+              private boolean unlocked, asking;
+              private long left;
+              private volatile boolean canPull = true;
+
+              class Bridge {
+                  @JavascriptInterface public void pull(boolean ok) { canPull = ok; }
+                  @JavascriptInterface public void print() {
+                      runOnUiThread(() -> ((PrintManager) getSystemService(Context.PRINT_SERVICE)).print(
+                          "RL-33 Report", webView.createPrintDocumentAdapter("RL-33 Report"), new PrintAttributes.Builder().build()));
+                  }
+              }
+
+              @Override protected void onResume() {
+                  super.onResume();
+                  if (unlocked && System.currentTimeMillis() - left < 60000) return;
+                  unlocked = false;
+                  lock();
+              }
+              @Override protected void onStop() {
+                  super.onStop();
+                  if (unlocked) left = System.currentTimeMillis();
+              }
+              private void open() {
+                  unlocked = true; asking = false;
+                  left = System.currentTimeMillis();
+                  lockCover.setVisibility(View.GONE);
+              }
+              private void lock() {
+                  lockCover.setVisibility(View.VISIBLE);
+                  if (asking) return;
+                  asking = true;
+                  KeyguardManager km = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+                  if (km.isDeviceSecure())
+                      startActivityForResult(km.createConfirmDeviceCredentialIntent("RL-33 Official", "Unlock karein"), 2);
+                  else askPin();
+              }
+              private void askPin() {
+                  SharedPreferences prefs = getSharedPreferences("lock", MODE_PRIVATE);
+                  String saved = prefs.getString("pin", null);
+                  EditText box = new EditText(this);
+                  box.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+                  new AlertDialog.Builder(this)
+                      .setTitle(saved == null ? "Naya 4 ank ka PIN banayein" : "PIN daalein")
+                      .setView(box).setCancelable(false)
+                      .setNegativeButton("Band karein", (d, w) -> finish())
+                      .setPositiveButton("OK", (d, w) -> {
+                          String pin = box.getText().toString();
+                          if (saved == null && pin.length() >= 4) { prefs.edit().putString("pin", hash(pin)).apply(); open(); }
+                          else if (saved != null && saved.equals(hash(pin))) open();
+                          else { Toast.makeText(this, "PIN sahi nahi", Toast.LENGTH_SHORT).show(); askPin(); }
+                      }).show();
+              }
+              private String hash(String pin) {
+                  try {
+                      return android.util.Base64.encodeToString(java.security.MessageDigest.getInstance("SHA-256")
+                          .digest(("rl33:" + pin).getBytes("UTF-8")), android.util.Base64.NO_WRAP);
+                  } catch (Exception e) { throw new RuntimeException(e); }
+              }
+
               @Override
               protected void onCreate(Bundle state) {
                   super.onCreate(state);
                   getWindow().setStatusBarColor(Color.rgb(74, 16, 40));
                   getWindow().setNavigationBarColor(Color.rgb(74, 16, 40));
                   buildScreen();
+                  webView.addJavascriptInterface(new Bridge(), "RL");
+                  Reminder.schedule(this);
+                  if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 3);
 
                   WebSettings settings = webView.getSettings();
                   settings.setJavaScriptEnabled(true);
@@ -156,6 +247,9 @@ jobs:
                   webView.setVerticalScrollBarEnabled(false);
                   ServiceWorkerController.getInstance().getServiceWorkerWebSettings().setBlockNetworkLoads(true);
                   settings.setMediaPlaybackRequiresUserGesture(true);
+                  // long press sirf typing box me chalega
+                  webView.setOnLongClickListener(v -> webView.getHitTestResult().getType() != WebView.HitTestResult.EDIT_TEXT_TYPE);
+                  webView.setHapticFeedbackEnabled(false);
 
                   webView.setWebChromeClient(new WebChromeClient() {
                       @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
@@ -189,7 +283,8 @@ jobs:
                           failed = false;
                       }
                       @Override public void onPageFinished(WebView view, String url) {
-                          view.evaluateJavascript("(function(){var m=document.querySelector('meta[name=viewport]');if(m)m.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no';var c=document.createElement('style');c.textContent='*{-webkit-tap-highlight-color:transparent}a,button,img{-webkit-user-select:none;-webkit-touch-callout:none}html,body{overflow-x:hidden}';document.head.appendChild(c)})()", null);
+                          view.evaluateJavascript("(function(){window.print=function(){RL.print()};if(!window.rlPull){window.rlPull=1;document.addEventListener('touchstart',function(e){var n=e.target,ok=!document.querySelector('dialog[open]');while(n&&n.nodeType==1){if(n.scrollTop>0)ok=false;n=n.parentElement}RL.pull(ok)},true)}var m=document.querySelector('meta[name=viewport]');if(m)m.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no';var c=document.createElement('style');c.textContent='*{-webkit-tap-highlight-color:transparent;-webkit-user-select:none!important;-webkit-touch-callout:none!important}input,textarea,[contenteditable=true]{-webkit-user-select:text!important}html,body{overflow-x:hidden}';document.head.appendChild(c)})()", null);
+                          swipe.setRefreshing(false);
                           splash.setVisibility(View.GONE);
                           if (!failed) offlinePanel.setVisibility(View.GONE);
                       }
@@ -210,7 +305,12 @@ jobs:
               private void buildScreen() {
                   FrameLayout root = new FrameLayout(this);
                   webView = new WebView(this);
-                  root.addView(webView, new FrameLayout.LayoutParams(-1, -1));
+                  swipe = new SwipeRefreshLayout(this);
+                  swipe.addView(webView, new android.view.ViewGroup.LayoutParams(-1, -1));
+                  swipe.setColorSchemeColors(Color.rgb(74, 16, 40));
+                  swipe.setOnChildScrollUpCallback((p, c) -> !canPull || webView.getScrollY() > 0);
+                  swipe.setOnRefreshListener(() -> webView.reload());
+                  root.addView(swipe, new FrameLayout.LayoutParams(-1, -1));
 
                   pageProgress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
                   pageProgress.setMax(100);
@@ -259,7 +359,7 @@ jobs:
                   intro.addView(splashStatus, sp);
 
                   TextView version = new TextView(this);
-                  version.setText("Android App • Version 2.0");
+                  version.setText("Android App • Version 3.0");
                   version.setTextColor(Color.rgb(230, 204, 160));
                   version.setTextSize(11);
                   LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-2, -2);
@@ -297,6 +397,10 @@ jobs:
                   offlinePanel = offline;
                   offlinePanel.setVisibility(View.GONE);
                   root.addView(offlinePanel, new FrameLayout.LayoutParams(-1, -1));
+                  lockCover = new View(this);
+                  lockCover.setBackgroundColor(Color.rgb(74, 16, 40));
+                  lockCover.setClickable(true);
+                  root.addView(lockCover, new FrameLayout.LayoutParams(-1, -1));
                   setContentView(root);
               }
 
@@ -340,6 +444,9 @@ jobs:
               }
 
               @Override protected void onActivityResult(int code, int result, Intent data) {
+                  if (code == 2) {
+                      if (result == RESULT_OK) open(); else finish();
+                  }
                   if (code == 1 && fileCallback != null) {
                       fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
                       fileCallback = null;
@@ -391,6 +498,46 @@ jobs:
           }
           EOF
 
+          cat > app/src/main/java/com/rl33/official/Reminder.java <<'EOF'
+          package com.rl33.official;
+
+          import android.app.*;
+          import android.content.*;
+          import android.os.Build;
+
+          public class Reminder extends BroadcastReceiver {
+              static void schedule(Context c) {
+                  java.util.Calendar t = java.util.Calendar.getInstance();
+                  t.set(java.util.Calendar.HOUR_OF_DAY, 18);
+                  t.set(java.util.Calendar.MINUTE, 0);
+                  if (t.getTimeInMillis() <= System.currentTimeMillis()) t.add(java.util.Calendar.DATE, 1);
+                  PendingIntent p = PendingIntent.getBroadcast(c, 0, new Intent(c, Reminder.class),
+                      PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                  ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE))
+                      .setInexactRepeating(AlarmManager.RTC_WAKEUP, t.getTimeInMillis(), AlarmManager.INTERVAL_DAY, p);
+              }
+              @Override public void onReceive(Context c, Intent i) {
+                  if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) { schedule(c); return; }
+                  NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+                  Notification.Builder b;
+                  if (Build.VERSION.SDK_INT >= 26) {
+                      nm.createNotificationChannel(new NotificationChannel("daily", "Daily reminder", NotificationManager.IMPORTANCE_DEFAULT));
+                      b = new Notification.Builder(c, "daily");
+                  } else b = new Notification.Builder(c);
+                  nm.notify(1, b.setSmallIcon(android.R.drawable.ic_popup_reminder)
+                      .setContentTitle("RL-33").setContentText("Aaj ke target poore hue? App kholkar dekho.")
+                      .setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
+                      .setAutoCancel(true).build());
+              }
+          }
+          EOF
+
+          mkdir -p app/src/main/res/mipmap-anydpi-v26 app/src/main/res/drawable-nodpi app/src/main/res/values-v31
+          cp assets/rl33-app-192.png app/src/main/res/drawable-nodpi/ic_fg.png
+          echo '<resources><color name="brand">#4A1028</color></resources>' > app/src/main/res/values/colors.xml
+          echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/brand"/><foreground><inset android:drawable="@drawable/ic_fg" android:inset="18%"/></foreground></adaptive-icon>' > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          echo '<resources><style name="RL33Theme" parent="android:style/Theme.Material.Light.NoActionBar"><item name="android:colorAccent">#C89A55</item><item name="android:statusBarColor">#4A1028</item><item name="android:navigationBarColor">#4A1028</item><item name="android:windowSplashScreenBackground">#4A1028</item></style></resources>' > app/src/main/res/values-v31/styles.xml
+
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             cp assets/rl33-app-192.png "app/src/main/res/mipmap-$density/ic_launcher.png"
           done
@@ -399,16 +546,22 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y imagemagick webp
           mkdir -p app/src/main/assets/site
-          cp -r ./*.html ./*.css assets app/src/main/assets/site/
+          cp -r ./*.html ./*.css js assets app/src/main/assets/site/
           find app/src/main/assets/site/assets -name '*.png' -o -name '*.webp' | while read -r f; do
             mogrify -resize '1200x1200>' -quality 80 "$f"
           done
 
-      - name: Build debug APK
-        run: gradle assembleDebug
+      - name: Build signed release APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo "KEYSTORE_BASE64 secret missing"; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -d > app/release.jks
+          gradle assembleRelease
       - name: Upload RL-33 Official APK
         uses: actions/upload-artifact@v4
         with:
-          name: RL-33-Official-APK-v2.0
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: RL-33-Official-APK-v3.0
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
