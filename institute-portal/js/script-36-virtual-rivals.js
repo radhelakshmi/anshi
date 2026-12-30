@@ -6,6 +6,9 @@ const hm=m=>{m=Math.round(m);return m<60?m+'m':Math.floor(m/60)+'h '+(m%60)+'m'}
 const TABS=[['today','Today'],['week','This Week'],['month','This Month'],['all','All-time']];
 const ICON={Sankalp:'🔥','Gyan Deepak':'🪔','Smriti Veer':'🧠','Vani Veer':'🗣️',Ekagra:'🎯',Shoorveer:'⚔️',Tapasvi:'🕉️','Niyam Rakshak':'🛡️','Shreya Sahas':'🚀','Sudarshan Samman':'☸️',Maharathi:'🏹','Vidya Shiromani':'📜','Param Shoorveer':'👑'};
 const HON=()=>window.RL33_HONOURS||{member:{},chaturdarsh:[],academic:[]};
+/* latest Chaturdarsh winners */
+let CD={year:'2026',ids:['RL33-M02','RL33-M03']};
+const isCD=id=>CD.ids.includes(id),badge=id=>isCD(id)?`<span class="rk-cd">👑 Chaturdarsh ${CD.year}</span>`:'';
 const state={tab:'week',cls:'',open:null,hon:'ch'};
 
 function range(t){
@@ -90,9 +93,9 @@ function render(box){
    tip=need<=room?`Study about ${hm(need+1)} more to move ahead of ${h(up.name)}.`:`${h(up.name)} is ${gap.toFixed(1)} points ahead. Focus on study, targets and tests.`}
   mine=`<div class="rk-me"><div class="rk-big">#${meI+1}</div><div class="rk-mid"><small>YOUR RANK</small><b>${h(me.name)}</b><p>${tip}</p></div><div class="rk-score"><b>${me.score.toFixed(1)}</b><small>/100</small>${move(me,meI)}</div></div>`;
  }
- const pod=list.length>=3?`<div class="rk-pod">${[1,0,2].map(i=>{const x=list[i];return`<div role="button" tabindex="0" data-rep="${h(x.member_id)}" class="rk-p p${i+1}${x.member_id===meId?' mine':''}"><div class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</div><b>${h(x.name)}${fire(x.member_id)}</b><strong>${x.score.toFixed(1)}</strong><span class="rk-medal">${['🥇','🥈','🥉'][i]}</span></div>`}).join('')}</div>`:'';
+ const pod=list.length>=3?`<div class="rk-pod">${[1,0,2].map(i=>{const x=list[i];return`<div role="button" tabindex="0" data-rep="${h(x.member_id)}" class="rk-p p${i+1}${x.member_id===meId?' mine':''}${isCD(x.member_id)?' cd':''}"><div class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</div><b>${h(x.name)}${fire(x.member_id)}</b>${badge(x.member_id)}<strong>${x.score.toFixed(1)}</strong><span class="rk-medal">${['🥇','🥈','🥉'][i]}</span></div>`}).join('')}</div>`:'';
  const awards=id=>(box.awards||[]).filter(a=>a.member_id===id&&a.period===t).map(a=>`<span>${ICON[a.award]||'🏅'} ${h(a.award)} <b>×${h(a.times)}</b></span>`).join('');
- const item=(x,i)=>`<details class="rk-row${i<3?' top'+(i+1):''}${x.member_id===meId?' mine':''}" data-id="${h(x.member_id)}"${state.open===x.member_id?' open':''}><summary><span class="rk-no">${i+1}</span><span class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</span><span class="rk-name"><b>${h(x.name)}${(HON().member[x.member_id]||[]).some(a=>a.startsWith('👑'))?' 👑':''}${fire(x.member_id)}</b><small>${x.cls} · ${hm(x.study)}</small><i><em style="width:${x.score}%"></em></i></span><span class="rk-pts"><b>${x.score.toFixed(1)}</b>${move(x,i)}</span></summary>
+ const item=(x,i)=>`<details class="rk-row${i<3?' top'+(i+1):''}${x.member_id===meId?' mine':''}${isCD(x.member_id)?' cd':''}" data-id="${h(x.member_id)}"${state.open===x.member_id?' open':''}><summary><span class="rk-no">${i+1}</span><span class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</span><span class="rk-name"><b>${h(x.name)}${(HON().member[x.member_id]||[]).some(a=>a.startsWith('👑'))&&!isCD(x.member_id)?' 👑':''}${fire(x.member_id)} ${badge(x.member_id)}</b><small>${x.cls} · ${hm(x.study)}</small><i><em style="width:${x.score}%"></em></i></span><span class="rk-pts"><b>${x.score.toFixed(1)}</b>${move(x,i)}</span></summary>
   <div class="rk-det">${[['📚 Study',hm(x.study)],['🎯 Targets',`${x.done}/${x.slots}`],['📝 Test avg',x.test_pct==null?'-':Math.round(x.test_pct)+'%'],['📱 Screen / day',x.screen==null?'-':hm(x.screen)],['🏅 Awards',x.awards]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
   <div class="rk-aw">${awards(x.member_id)}</div>
   ${(HON().member[x.member_id]||[]).length?`<div class="rk-hon">${HON().member[x.member_id].map(a=>`<span>${h(a)}</span>`).join('')}</div>`:''}
@@ -252,6 +255,10 @@ html body #rlRep .rl-top>.x{position:absolute!important}
 html body #rlRep .rl-top .rl-ph{width:104px!important;height:104px!important;overflow:hidden!important;margin:6px!important}
 html body #rlRep th{position:static!important;background:#5a1a3a!important;color:#fff!important;-webkit-text-fill-color:#fff!important}`;
 css.textContent+='html body .rk:not(#a):not(#b):not(#c):not(#d) div.rk-date{margin:8px 0;padding:8px;border-radius:12px;background:#fff3d6!important;text-align:center;font-weight:800;font-size:14px;color:#4a1533!important;-webkit-text-fill-color:#4a1533!important}';
+const Q='html body .rk:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h)';
+css.textContent+=`${Q} :is(details.rk-row.cd,div.rk-p.cd){border:3px solid #d4a017!important;box-shadow:0 0 0 3px #6b1f42,0 8px 22px #d4a01766!important;background:linear-gradient(120deg,#fff1b8,#fffaf0 55%,#ffe59a)!important}
+${Q} details.rk-row.cd{margin:10px 3px}
+${Q} span.rk-cd{display:inline-block;padding:3px 9px;border-radius:20px;background:#6b1f42!important;border:1px solid #d4a017;font-size:11px;font-weight:800;white-space:nowrap;color:#ffe39a!important;-webkit-text-fill-color:#ffe39a!important}`;
 document.head.appendChild(css);
 
 let busy=false;const last={};
@@ -277,6 +284,9 @@ async function show(key,me,place){
  const st=await sb.rpc('rl33_streaks');
  if(!st.error)STREAK=Object.fromEntries((st.data||[]).map(x=>[x.member_id,x]));
  if(!p.error)PHOTO=Object.fromEntries((p.data||[]).map(m=>[m.member_id,m.photo_url]));
+ const w=await sb.rpc('rl33_annual_awards');
+ const won=(w.data||[]).filter(x=>x.award==='chaturdarsh'&&x.locked),top=won.map(x=>x.period).sort().pop();
+ if(top)CD={year:top.slice(0,4),ids:won.filter(x=>x.period===top).map(x=>x.member_id)};
  box.dataset.me=me;box.rows=r.data||[];box.awards=a.data||[];render(box);
 }
 async function tick(){
