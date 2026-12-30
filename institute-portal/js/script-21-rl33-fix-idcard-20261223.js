@@ -36,7 +36,7 @@ small.k{display:block;font-size:8px;font-weight:800;letter-spacing:.16em;color:#
 .card{color:#3d0f2b;background:linear-gradient(160deg,#fffdf8,#fbeee6 55%,#f3d9cf);border:7px solid #6b1f42}
 .card:before{inset:1px;border:1.5px solid #c58a72}.card:after{inset:5px;border:1px solid #c58a72}
 .head{flex-direction:column;gap:7px;padding:17px 16px 9px;text-align:center;border-bottom:1px solid #c58a7255;margin:0 18px}
-.head img{width:56px;height:56px;background:#fff;border-color:#c58a72}
+.head img{width:76px;height:76px;background:#fff;border-color:#c58a72}
 .head small{font-size:8px;letter-spacing:.14em;color:#9a5a45}
 .photo{width:160px;height:160px;border-radius:50%;border:4px solid #c58a72;box-shadow:0 0 0 4px #fffaf3,0 0 0 5px #6b1f42;margin-top:14px}
 .photo img{object-position:50% 15%}
@@ -55,7 +55,7 @@ small.k{display:block;font-size:8px;font-weight:800;letter-spacing:.16em;color:#
  function cards(m){
   const missions=(D.missions||[]).filter(x=>String(x.member_id)===String(m.id)&&x.status==='Active').map(x=>x.title).join(' · ')||'No active mission assigned';
   const row=(k,t)=>`<div class="row"><small class="k">${k}</small><b>${t}</b></div>`;
-  const head=`<div class="head"><img src="logo.png" alt="RL-33"><small>ONE MISSION · NINE SOULS · ONE LEGACY</small></div>`;
+  const head=`<div class="head"><img src="assets/rl33-logo.webp" alt="RL-33" onerror="this.onerror=null;this.src='logo.png'"><small>ONE MISSION · NINE SOULS · ONE LEGACY</small></div>`;
   let qr='';if(window.qrcode){const q=qrcode(0,'M');q.addData(`${m.id} | ${m.full_name||'Member'}`);q.make();qr=`<img class="qr" src="${q.createDataURL(6,2)}" alt="QR">`}
   return `<div class="sheet">
   <article class="card">${head}
