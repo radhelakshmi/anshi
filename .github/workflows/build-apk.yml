@@ -545,9 +545,20 @@ jobs:
       - name: Bundle website for offline use
         run: |
           sudo apt-get update && sudo apt-get install -y imagemagick webp
-          mkdir -p app/src/main/assets/site
-          cp -r ./*.html ./*.css js assets app/src/main/assets/site/
-          find app/src/main/assets/site/assets -name '*.png' -o -name '*.webp' | while read -r f; do
+          SITE=app/src/main/assets/site
+          mkdir -p $SITE
+          # login page (loginGate) wala folder khud dhoondo
+          PAGE=$(grep -rl 'id="loginGate"' --include=index.html --exclude-dir=app . | awk '{print length, $0}' | sort -rn | head -1 | cut -d' ' -f2-)
+          test -n "$PAGE" || { echo "Login page nahi mila"; exit 1; }
+          PAGE=${PAGE#./}
+          echo "App is page se khulegi: $PAGE"
+          sed -i "s#https://radhelakshmi.github.io/anshi/\"#https://radhelakshmi.github.io/anshi/$PAGE\"#" app/src/main/java/com/rl33/official/MainActivity.java
+          DIR=$(dirname "$PAGE")
+          cp ./*.html $SITE/
+          for x in ./*.css ./*.png ./*.js css js assets "$DIR"; do
+            if [ "$x" != "." ] && [ -e "$x" ]; then cp -r --parents "$x" $SITE/; fi
+          done
+          find $SITE -name '*.png' -o -name '*.webp' | while read -r f; do
             mogrify -resize '1200x1200>' -quality 80 "$f"
           done
 
