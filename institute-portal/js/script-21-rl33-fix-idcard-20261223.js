@@ -31,24 +31,42 @@ small.k{display:block;font-size:8px;font-weight:800;letter-spacing:.16em;color:#
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sign{flex:none;width:170px;height:50px;margin:7px auto 20px;border-radius:8px;background:#fff8ea;color:#4d1438;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:3px}
 .sign img{height:29px;max-width:150px;object-fit:contain}
-.sign small{font-size:7.5px;font-weight:800;letter-spacing:.18em}`;
+.sign small{font-size:7.5px;font-weight:800;letter-spacing:.18em}
+/* Ivory Rose Gold */
+.card{color:#3d0f2b;background:linear-gradient(160deg,#fffdf8,#fbeee6 55%,#f3d9cf);border:7px solid #6b1f42}
+.card:before{inset:1px;border:1.5px solid #c58a72}.card:after{inset:5px;border:1px solid #c58a72}
+.head{flex-direction:column;gap:7px;padding:17px 16px 9px;text-align:center;border-bottom:1px solid #c58a7255;margin:0 18px}
+.head img{width:56px;height:56px;background:#fff;border-color:#c58a72}
+.head small{font-size:8px;letter-spacing:.14em;color:#9a5a45}
+.photo{width:160px;height:160px;border-radius:50%;border:4px solid #c58a72;box-shadow:0 0 0 4px #fffaf3,0 0 0 5px #6b1f42;margin-top:14px}
+.photo img{object-position:50% 15%}
+.name{color:#8a2f55;padding-top:11px}.role,small.k,.foot{color:#9a5a45}
+.id{background:#6b1f42;color:#ffe9c2;border-color:#c58a72}
+.low{display:flex;justify-content:space-between;align-items:flex-end;margin:auto 24px 0;text-align:left}
+.low b{display:block;font-size:11px;margin-bottom:4px;max-width:190px;overflow-wrap:anywhere}
+.qr{width:68px;height:68px;padding:2px;border:1px solid #c58a72;border-radius:7px;background:#fff;image-rendering:pixelated;flex:none}
+.foot{padding:9px 0 13px}
+.title{color:#8a2f55}.row{border-bottom-color:#c58a7255}.row.last{border-bottom:0}
+.sign{width:auto;height:auto;margin:4px 20px 0;background:none;color:#9a5a45}
+.sign img{height:32px;mix-blend-mode:multiply}`;
  let data=null;
  const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const v=x=>e(x||'Not recorded');
  function cards(m){
   const missions=(D.missions||[]).filter(x=>String(x.member_id)===String(m.id)&&x.status==='Active').map(x=>x.title).join(' · ')||'No active mission assigned';
   const row=(k,t)=>`<div class="row"><small class="k">${k}</small><b>${t}</b></div>`;
-  const head=s=>`<div class="head"><img src="logo.png" alt=""><div><b>RL-33</b><small>${s}</small></div></div><div class="line"></div>`;
+  const head=`<div class="head"><img src="logo.png" alt="RL-33"><small>ONE MISSION · NINE SOULS · ONE LEGACY</small></div>`;
+  let qr='';if(window.qrcode){const q=qrcode(0,'M');q.addData(`${m.id} | ${m.full_name||'Member'}`);q.make();qr=`<img class="qr" src="${q.createDataURL(6,2)}" alt="QR">`}
   return `<div class="sheet">
-  <article class="card">${head('MEMBER MISSION CENTRE')}<div class="motto">ONE MISSION · NINE SOULS · ONE LEGACY</div>
+  <article class="card">${head}
    <div class="photo">${m.photo_url?`<img src="${e(m.photo_url)}" alt="Member photo">`:'PHOTO'}</div>
    <div class="name">${e(m.full_name||'Member')}</div><div class="role">${e(m.designation||m.position||'Member')}</div><div class="id">${e(m.id)}</div>
-   <div class="meta"><div><small class="k">SESSION</small><b>${v(m.session)}</b></div><div><small class="k">AIM</small><b>${v(m.aim)}</b></div></div>
+   <div class="low"><div><small class="k">SESSION</small><b>${v(m.session)}</b><small class="k">AIM</small><b>${v(m.aim)}</b></div>${qr}</div>
    <div class="foot">ESTABLISHED 2024 · OFFICIAL IDENTITY</div></article>
-  <article class="card">${head('MEMBER MISSION RECORD')}<div class="title">Mission Identity</div>
-   <div class="body"><div class="two">${row('JOINING DATE',v(m.joining_date))}${row('RESPONSIBILITY',v(m.responsibility))}</div>
-   ${row('ASSIGNED MISSIONS',e(missions))}<div class="two">${row('INSPIRED BY',v(m.inspired_by))}${row('DEVOTEE OF',v(m.devotee_of))}</div>${row('DREAM',v(m.dream))}${row('WHY / PURPOSE',v(m.why))}</div>
-   <div class="sign"><img src="sign.png" alt="" onerror="this.style.visibility='hidden'"><small>CAPTAIN · RL-33</small></div></article></div>`;
+  <article class="card">${head}<div class="title">Mission Identity</div>
+   <div class="body"><div class="two">${row('JOINING DATE',v(/^\d{4}-\d\d-\d\d$/.test(m.joining_date)?new Date(m.joining_date+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):m.joining_date))}${row('RESPONSIBILITY',v(m.responsibility))}</div>
+   ${row('ASSIGNED MISSIONS',e(missions))}<div class="two">${row('INSPIRED BY',v(m.inspired_by))}${row('DEVOTEE OF',v(m.devotee_of))}</div>${row('DREAM',v(m.dream))}${row('WHY / PURPOSE',v(m.why)).replace('"row"','"row last"')}</div>
+   <div class="sign"><img src="sign.png" alt="" onerror="this.style.visibility='hidden'"><small>CAPTAIN · RL-33</small></div><div class="foot">ESTABLISHED 2024 · OFFICIAL IDENTITY</div></article></div>`;
  }
  /* Shadow DOM keeps the old site styles away from the card */
  function mount(host,extra){const r=host.shadowRoot||host.attachShadow({mode:'open'});r.innerHTML=`<style>${CSS}${extra||''}</style>${cards(data)}`;return r}
