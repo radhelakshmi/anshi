@@ -180,8 +180,12 @@ jobs:
                       Reminder.prefs(MainActivity.this).edit().putString("role", role).putString("name", name).apply();
                   }
                   @JavascriptInterface public void greet(String role, String name) {
-                      Reminder.welcome(MainActivity.this, role, name);
+                      if (!role.equals("member")) Reminder.welcome(MainActivity.this, role, name);
                       runOnUiThread(() -> Toast.makeText(MainActivity.this, "Namaste " + name + " 🌸 Main Shree", Toast.LENGTH_LONG).show());
+                  }
+                  @JavascriptInterface public void brief(String json, boolean announce) {
+                      Reminder.saveBrief(MainActivity.this, json);
+                      if (announce) Reminder.announce(MainActivity.this);
                   }
                   @JavascriptInterface public void logout() {
                       Reminder.logout(MainActivity.this);
@@ -637,6 +641,20 @@ jobs:
            if(p.error||!p.data||['admin','member','student'].indexOf(p.data.role)<0)return;
            setLoginRole(p.data.role);await openPortal(p.data.role,p.data);tick();
           }catch(e){console.warn(e)}}
+          function txt(e){return e?e.textContent.replace(/\s+/g,' ').trim():''}
+          function collect(){
+           var out={carry:[],exams:[],rank:'',tip:'',points:''};
+           var me=document.querySelector('#rkMember .rk-me')||document.querySelector('#memberPortal .rk-me');
+           if(me){out.rank=txt(me.querySelector('.rk-big'));out.tip=txt(me.querySelector('.rk-mid p'));out.points=txt(me.querySelector('.rk-score small'))}
+           Array.prototype.forEach.call(document.querySelectorAll('h3'),function(h){
+            if(txt(h)!=='Carry Forward Targets')return;
+            Array.prototype.forEach.call(h.parentNode.querySelectorAll('article'),function(a){out.carry.push(txt(a.querySelector('b'))+' ('+txt(a.querySelector('p')).split('·').pop().trim()+')')})});
+           ['cbseCountdownCard','schoolCountdownCard','rl33CountdownCard'].forEach(function(i){
+            var c=document.getElementById(i);if(!c)return;
+            var d=txt(c.querySelector('.rl-countdown-next')).split('·')[0].trim(),ms=Date.parse(d.replace('Sept','Sep')+' 12:00');
+            if(ms)out.exams.push({name:txt(c.querySelector('h3')),at:ms})});
+           return out}
+          var told=false,tries=0;
           async function tick(){try{
            var on=function(i){var e=document.getElementById(i);return e&&!e.classList.contains('hidden')};
            if(on('adminApp')){seen=true;RL33App.state('admin','Captain');greet('admin','Captain');return}
@@ -652,6 +670,11 @@ jobs:
            var m=((typeof D!=='undefined'&&D.members)||[]).find(function(x){return String(x.id)===id});
            var mn=m?String(m.full_name).replace('Queen','').trim().split(' ')[0]:'';
           RL33App.state('member',mn);if(mn)greet('member',mn);
+          var tg=await sb.from('member_targets').select('title,execution_status').eq('member_id',id).eq('target_date',day);
+          var info=collect();
+          info.targets=tg.error?null:(tg.data||[]).map(function(x){return {t:x.title,done:x.execution_status==='Completed'}});
+          tries++;var say=!told&&mn&&(info.rank||tries>=4);if(say)told=true;
+          RL33App.brief(JSON.stringify(info),!!say);
            var r=await sb.from('member_daily_reports').select('id').eq('member_id',id).eq('report_date',day);
            if(!r.error)RL33App.report(r.data.length>0);
            var q=await sb.from('member_study_sessions').select('id,status,planned_minutes,started_at,paused_seconds,pause_started_at').eq('member_id',id).eq('session_date',day);
@@ -662,7 +685,7 @@ jobs:
             var left=(x.planned_minutes||0)*60-((end-Date.parse(x.started_at))/1000-(x.paused_seconds||0));
             RL33App.session(String(x.id),x.status,Math.max(0,Math.round(left)||0))});
           }catch(e){console.warn(e)}}
-          setInterval(tick,4000);restore();tick()})();
+          setInterval(tick,10000);setTimeout(tick,4000);restore();tick()})();
           EOF
 
           cat > app/src/main/java/com/rl33/official/Reminder.java <<'EOF'
@@ -789,7 +812,75 @@ jobs:
                       : "Main Shree. Aaj ke targets poore karke report dena mat bhoolna.";
                   post(c, 8, title, text, false);
               }
-              static void logout(Context c) {
+              // ---------- login wale member ka data ----------
+          static void saveBrief(Context c, String json) {
+              prefs(c).edit().putString("brief", json).putString("briefDay", today()).apply();
+              Widget.refresh(c);
+          }
+          static org.json.JSONObject brief(Context c) {
+              try { return new org.json.JSONObject(prefs(c).getString("brief", "{}")); }
+              catch (org.json.JSONException e) { return new org.json.JSONObject(); }
+          }
+          static int[] targetCount(Context c) {
+              org.json.JSONArray a = brief(c).optJSONArray("targets");
+              if (a == null || !today().equals(prefs(c).getString("briefDay", ""))) return null;
+              int left = 0;
+              for (int i = 0; i < a.length(); i++) if (!a.optJSONObject(i).optBoolean("done")) left++;
+              return new int[]{a.length(), left};
+          }
+          static String targets(Context c) {
+              int[] n = targetCount(c);
+              if (n == null) return "Aaj ke targets dekhne ke liye app kholein";
+              if (n[0] == 0) return "Aaj abhi koi target assign nahi hua";
+              if (n[1] == 0) return "Aaj ke saare " + n[0] + " target poore! 🎉";
+              StringBuilder b = new StringBuilder(n[0] + " target hain, " + n[1] + " baaki");
+              org.json.JSONArray a = brief(c).optJSONArray("targets");
+              for (int i = 0; i < a.length(); i++)
+                  b.append(a.optJSONObject(i).optBoolean("done") ? "\n✅ " : "\n▫️ ").append(a.optJSONObject(i).optString("t"));
+              return b.toString();
+          }
+          static String carry(Context c) {
+              org.json.JSONArray a = brief(c).optJSONArray("carry");
+              if (a == null || a.length() == 0) return "";
+              StringBuilder b = new StringBuilder(a.length() + " purane target baaki");
+              for (int i = 0; i < Math.min(4, a.length()); i++) b.append("\n🔁 ").append(a.optString(i));
+              if (a.length() > 4) b.append("\naur ").append(a.length() - 4).append(" baaki");
+              return b.toString();
+          }
+          static String rank(Context c) {
+              org.json.JSONObject j = brief(c);
+              String r = j.optString("rank");
+              return r.isEmpty() ? "" : "Leaderboard rank " + r + " • " + j.optString("points") + "\n" + j.optString("tip");
+          }
+          static String dates(Context c) {
+              org.json.JSONArray a = brief(c).optJSONArray("exams");
+              if (a == null) return "";
+              Calendar t = Calendar.getInstance();
+              t.set(Calendar.HOUR_OF_DAY, 12);
+              t.set(Calendar.MINUTE, 0);
+              StringBuilder b = new StringBuilder();
+              for (int i = 0; i < a.length(); i++) {
+                  org.json.JSONObject x = a.optJSONObject(i);
+                  long days = Math.round((x.optLong("at") - t.getTimeInMillis()) / 86400000.0);
+                  if (days < 0) continue;
+                  if (b.length() > 0) b.append('\n');
+                  b.append("📅 ").append(x.optString("name")).append(": ")
+                      .append(days == 0 ? "aaj hai!" : days + " din baaki")
+                      .append(" (").append(new SimpleDateFormat("d MMM", Locale.US).format(new Date(x.optLong("at")))).append(")");
+              }
+              return b.toString();
+          }
+          static String join(String... parts) {
+              StringBuilder b = new StringBuilder();
+              for (String p : parts) if (!p.isEmpty()) b.append(b.length() > 0 ? "\n\n" : "").append(p);
+              return b.toString();
+          }
+          static void announce(Context c) {
+              String name = prefs(c).getString("name", "");
+              post(c, 8, "Namaste " + name + " 🌸 Aaj ka haal", join("🎯 " + targets(c), carry(c),
+                  rank(c).isEmpty() ? "" : "🏆 " + rank(c), dates(c)), false);
+          }
+          static void logout(Context c) {
                   endFocus(c);
                   cancel(c, 200);
                   cancel(c, 202);
@@ -797,7 +888,7 @@ jobs:
                   nm.cancel(1);
                   nm.cancel(4);
                   nm.cancel(8);
-                  prefs(c).edit().putString("role", "").putString("name", "").remove("report").apply();
+                  prefs(c).edit().putString("role", "").putString("name", "").remove("brief").remove("report").apply();
                   Widget.refresh(c);
               }
 
@@ -944,8 +1035,16 @@ jobs:
                           if (k == 7) post(c, 1, "Reports check karo 📝", "Aaj ki reports approve karna baaki ho sakta hai.", false);
                       } else if (role.equals("student") ? k < 7 : (k < 7 || !reported(c))) {
                           String exam = k == 0 ? exam(c) : "";
+                      String more = "";
+                      if (role.equals("member")) {
+                          if (k == 0) more = join("🎯 " + targets(c), dates(c));
+                          else if (k == 1) more = rank(c).isEmpty() ? "" : "🏆 " + rank(c);
+                          else if (k == 2 || k == 3) more = "🎯 " + targets(c);
+                          else if (k == 4 || k == 5) more = join("🎯 " + targets(c), carry(c));
+                          else if (k >= 7) { int[] n = targetCount(c); if (n != null && n[1] > 0) more = n[1] + " target bhi baaki hain."; }
+                      }
                           post(c, 1, TEXT[k][0], (name.isEmpty() ? "" : "Hi " + name + "! ") + TEXT[k][1]
-                              + (exam.isEmpty() ? "" : "\n" + exam), false);
+                              + (exam.isEmpty() ? "" : "\n" + exam) + (more.isEmpty() ? "" : "\n\n" + more), false);
                       }
                   }
                   if (k == 0 && role.equals("member") && Calendar.getInstance().get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY)
@@ -975,7 +1074,10 @@ jobs:
                   RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
                   v.setTextViewText(R.id.screen, Reminder.allowed(c)
                       ? "📱 Screen time: " + Reminder.hm(Reminder.todayMinutes(c)) : "📱 Screen time: permission dein");
-                  v.setTextViewText(R.id.message, Reminder.exam(c).isEmpty() ? Reminder.message() : Reminder.exam(c));
+                  int[] n = Reminder.targetCount(c);
+                  String rank = Reminder.brief(c).optString("rank");
+                  String line = (rank.isEmpty() ? "" : "🏆 " + rank + "  ") + (n == null ? "" : "🎯 " + n[1] + " target baaki");
+                  v.setTextViewText(R.id.message, !line.isEmpty() ? line : Reminder.exam(c).isEmpty() ? Reminder.message() : Reminder.exam(c));
                   v.setTextViewText(R.id.button, Reminder.role(c).equals("admin") ? "Reports check karo"
                       : Reminder.role(c).equals("student") ? "RL-33 kholo" : Reminder.reported(c) ? "Report ho gayi ✅" : "Report submit karo 📝");
                   PendingIntent open = PendingIntent.getActivity(c, 9, new Intent(c, MainActivity.class).putExtra("go", "report")
@@ -1056,6 +1158,13 @@ jobs:
                       text(s, done ? "✅ Aaj ki report ho gayi" : "📝 Aaj ki report baaki hai", 16, done ? 0xFF1E7A46 : WINE, true);
                   }
 
+                  if (role.equals("member")) {
+                      info("AAJ KE TARGETS", Reminder.targets(this));
+                      info("CARRY FORWARD", Reminder.carry(this));
+                      info("LEADERBOARD", Reminder.rank(this));
+                      info("DATE SHEET", Reminder.dates(this));
+                  }
+
                   section("FOCUS MODE");
                   LinearLayout f = card();
                   if (Reminder.focusing(this)) {
@@ -1112,6 +1221,11 @@ jobs:
                       () -> startActivity(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)));
               }
 
+              private void info(String title, String body) {
+                  if (body.isEmpty()) return;
+                  section(title);
+                  text(card(), body, 15, INK, false);
+              }
               private void header() {
                   LinearLayout h = new LinearLayout(this);
                   h.setOrientation(LinearLayout.VERTICAL);
