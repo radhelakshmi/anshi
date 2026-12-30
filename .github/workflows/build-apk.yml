@@ -83,7 +83,8 @@ jobs:
                   android:roundIcon="@mipmap/ic_launcher"
                   android:theme="@style/RL33Theme"
                   android:usesCleartextTraffic="false"
-                  android:hardwareAccelerated="true">
+                  android:hardwareAccelerated="true"
+                  android:resizeableActivity="true">
                   <activity
                       android:name=".MainActivity"
                       android:exported="true"
@@ -174,6 +175,7 @@ jobs:
               private View lockCover;
               private boolean unlocked, asking;
               private long left;
+              private boolean stopped;
 
               public class Bridge {
                   @JavascriptInterface public void state(String role, String name) {
@@ -186,6 +188,9 @@ jobs:
                   @JavascriptInterface public void brief(String json, boolean announce) {
                       Reminder.saveBrief(MainActivity.this, json);
                       if (announce) Reminder.announce(MainActivity.this);
+                  }
+                  @JavascriptInterface public void hub() {
+                      runOnUiThread(() -> menu());
                   }
                   @JavascriptInterface public void logout() {
                       Reminder.logout(MainActivity.this);
@@ -228,12 +233,15 @@ jobs:
 
               @Override protected void onResume() {
                   super.onResume();
-                  if (unlocked && System.currentTimeMillis() - left < 60000) return;
+                  boolean away = stopped;
+                  stopped = false;
+                  if (unlocked && (!away || System.currentTimeMillis() - left < 60000)) return;
                   unlocked = false;
                   lock();
               }
               @Override protected void onStop() {
                   super.onStop();
+                  stopped = true;
                   if (unlocked) left = System.currentTimeMillis();
               }
               private void menu() {
@@ -503,7 +511,7 @@ jobs:
                   gear.setAlpha(0.85f);
                   gear.setOnClickListener(v -> menu());
                   FrameLayout.LayoutParams gp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START);
-                  gp.setMargins(dp(8), 0, 0, dp(12));
+                  gp.setMargins(dp(8), 0, 0, dp(92));
                   root.addView(gear, gp);
                   lockCover = new View(this);
                   lockCover.setBackgroundColor(Color.rgb(74, 16, 40));
@@ -591,6 +599,11 @@ jobs:
                   if (offlinePanel != null && offlinePanel.getVisibility() == View.VISIBLE) {
                       offlinePanel.setVisibility(View.GONE);
                       loadHome();
+                  } else if (webView != null) {
+                      webView.evaluateJavascript("!!(window.rlBack&&rlBack())", handled -> {
+                          if ("true".equals(handled)) return;
+                          if (webView.canGoBack()) webView.goBack(); else finish();
+                      });
                   } else if (webView != null && webView.canGoBack()) {
                       webView.goBack();
                   } else {
@@ -686,6 +699,68 @@ jobs:
             RL33App.session(String(x.id),x.status,Math.max(0,Math.round(left)||0))});
           }catch(e){console.warn(e)}}
           setInterval(tick,10000);setTimeout(tick,4000);restore();tick()})();
+          (function(){if(window.rlTabs)return;window.rlTabs=1;
+          var P={
+           home:'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10', target:'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8',
+           cup:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v4M8 21h8M10 17h4v4h-4z', cal:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',
+           grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', people:'M9 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8M2 21c0-4 3-7 7-7s7 3 7 7M17 5a3 3 0 0 1 0 6M18 14c3 1 4 4 4 7',
+           check:'M4 4h16v16H4zM8 12l3 3 5-6', chart:'M4 20V10M10 20V4M16 20v-7M22 20H2'};
+          function icon(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+P[n]+'"/></svg>'}
+          var MEMBER=[['home','Home','home',['home','command','events']],['targets','Targets','target',['dailyreports']],['rank','Rank','cup',['ranking']],['exams','Exams','cal',['examination']],['more','More','grid',[]]];
+          var MORE=[['personal','👤','My Profile'],['mission','🚀','Mission Centre'],['reportcard','📊','Progress Report'],['upsc','🏛️','Study Desk'],['events','📣','Events & Notices'],['contact','📞','Contact RL-33']];
+          var ADMIN=[['home','Home','home'],['members','Members','people'],['reviews','Reviews','check'],['memberreports','Reports','chart'],['menu','Menu','grid']];
+          var tab='home',sub='',mode='';
+          var css=document.createElement('style');
+          css.textContent='@media screen{body.rl-m #memberPortal .member-branch:not(.rl-on){display:none!important}body.rl-m .rl-quick-dock{display:none!important}body.rl-m #rlMore.rl-on{display:grid!important}}'
+          +'#rlMore{display:none;grid-template-columns:1fr 1fr;gap:14px;padding:18px 4px}'
+          +'#rlMore button{border:1px solid #e3cfa8;border-radius:22px;background:linear-gradient(145deg,#fff,#fbf4ea);color:#4a1028;padding:24px 12px;font:700 15px system-ui,sans-serif;box-shadow:0 6px 18px #4a102814}'
+          +'#rlMore button span{display:block;font-size:30px;margin-bottom:10px}#rlMore button.wide{grid-column:1/-1;background:linear-gradient(135deg,#4a1028,#7a1f45);color:#fff}'
+          +'#rlBar{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:none;justify-content:space-around;background:linear-gradient(135deg,#3b0c20,#5b1a3a);border-top:2px solid #c89a55;border-radius:22px 22px 0 0;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px #0003}'
+          +'#rlBar button{flex:1;background:none;border:0;color:#d9bfc9;font:700 11px system-ui,sans-serif;padding:2px 0;margin:0;box-shadow:none;min-height:0}'
+          +'#rlBar svg{display:block;width:24px;height:24px;margin:0 auto 3px;padding:4px 14px;box-sizing:content-box;border-radius:99px}'
+          +'#rlBar button.on{color:#f2d9a6}#rlBar button.on svg{background:#c89a5533}'
+          +'body.rl-bar{padding-bottom:84px!important}@media print{#rlBar,#rlMore{display:none!important}}';
+          document.head.appendChild(css);
+          var bar=document.createElement('nav');bar.id='rlBar';document.body.appendChild(bar);
+          var more=document.createElement('div');more.id='rlMore';
+          function btn(html,fn,cls){var b=document.createElement('button');b.type='button';b.innerHTML=html;b.onclick=fn;if(cls)b.className=cls;return b}
+          MORE.forEach(function(m){more.appendChild(btn('<span>'+m[1]+'</span>'+m[2],function(){sub=m[0];show()}))});
+          more.appendChild(btn('✨ Shree Dashboard &amp; Settings',function(){RL33App.hub()},'wide'));
+          function show(){
+           var ids=tab==='more'?(sub?[sub]:[]):MEMBER.filter(function(t){return t[0]===tab})[0][3];
+           Array.prototype.forEach.call(document.querySelectorAll('#memberPortal .member-branch'),function(s){
+            s.classList.toggle('rl-on',ids.indexOf(s.id.replace('member-','').replace('-branch',''))>=0)});
+           more.classList.toggle('rl-on',tab==='more'&&!sub);
+           mark();window.dispatchEvent(new Event('resize'));window.scrollTo(0,0)}
+          function mark(){Array.prototype.forEach.call(bar.children,function(b){b.classList.toggle('on',b.dataset.k===tab)})}
+          function build(m){
+           bar.innerHTML='';tab='home';sub='';
+           (m==='member'?MEMBER:ADMIN).forEach(function(t){
+            var b=btn(icon(t[2])+t[1],function(){
+             if(mode==='member'){tab=t[0];sub='';show();return}
+             if(t[0]==='menu'){var d=document.querySelector('#adminApp .drawer-toggle');if(d)d.click();return}
+             tab=t[0];var n=document.querySelector('#adminApp [data-page="'+t[0]+'"]');if(n)n.click();else showPage(t[0]);mark();window.scrollTo(0,0)});
+            b.dataset.k=t[0];bar.appendChild(b)});
+           if(m==='member'){var w=document.querySelector('#memberPortal .portal-wrap');w.appendChild(more);show()}else mark()}
+          function on(i){var e=document.getElementById(i);return !!e&&!e.classList.contains('hidden')}
+          function sync(){
+           var m=on('memberPortal')&&document.querySelector('.member-branch')?'member':on('adminApp')?'admin':'';
+           if(m!==mode){mode=m;if(m)build(m)}
+           bar.style.display=m?'flex':'none';
+           document.body.classList.toggle('rl-bar',!!m);document.body.classList.toggle('rl-m',m==='member')}
+          function tabFor(el){
+           var s=el&&el.closest&&el.closest('#memberPortal .member-branch');if(mode!=='member'||!s||s.classList.contains('rl-on'))return;
+           var k=s.id.replace('member-','').replace('-branch','');
+           var t=MEMBER.filter(function(x){return x[3].indexOf(k)>=0})[0];
+           if(t){tab=t[0];sub=''}else{tab='more';sub=k}show()}
+          var into=Element.prototype.scrollIntoView;
+          Element.prototype.scrollIntoView=function(a){tabFor(this);return into.call(this,a)};
+          document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');
+           if(a&&a.getAttribute('href').length>1){var el=document.getElementById(a.getAttribute('href').slice(1));if(el){tabFor(el);setTimeout(function(){into.call(el)},60)}}},true);
+          window.rlBack=function(){
+           if(mode!=='member'||(tab==='home'&&!sub))return false;
+           if(sub)sub='';else tab='home';show();return true};
+          setInterval(sync,500);sync()})();
           EOF
 
           cat > app/src/main/java/com/rl33/official/Reminder.java <<'EOF'
