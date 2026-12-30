@@ -44,15 +44,50 @@ ${M}>.member-detail-item b{display:block;margin-top:6px;font:700 17px/1.45 Manro
 ${M}>.member-detail-item small::before{content:var(--i);display:grid;place-items:center;width:38px;height:38px;margin-bottom:10px;border-radius:12px;background:rgba(255,255,255,.18);font-size:20px;letter-spacing:0;-webkit-text-fill-color:initial}
 ${M}>.member-detail-item:is(:nth-child(9),:nth-child(10),:nth-child(11)){grid-column:1/-1!important;border:2px solid #e8c271!important}
 `+['🪪','🏛️','🎖️','📅','🎯','🗓️','✨','🙏','🌠','💖','🤝'].map((ic,i)=>`${M}>:nth-child(${i+1}){--i:'${ic}';--a:${HUE[i%HUE.length]}}`).join('');
+const Z='html body .aw35:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h)';
+css.textContent+=`
+${Z} .g>div.c{text-align:center;border:1px solid #e3c98f!important;border-top:4px solid #6b1f42!important;border-radius:18px;background:linear-gradient(180deg,#fff,#fff8ea)!important;box-shadow:0 8px 18px #4a153318}
+${Z} .g>div.c.sp{border:2px solid #d4a017!important;background:linear-gradient(145deg,#fff1b8,#fffaf0 55%,#ffe59a)!important;box-shadow:0 0 0 3px #6b1f42,0 8px 20px #d4a01755}
+${Z} .g{gap:14px;padding:3px}
+${Z} .split{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:8px}
+${Z} .split span{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:800;background:#f7edf1!important;color:#4a1533!important;-webkit-text-fill-color:#4a1533!important}
+${Z} .split span.s{background:#6b1f42!important;color:#ffe39a!important;-webkit-text-fill-color:#ffe39a!important}
+${Z} .g>div.c :is(span:not(.s),b,small){color:#3d0f2b!important;-webkit-text-fill-color:#3d0f2b!important}
+${Z}#spDash{background:#fffaf5!important;border:2px solid #d4a017}
+${Z}#spDash :is(h3,p){color:#4a1533!important;-webkit-text-fill-color:#4a1533!important}`;
 document.head.appendChild(css);
 
-async function awards(id){
- const r=await sb.rpc('rl33_sync_awards',{p_member_id:String(id)});
- if(r.error)throw r.error;
- return (r.data||[]).filter(x=>+x.times>0).sort((a,b)=>b.times-a.times);
+/* special awards: sirf lock ho chuke winners */
+const SP={chaturdarsh:['👑','Lakshmi Chaturdarsh'],netritva:['🌟','Pranshi Netritva'],masik:['🏵️','Pri-Anshi Monthly']};
+let spc,spAt=0;
+function special(){
+ if(!spc||Date.now()-spAt>60000){spAt=Date.now();spc=sb.rpc('rl33_annual_awards').then(r=>{if(r.error)console.warn('Special awards:',r.error.message);return(r.data||[]).filter(x=>x.locked)})}
+ return spc;
 }
-const total=a=>a.reduce((s,x)=>s+Number(x.times),0);
-const cards=a=>a.map((x,i)=>`<div class="c" style="background:linear-gradient(145deg,${HUE[i%HUE.length]},#2a0f26)"><span>${AW[x.k]||'🏅'} ${h(x.k)}</span><b>× ${h(x.times)}</b><small>Last: ${nice(x.last_on)}</small></div>`).join('');
+async function specials(id){
+ const rows=(await special()).filter(x=>String(x.member_id)===String(id));
+ return Object.keys(SP).map(k=>{const l=rows.filter(x=>x.award===k).map(x=>x.period).sort();
+  return{k:SP[k][1],times:l.length,sp:1,when:l.length?(k==='masik'?new Date(l.at(-1)+'T00:00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'}):l.at(-1).slice(0,4)):''}}).filter(x=>x.times);
+}
+async function awards(id){
+ const[r,sp]=await Promise.all([sb.rpc('rl33_sync_awards',{p_member_id:String(id)}),specials(id)]);
+ if(r.error)throw r.error;
+ return[...sp,...(r.data||[]).filter(x=>+x.times>0&&!sp.some(y=>y.k===x.k)).sort((a,b)=>b.times-a.times)];
+}
+const total=a=>a.reduce((s,x)=>s+Number(x.times),0),spTotal=a=>total(a.filter(x=>x.sp));
+const cards=a=>a.map((x,i)=>`<div class="c${x.sp?' sp':''}" style="background:linear-gradient(145deg,${HUE[i%HUE.length]},#2a0f26)"><span>${AW[x.k]||(x.sp?'🏵️':'🏅')} ${h(x.k)}</span><b>× ${h(x.times)}</b><small>${x.sp?'⭐ Special · '+h(x.when):'Last: '+nice(x.last_on)}</small></div>`).join('');
+const split=a=>`<div class="split"><span class="s">⭐ Special ${spTotal(a)}</span><span>🏅 Regular ${total(a)-spTotal(a)}</span></div>`;
+
+/* member dashboard me sabse upar special awards */
+setInterval(async()=>{
+ const host=$('paDash');if(!host||typeof currentMember==='undefined'||!currentMember)return;
+ const a=await specials(currentMember),key=currentMember+JSON.stringify(a),old=$('spDash');
+ if(old&&old.dataset.k===key&&host.firstChild===old)return;
+ old?.remove();
+ const box=document.createElement('section');box.id='spDash';box.className='aw35';box.dataset.k=key;
+ box.innerHTML=`<h3>⭐ Special Awards · ${total(a)}</h3>${a.length?`<div class="g">${cards(a)}</div>`:'<p>No special award yet. Keep going!</p>'}`;
+ host.prepend(box);
+},3000);
 
 /* report: dossier banne par awards section jodo */
 function watchReport(paperId){
@@ -63,7 +98,7 @@ function watchReport(paperId){
   const box=document.createElement('section');box.className='aw35';box.innerHTML='<h3>🏆 Awards &amp; Honours</h3><p>Loading…</p>';
   host.appendChild(box);
   try{const a=await awards(id);
-   box.innerHTML=`<h3>🏆 Awards &amp; Honours</h3>${honour(id)}<p>Since June 2026: <b>${total(a)}</b> awards · ${a.length} types</p>${a.length?`<div class="g">${cards(a)}</div>`:'<p>No awards recorded yet.</p>'}`;
+   box.innerHTML=`<h3>🏆 Awards &amp; Honours</h3>${honour(id)}<p>Since June 2026: <b>${total(a)}</b> awards · ${a.length} types</p>${split(a)}${a.length?`<div class="g">${cards(a)}</div>`:'<p>No awards recorded yet.</p>'}`;
   }catch(e){console.warn('Report awards:',e);box.innerHTML='<h3>🏆 Awards &amp; Honours</h3><p>Awards could not be opened.</p>'}
  };
  new MutationObserver(add).observe(host,{childList:true});add();
@@ -85,7 +120,7 @@ async function board(){
   const open=[...box.querySelectorAll('details[open]')].map(d=>d.dataset.id);
   const sum=rows.reduce((s,r)=>s+total(r.a||[]),0),top=rows.find(r=>r.a&&total(r.a)>0);
   box.innerHTML=`<h3>🏆 Team Awards Board</h3><p>Total team awards: <b>${sum}</b>${top?` · Leading: <b>${h(top.m.full_name)}</b>`:''}</p>
-  <div class="g">${rows.map((r,i)=>`<div class="c" role="button" tabindex="0" data-rep="${h(r.m.id)}" style="background:linear-gradient(145deg,${HUE[i%HUE.length]},#2a0f26)">${PH[r.m.id]?`<img class="awph" src="${h(PH[r.m.id])}" alt="">`:''}<span>${r.a&&total(r.a)?['🥇','🥈','🥉'][i]||'🏅':'▫️'} ${h(r.m.full_name||r.m.id)}</span><b>${r.a?total(r.a):'—'}</b><small>${r.a?(r.a.length?'awards':'No awards yet'):'Could not load'}</small></div>`).join('')}</div>
+  <div class="g">${rows.map((r,i)=>`<div class="c" role="button" tabindex="0" data-rep="${h(r.m.id)}" style="background:linear-gradient(145deg,${HUE[i%HUE.length]},#2a0f26)">${PH[r.m.id]?`<img class="awph" src="${h(PH[r.m.id])}" alt="">`:''}<span>${r.a&&total(r.a)?['🥇','🥈','🥉'][i]||'🏅':'▫️'} ${h(r.m.full_name||r.m.id)}</span><b>${r.a?total(r.a):'—'}</b><small>${r.a?(r.a.length?'total awards':'No awards yet'):'Could not load'}</small>${r.a?split(r.a):''}</div>`).join('')}</div>
   ${rows.filter(r=>r.a?.length).map(r=>`<details data-id="${h(r.m.id)}" style="margin-top:10px" ${open.includes(String(r.m.id))?'open':''}><summary style="cursor:pointer;color:#fff">${h(r.m.full_name)} – view awards</summary><div class="g">${cards(r.a)}</div></details>`).join('')}`;
   last=Date.now();
  }finally{busy=false}
