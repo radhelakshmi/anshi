@@ -84,6 +84,10 @@ function render(box){
  const rows=box.rows,meId=box.dataset.me,t=state.tab;
  const pick=l=>state.cls?l.filter(x=>x.cls===state.cls):l;
  const list=pick(scored(rows,t)),prev=pick(scored(rows,'p_'+t));
+ /* RL Points: score x din / 10. Sabke liye din barabar, isliye order score jaisa hi */
+ const PD=Math.max(1,...list.map(x=>+x.days||1)),pts=x=>Math.round(x.score*PD/10);
+ const gap=i=>{const me=pts(list[i]);if(i===0){if(list.length<2)return'👑 You are on top';const d=(me-pts(list[1]));return+d?`👑 Leading by ${d} point${d==1?'':'s'}`:'🤝 Tied at the top'}
+  const up=list[i-1],d=(pts(up)-me);return+d?`⬆️ ${d} point${d==1?'':'s'} behind ${h(up.name)}. Earn more than that to move ahead!`:`🤝 Level with ${h(up.name)}. One good report can move you ahead!`};
  const move=(x,i)=>{const j=prev.findIndex(p=>p.member_id===x.member_id);if(j<0||!prev[j].score)return'<span class="rk-mv">–</span>';const d=j-i;return d>0?`<span class="rk-mv rk-up">▲ ${d}</span>`:d<0?`<span class="rk-mv rk-down">▼ ${-d}</span>`:'<span class="rk-mv">●</span>'};
  const meI=list.findIndex(x=>x.member_id===meId),me=list[meI];
  let mine='';
@@ -91,11 +95,11 @@ function render(box){
   const up=list[meI-1];let tip='You are in the lead. Keep it up!';
   if(up){const gap=up.score-me.score,w=me.parts[0][2],need=gap/w*me.goal,room=me.goal-me.got;
    tip=need<=room?`Study about ${hm(need+1)} more to move ahead of ${h(up.name)}.`:`${h(up.name)} is ${gap.toFixed(1)} points ahead. Focus on study, targets and tests.`}
-  mine=`<div class="rk-me"><div class="rk-big">#${meI+1}</div><div class="rk-mid"><small>YOUR RANK</small><b>${h(me.name)}</b><p>${tip}</p></div><div class="rk-score"><b>${me.score.toFixed(1)}</b><small>/100</small>${move(me,meI)}</div></div>`;
+  mine=`<div class="rk-me"><div class="rk-big">#${meI+1}</div><div class="rk-mid"><small>YOUR RANK</small><b>${h(me.name)}</b><p>${tip}</p></div><div class="rk-score"><b>${me.score.toFixed(1)}</b><small>/100</small><small class="rk-p10">${pts(me)} Points</small>${move(me,meI)}</div></div>`;
  }
- const pod=list.length>=3?`<div class="rk-pod">${[1,0,2].map(i=>{const x=list[i];return`<div role="button" tabindex="0" data-rep="${h(x.member_id)}" class="rk-p p${i+1}${x.member_id===meId?' mine':''}${isCD(x.member_id)?' cd':''}"><div class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</div><b>${h(x.name)}${fire(x.member_id)}</b>${badge(x.member_id)}<strong>${x.score.toFixed(1)}</strong><span class="rk-medal">${['🥇','🥈','🥉'][i]}</span></div>`}).join('')}</div>`:'';
+ const pod=list.length>=3?`<div class="rk-pod">${[1,0,2].map(i=>{const x=list[i];return`<div role="button" tabindex="0" data-rep="${h(x.member_id)}" class="rk-p p${i+1}${x.member_id===meId?' mine':''}${isCD(x.member_id)?' cd':''}"><div class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</div><b>${h(x.name)}${fire(x.member_id)}</b>${badge(x.member_id)}<strong>${x.score.toFixed(1)}</strong><small>/100</small><small class="rk-p10">${pts(x)} Points</small><span class="rk-medal">${['🥇','🥈','🥉'][i]}</span></div>`}).join('')}</div>`:'';
  const awards=id=>(box.awards||[]).filter(a=>a.member_id===id&&a.period===t).map(a=>`<span>${ICON[a.award]||'🏅'} ${h(a.award)} <b>×${h(a.times)}</b></span>`).join('');
- const item=(x,i)=>`<details class="rk-row${i<3?' top'+(i+1):''}${x.member_id===meId?' mine':''}${isCD(x.member_id)?' cd':''}" data-id="${h(x.member_id)}"${state.open===x.member_id?' open':''}><summary><span class="rk-no">${i+1}</span><span class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</span><span class="rk-name"><b>${h(x.name)}${(HON().member[x.member_id]||[]).some(a=>a.startsWith('👑'))&&!isCD(x.member_id)?' 👑':''}${fire(x.member_id)} ${badge(x.member_id)}</b><small>${x.cls} · ${hm(x.study)}</small><i><em style="width:${x.score}%"></em></i></span><span class="rk-pts"><b>${x.score.toFixed(1)}</b>${move(x,i)}</span></summary>
+ const item=(x,i)=>`<details class="rk-row${i<3?' top'+(i+1):''}${x.member_id===meId?' mine':''}${isCD(x.member_id)?' cd':''}" data-id="${h(x.member_id)}"${state.open===x.member_id?' open':''}><summary><span class="rk-no">${i+1}</span><span class="rk-av">${avatar(x.name,PHOTO[x.member_id])}</span><span class="rk-name"><b>${h(x.name)}${(HON().member[x.member_id]||[]).some(a=>a.startsWith('👑'))&&!isCD(x.member_id)?' 👑':''}${fire(x.member_id)} ${badge(x.member_id)}</b><small>${x.cls} · ${hm(x.study)}</small><small class="rk-gap">${gap(i)}</small><i><em style="width:${x.score}%"></em></i></span><span class="rk-pts"><b>${x.score.toFixed(1)}</b><small>/100</small><small class="rk-p10">${pts(x)} Points</small>${move(x,i)}</span></summary>
   <div class="rk-det">${[['📚 Study',hm(x.study)],['🎯 Targets',`${x.done}/${x.slots}`],['📝 Test avg',x.test_pct==null?'-':Math.round(x.test_pct)+'%'],['📱 Screen / day',x.screen==null?'-':hm(x.screen)],['🏅 Awards',x.awards]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
   <div class="rk-aw">${awards(x.member_id)}</div>
   ${(HON().member[x.member_id]||[]).length?`<div class="rk-hon">${HON().member[x.member_id].map(a=>`<span>${h(a)}</span>`).join('')}</div>`:''}
@@ -259,6 +263,9 @@ const Q='html body .rk:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):n
 css.textContent+=`${Q} :is(details.rk-row.cd,div.rk-p.cd){border:3px solid #d4a017!important;box-shadow:0 0 0 3px #6b1f42,0 8px 22px #d4a01766!important;background:linear-gradient(120deg,#fff1b8,#fffaf0 55%,#ffe59a)!important}
 ${Q} details.rk-row.cd{margin:10px 3px}
 ${Q} span.rk-cd{display:inline-block;padding:3px 9px;border-radius:20px;background:#6b1f42!important;border:1px solid #d4a017;font-size:11px;font-weight:800;white-space:nowrap;color:#ffe39a!important;-webkit-text-fill-color:#ffe39a!important}`;
+css.textContent+=`${Q} small.rk-gap{display:block;font-size:11px;font-weight:700;line-height:1.35;margin:2px 0 4px;color:#8a2a52!important;-webkit-text-fill-color:#8a2a52!important}
+.rk-pts small,.rk-p>small{display:block;font-size:10px;white-space:nowrap}
+${Q} small.rk-p10{display:block;font-size:13px;font-weight:800;color:#6b1f42!important;-webkit-text-fill-color:#6b1f42!important}`;
 document.head.appendChild(css);
 
 let busy=false;const last={};
