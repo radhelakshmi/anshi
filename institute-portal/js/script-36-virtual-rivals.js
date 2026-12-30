@@ -8,6 +8,15 @@ const ICON={Sankalp:'🔥','Gyan Deepak':'🪔','Smriti Veer':'🧠','Vani Veer'
 const HON=()=>window.RL33_HONOURS||{member:{},chaturdarsh:[],academic:[]};
 const state={tab:'week',cls:'',open:null,hon:'ch'};
 
+function range(t){
+ const n=new Date(Date.now()+19800000),f=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+ if(t==='today')return n.toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'})+', '+f(n);
+ const d=new Date(n);
+ if(t==='week')d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
+ else if(t==='month')d.setUTCDate(1);
+ else d.setTime(Date.UTC(2026,5,1));
+ return f(d)+' – '+f(n);
+}
 function scored(rows,period){
  const list=rows.filter(r=>r.period===period),maxAw=Math.max(1,...list.map(r=>+r.awards)),today=period.endsWith('today');
  return list.map(r=>{
@@ -34,7 +43,7 @@ function honours(rows){
  const H=HON();
  const ch=H.chaturdarsh.slice().reverse().map(([y,s])=>`<h4>${h(y)}</h4><div class="rl-grid">${s.split(' · ').map(v=>{const[n,x]=v.replace(')','').split(' (');return hcard(rows,n,x?'👑 '+x:'👑 Lakshmi Chaturdarsh')}).join('')}</div>`).join('');
  const ac=H.academic.map(([n,p],i,a)=>hcard(rows,n,'Rank '+(a.findIndex(z=>z[1]===p)+1)+' · View report',p+'%')).join('');
- return`<div class="rk-roll"><div class="rl-sw">${[['ch','👑 Lakshmi Chaturdarsh'],['ac','🎓 Academic report']].map(([k,n])=>`<div role="button" tabindex="0" data-hon="${k}" class="${state.hon===k?'on':''}">${n}</div>`).join('')}</div>${state.hon==='ch'?ch:`<h4>Academic Excellence 2025–26</h4><div class="rl-grid">${ac}</div>`}</div>`;
+ return`<div class="rk-roll"><div class="rl-sw">${[['ch','👑 Lakshmi Chaturdarsh'],['ac','🎓 Academic Report'],['nt','🌟 Pranshi Netritva'],['ms','🏵️ Pri-Anshi Monthly']].map(([k,n])=>`<div role="button" tabindex="0" data-hon="${k}" class="${state.hon===k?'on':''}">${n}</div>`).join('')}</div>${state.hon==='ac'?`<h4>Academic Excellence 2025–26</h4><div class="rl-grid">${ac}</div>`:`<div class="a40" data-award="${{ch:'chaturdarsh',nt:'netritva',ms:'masik'}[state.hon]}"></div>`}</div>`;
 }
 
 /* member report (popup) */
@@ -89,8 +98,9 @@ function render(box){
   ${(HON().member[x.member_id]||[]).length?`<div class="rk-hon">${HON().member[x.member_id].map(a=>`<span>${h(a)}</span>`).join('')}</div>`:''}
   <div class="rl-go" role="button" tabindex="0" data-rep="${h(x.member_id)}">📄 View full report</div>
   <div class="rk-parts">${x.parts.map(p=>`<div><small>${p[0]}</small><i><em style="width:${p[1]*100}%"></em></i><b>${(p[1]*p[2]).toFixed(1)}/${p[2]}</b></div>`).join('')}</div></details>`;
- box.innerHTML=`<div class="rk-head"><small>✦ RL-33 · MISSION LP-2030 ✦</small><h3>🏆 RL-33 Ranking</h3><p>Hard work earns rank. Rank earns recognition.</p></div>
+ box.innerHTML=`<div class="rk-head"><h3>🏆 RL-33 Excellence Branch</h3><small>LEADERBOARD</small><p>One Mission · Nine Souls · One Legacy</p></div>
  <div class="rk-tabs">${TABS.map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===t}">${n}</button>`).join('')}</div>
+ <div class="rk-date">📅 ${range(t)}</div>
  <div class="rk-chips">${[['','All'],...[...new Map(scored(rows,t).sort((a,b)=>b.level-a.level).map(x=>[x.cls,x.cls]))]].map(([k,n])=>`<button type="button" data-cls="${k}" aria-pressed="${k===state.cls}">${n}</button>`).join('')}</div>
  ${mine}${pod}<div class="rk-list">${list.map(item).join('')||'<p>No data yet.</p>'}</div>
  ${honours(rows)}
@@ -241,6 +251,7 @@ html body #rlRep .rl-top>*{position:static!important;flex:none!important;transfo
 html body #rlRep .rl-top>.x{position:absolute!important}
 html body #rlRep .rl-top .rl-ph{width:104px!important;height:104px!important;overflow:hidden!important;margin:6px!important}
 html body #rlRep th{position:static!important;background:#5a1a3a!important;color:#fff!important;-webkit-text-fill-color:#fff!important}`;
+css.textContent+='html body .rk:not(#a):not(#b):not(#c):not(#d) div.rk-date{margin:8px 0;padding:8px;border-radius:12px;background:#fff3d6!important;text-align:center;font-weight:800;font-size:14px;color:#4a1533!important;-webkit-text-fill-color:#4a1533!important}';
 document.head.appendChild(css);
 
 let busy=false;const last={};
