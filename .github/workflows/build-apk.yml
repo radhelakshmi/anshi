@@ -178,6 +178,15 @@ jobs:
               private boolean stopped;
 
               public class Bridge {
+                  @JavascriptInterface public void alert(String title, String text) {
+                      Reminder.post(MainActivity.this, 10, title, text, false);
+                  }
+                  @JavascriptInterface public String screen() {
+                      if (!Reminder.allowed(MainActivity.this)) return "";
+                      StringBuilder b = new StringBuilder();
+                      for (int i = 0; i < 7; i++) b.append(i > 0 ? "," : "").append(Reminder.dayMinutes(MainActivity.this, i));
+                      return b.toString();
+                  }
                   @JavascriptInterface public void state(String role, String name) {
                       Reminder.prefs(MainActivity.this).edit().putString("role", role).putString("name", name).apply();
                   }
@@ -1788,6 +1797,45 @@ jobs:
           sed -i 's/pageProgress.setVisibility(progress >= 100 ? View.GONE : View.VISIBLE);/pageProgress.setVisibility(View.GONE);/; s/Version 5\.0/Version 7.0/' $J
           sed -i "s/versionName '6.0'/versionName '7.0'/" app/build.gradle
 
+      - name: Dashboard alerts and screen time
+        run: |
+          cat >> app/src/main/assets/rl.js <<'EOF'
+
+          ;(function(){if(window.rlDash)return;window.rlDash=1;
+          function who(){try{return JSON.parse(localStorage.getItem('rlWho'))}catch(e){return null}}
+          function day(n){return new Date(Date.now()-n*86400000).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'})}
+          function hm(m){return Math.floor(m/60)+'h '+(m%60)+'m'}
+          function card(id,host){var c=document.getElementById(id);if(!c&&host){c=document.createElement('div');c.id=id;c.className='card';host.prepend(c)}return c}
+          function line(c,t,tag){var d=document.createElement(tag||'p');d.textContent=t;c.appendChild(d);return d}
+          async function member(p){
+           var r=await sb.from('member_targets').select('id').eq('member_id',p.member_id);
+           if(!r.error){var k='rlSeen:'+p.member_id,had=localStorage.getItem(k),seen=JSON.parse(had||'[]'),n=r.data.filter(function(x){return seen.indexOf(x.id)<0});
+            if(had&&n.length)RL33App.alert('Naya target 🎯',n.length+' naya target mila hai');
+            localStorage.setItem(k,JSON.stringify(r.data.map(function(x){return x.id})))}
+           var c=card('rlScreen',document.querySelector('#memberPortal .portal-wrap'));if(!c)return;
+           var share='rlShare:'+p.member_id,on=localStorage.getItem(share)==='1',v=RL33App.screen(),a=v?v.split(',').map(Number):null;
+           c.textContent='';line(c,'📱 Screen time','h3');
+           line(c,a?'Aaj '+hm(a[0])+' • 7 din '+hm(a.reduce(function(x,y){return x+y},0)):'✨ menu se Usage access dein');
+           line(c,on?'Captain ko din ka total dikh raha hai. Band karein':'Captain ke saath share karein','button').onclick=async function(){
+            if(on){var d=await sb.from('rl33_screen_time').delete().eq('member_id',String(p.member_id));if(d.error)return alert('Band nahi hua, net check karein');localStorage.removeItem(share)}
+            else{if(!confirm('Captain ko sirf roz ka total screen time dikhega, app ke naam nahi. Share karein?'))return;localStorage.setItem(share,'1')}
+            member(p)};
+           if(on&&a)await sb.from('rl33_screen_time').upsert(a.map(function(m,i){return {member_id:String(p.member_id),day:day(i),minutes:m}}))}
+          async function admin(){
+           var t=day(0),q=await Promise.all([sb.from('members').select('*'),sb.from('member_daily_reports').select('member_id').eq('report_date',t),sb.from('rl33_screen_time').select('*').eq('day',t)]);
+           var c=card('rlTeam',document.getElementById('page-home'));if(!c||q[0].error||q[1].error)return;
+           c.textContent='';line(c,'🚨 Aaj ka team status','h3');
+           q[0].data.forEach(function(m){var id=String(m.id),done=q[1].data.some(function(x){return String(x.member_id)===id}),s=(q[2].data||[]).find(function(x){return x.member_id===id});
+            line(c,(done?'✅ ':'⏳ ')+(m.name||m.full_name||id)+' • report '+(done?'aa gayi':'pending')+' • 📱 '+(s?hm(s.minutes):'share nahi'))})}
+          var busy=false;
+          async function run(){var p=who(),g=document.getElementById('loginGate');if(busy||!p||!navigator.onLine||!g.classList.contains('hidden'))return;busy=true;
+           try{if(p.role==='member')await member(p);else if(p.role==='admin')await admin()}catch(e){console.warn(e)}busy=false}
+          setTimeout(run,5000);setInterval(run,300000);document.addEventListener('visibilitychange',function(){if(!document.hidden)run()});
+          })();
+          EOF
+          sed -i 's/Version 7\.0/Version 8.0/' app/src/main/java/com/rl33/official/MainActivity.java
+          sed -i "s/versionName '7.0'/versionName '8.0'/" app/build.gradle
+
       - name: Build signed release APK
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -1799,7 +1847,7 @@ jobs:
       - name: Upload RL-33 Official APK
         uses: actions/upload-artifact@v4
         with:
-          name: RL-33-Official-APK-v7.0
+          name: RL-33-Official-APK-v8.0
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
       - name: Publish release for app update
