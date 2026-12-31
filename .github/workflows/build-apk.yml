@@ -60,7 +60,7 @@ jobs:
                   minSdk 24
                   targetSdk 34
                   versionCode 100 + (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
-                  versionName '5.0'
+                  versionName '5.2'
               }
           }
           EOF
@@ -1014,6 +1014,40 @@ jobs:
                   return ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(),
                       c.getPackageName()) == AppOpsManager.MODE_ALLOWED;
               }
+              // ago=0 aaj, 1 kal
+              static long dayMinutes(Context c, int ago) {
+                  Calendar t = Calendar.getInstance();
+                  t.set(Calendar.HOUR_OF_DAY, 0);
+                  t.set(Calendar.MINUTE, 0);
+                  t.set(Calendar.SECOND, 0);
+                  t.set(Calendar.MILLISECOND, 0);
+                  t.add(Calendar.DATE, -ago);
+                  long start = t.getTimeInMillis();
+                  t.add(Calendar.DATE, 1);
+                  long end = Math.min(t.getTimeInMillis(), System.currentTimeMillis()), total = 0;
+                  UsageEvents ev = ((UsageStatsManager) c.getSystemService(Context.USAGE_STATS_SERVICE)).queryEvents(start, end);
+                  java.util.HashMap<String, Long> open = new java.util.HashMap<>();
+                  UsageEvents.Event e = new UsageEvents.Event();
+                  while (ev.getNextEvent(e)) {
+                      String key = e.getPackageName() + e.getClassName();
+                      if (e.getEventType() == 1) open.put(key, e.getTimeStamp());
+                      else if (e.getEventType() == 2 || e.getEventType() == 23) {
+                          Long from = open.remove(key);
+                          if (from != null) total += e.getTimeStamp() - from;
+                      }
+                  }
+                  for (long from : open.values()) total += end - from;
+                  return total / 60000;
+              }
+              // pichhle 7 poore din; jin dino ka data nahi woh average me nahi
+              static long average7(Context c) {
+                  long sum = 0, days = 0;
+                  for (int a = 1; a <= 7; a++) {
+                      long m = dayMinutes(c, a);
+                      if (m > 0) { sum += m; days++; }
+                  }
+                  return days == 0 ? 0 : sum / days;
+              }
               static long todayMinutes(Context c) {
                   Calendar t = Calendar.getInstance();
                   t.set(Calendar.HOUR_OF_DAY, 0);
@@ -1148,7 +1182,7 @@ jobs:
               static void refresh(Context c) {
                   RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
                   v.setTextViewText(R.id.screen, Reminder.allowed(c)
-                      ? "📱 Screen time: " + Reminder.hm(Reminder.todayMinutes(c)) : "📱 Screen time: permission dein");
+                      ? "📱 Aaj: " + Reminder.hm(Reminder.todayMinutes(c)) + "\n7 din avg: " + Reminder.hm(Reminder.average7(c)) : "📱 Screen time: permission dein");
                   int[] n = Reminder.targetCount(c);
                   String rank = Reminder.brief(c).optString("rank");
                   String line = (rank.isEmpty() ? "" : "🏆 " + rank + "  ") + (n == null ? "" : "🎯 " + n[1] + " target baaki");
@@ -1268,6 +1302,7 @@ jobs:
 
                   section("WEEKLY REPORT CARD");
                   LinearLayout w = card();
+                  screenChart(w);
                   text(w, Reminder.week(this), 15, INK, false);
                   button(w, "Report card share karo", true, () -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND)
                       .setType("text/plain").putExtra(Intent.EXTRA_TEXT, "🏅 RL-33 Weekly Report Card\n"
@@ -1427,6 +1462,49 @@ jobs:
                   row.addView(pill(label, true, run), p);
               }
               private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density + 0.5f); }
+              private void screenChart(LinearLayout box) {
+                  if (!Reminder.allowed(this)) {
+                      text(box, "Screen time graph ke liye permission dein (neeche Settings)", 13, INK, false);
+                      return;
+                  }
+                  long[] m = new long[7];
+                  long max = 1;
+                  for (int k = 0; k < 7; k++) {
+                      m[k] = Reminder.dayMinutes(this, 6 - k);
+                      max = Math.max(max, m[k]);
+                  }
+                  text(box, "📱 Kal: " + Reminder.hm(m[5]) + "   •   7 din average: " + Reminder.hm(Reminder.average7(this)), 15, INK, true);
+                  LinearLayout bars = new LinearLayout(this);
+                  bars.setGravity(android.view.Gravity.BOTTOM);
+                  for (int k = 0; k < 7; k++) {
+                      Calendar d = Calendar.getInstance();
+                      d.add(Calendar.DATE, k - 6);
+                      LinearLayout col = new LinearLayout(this);
+                      col.setOrientation(LinearLayout.VERTICAL);
+                      col.setGravity(android.view.Gravity.CENTER_HORIZONTAL | android.view.Gravity.BOTTOM);
+                      TextView v = new TextView(this);
+                      v.setText(m[k] == 0 ? "-" : String.format("%.1fh", m[k] / 60.0));
+                      v.setTextSize(11);
+                      v.setTextColor(INK);
+                      col.addView(v);
+                      android.view.View bar = new android.view.View(this);
+                      android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+                      g.setColor(k == 6 ? 0xFFC89A55 : 0xFF6B1F42);
+                      g.setCornerRadius(dp(6));
+                      bar.setBackground(g);
+                      col.addView(bar, new LinearLayout.LayoutParams(dp(22), dp(4) + (int) (dp(100) * m[k] / max)));
+                      TextView l = new TextView(this);
+                      l.setText(k == 6 ? "Aaj" : new java.text.SimpleDateFormat("EEE", java.util.Locale.ENGLISH).format(d.getTime()));
+                      l.setTextSize(11);
+                      l.setTextColor(INK);
+                      col.addView(l);
+                      bars.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
+                  }
+                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+                  lp.topMargin = dp(12);
+                  lp.bottomMargin = dp(12);
+                  box.addView(bars, lp);
+              }
               private void usage() {
                   new AlertDialog.Builder(this)
                       .setTitle("Screen time permission")
@@ -1491,7 +1569,7 @@ jobs:
 
           mkdir -p app/src/main/res/layout app/src/main/res/xml app/src/main/res/drawable
           cat > app/src/main/res/layout/widget.xml <<'EOF'
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp" android:background="@drawable/widget_bg">
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp" android:background="@drawable/widget_bg">
               <TextView android:id="@+id/screen" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:textColor="#FFFFFF" android:textStyle="bold" />
               <TextView android:id="@+id/message" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="#E6CCA0" android:maxLines="2" android:paddingTop="4dp" />
               <TextView android:id="@+id/button" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="#4A1028" android:layout_marginTop="8dp" android:padding="8dp" android:gravity="center" android:textStyle="bold" android:background="@drawable/widget_button" />
@@ -1548,27 +1626,14 @@ jobs:
             mogrify -resize '1200x1200>' -quality 80 "$f"
           done
 
-      - name: Build signed release APK
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      - name: App-only premium design
         run: |
-          test -n "$KEYSTORE_BASE64" || { echo "KEYSTORE_BASE64 secret missing"; exit 1; }
-          echo "$KEYSTORE_BASE64" | base64 -d > app/release.jks
-          gradle assembleRelease
-      - name: Upload RL-33 Official APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: RL-33-Official-APK-v5.0
-          path: app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: error
-      - name: Publish release for app update
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="apk-$GITHUB_RUN_NUMBER"
-          cp app/build/outputs/apk/release/app-release.apk RL-33.apk
-          printf '{"versionCode":%d,"url":"https://github.com/%s/releases/download/%s/RL-33.apk","message":"Nayi RL-33 APK aa gayi hai. Download kar lein."}\n' \
-            "$((100 + GITHUB_RUN_NUMBER))" "$GITHUB_REPOSITORY" "$TAG" > app-version.json
-          gh release create "$TAG" RL-33.apk app-version.json --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --title "RL-33 App (build $GITHUB_RUN_NUMBER)" --notes "RL-33 Official Android app" --latest
+          cat >> app/src/main/assets/rl.js <<'EOF'
+          
+          ;(function(){if(window.rlUI)return;window.rlUI=1;
+          var R='html body :is(#memberPortal,#adminApp)';
+          var css=document.createElement('style');css.textContent=`
+          html body{background:#faf5ef!important}
+          ${R} .portal-top{padding:8px 12px!important;min-height:0!important;position:sticky;top:0;z-index:8000;border-radius:0 0 22px 22px;box-shadow:0 6px 18px #3b0c2040}
+          ${R} .portal-top :is(.rl33-header-clock,.member-top-identity){display:none!important}
+          ${R} .portal-top img{width:40px!important
