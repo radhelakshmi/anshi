@@ -102,6 +102,7 @@ jobs:
                       </intent-filter>
                   </receiver>
                   <activity android:name=".Hub" android:exported="false" />
+                  <provider android:name=".Share" android:authorities="com.rl33.official.share" android:exported="false" android:grantUriPermissions="true" />
                   <receiver android:name=".Widget" android:exported="false" android:label="RL-33 Aaj">
                       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
                       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info" />
@@ -187,6 +188,8 @@ jobs:
                       for (int i = 0; i < 7; i++) b.append(i > 0 ? "," : "").append(Reminder.dayMinutes(MainActivity.this, i));
                       return b.toString();
                   }
+                  @JavascriptInterface public String share() { return Reminder.prefs(MainActivity.this).getString("share", ""); }
+                  @JavascriptInterface public void setShare(String v) { Reminder.prefs(MainActivity.this).edit().putString("share", v).apply(); }
                   @JavascriptInterface public void state(String role, String name) {
                       Reminder.prefs(MainActivity.this).edit().putString("role", role).putString("name", name).apply();
                   }
@@ -400,7 +403,7 @@ jobs:
                           failed = false;
                       }
                       @Override public void onPageFinished(WebView view, String url) {
-                          view.evaluateJavascript("(function(){window.print=function(){RL33App.print()};var m=document.querySelector('meta[name=viewport]');if(m)m.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no';var c=document.createElement('style');c.textContent='*{-webkit-tap-highlight-color:transparent;-webkit-user-select:none!important;-webkit-touch-callout:none!important}input,textarea,[contenteditable=true]{-webkit-user-select:text!important}html,body{overflow-x:hidden}';document.head.appendChild(c)})()", null);
+                          view.evaluateJavascript("(function(){window.print=function(){RL33App.print()};var m=document.querySelector('meta[name=viewport]');if(m)m.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no';var c=document.createElement('style');c.textContent='*{-webkit-tap-highlight-color:transparent;-webkit-user-select:none!important;-webkit-touch-callout:none!important}input,textarea,[contenteditable=true]{-webkit-user-select:text!important}html{overflow-x:hidden!important;overflow-y:auto!important;height:auto!important}html body{overflow-x:clip!important;overflow-y:visible!important;height:auto!important;touch-action:auto!important}';document.head.appendChild(c)})()", null);
                           try {
                               java.util.Scanner in = new java.util.Scanner(getAssets().open("rl.js"), "UTF-8").useDelimiter("\\A");
                               view.evaluateJavascript(in.next(), null);
@@ -972,7 +975,7 @@ jobs:
                   nm.cancel(1);
                   nm.cancel(4);
                   nm.cancel(8);
-                  prefs(c).edit().putString("role", "").putString("name", "").remove("brief").remove("report").apply();
+                  prefs(c).edit().putString("role", "").putString("name", "").remove("brief").remove("report").remove("share").apply();
                   Widget.refresh(c);
               }
 
@@ -1331,11 +1334,12 @@ jobs:
 
                   section("WEEKLY REPORT CARD");
                   LinearLayout w = card();
-                  screenChart(w);
-                  text(w, Reminder.week(this), 15, INK, false);
-                  button(w, "Report card share karo", true, () -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND)
-                      .setType("text/plain").putExtra(Intent.EXTRA_TEXT, "🏅 RL-33 Weekly Report Card\n"
-                          + (name.isEmpty() ? "" : name + "\n") + Reminder.week(this)), "Share")));
+                  android.graphics.Bitmap card = ReportCard.make(this);
+                  ImageView pic = new ImageView(this);
+                  pic.setImageBitmap(card);
+                  pic.setAdjustViewBounds(true);
+                  w.addView(pic, new LinearLayout.LayoutParams(-1, -2));
+                  button(w, "Report card image share karo", true, () -> ReportCard.share(this, card));
 
                   section("SETTINGS");
                   LinearLayout s = card();
@@ -1350,6 +1354,17 @@ jobs:
                   NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
                   if (Build.VERSION.SDK_INT >= 24 && !nm.areNotificationsEnabled()) {
                       item(s, "⚠️", "Notifications band hain", "Chalu karein, warna reminder nahi aayenge", this::appInfo);
+                      line(s);
+                  }
+                  boolean sh = "1".equals(Reminder.prefs(this).getString("share", ""));
+                  if (role.equals("member")) {
+                      item(s, "👑", "Captain ke saath screen time", sh ? "Chalu hai. Band karne ke liye dabayein" : "Band hai. Share karne ke liye dabayein", () -> {
+                          if (sh) { Reminder.prefs(this).edit().putString("share", "0").apply(); draw(); }
+                          else new AlertDialog.Builder(this).setTitle("Share karein?")
+                              .setMessage("Captain ko sirf roz ka total screen time dikhega, app ke naam nahi.")
+                              .setNegativeButton("Nahi", null)
+                              .setPositiveButton("Haan", (d, x) -> { Reminder.prefs(this).edit().putString("share", "1").apply(); draw(); }).show();
+                      });
                       line(s);
                   }
                   item(s, "📱", "Screen time permission", Reminder.allowed(this) ? "Mil gayi ✅" : "Allow karne ka tareeka dekhein", this::usage);
@@ -1649,6 +1664,143 @@ jobs:
           }
           EOF
 
+          cat > app/src/main/java/com/rl33/official/ReportCard.java <<'EOF'
+          package com.rl33.official;
+
+          import android.content.*;
+          import android.graphics.*;
+          import android.net.Uri;
+          import android.widget.Toast;
+          import java.text.SimpleDateFormat;
+          import java.util.*;
+
+          class ReportCard {
+              static final int MAROON = 0xFF4A1028, GOLD = 0xFFC89A55, CREAM = 0xFFF8F3EC, INK = 0xFF2B1A20, GREEN = 0xFF22855A;
+              static final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+              static void box(Canvas c, float l, float t, float r, float b, int color) {
+                  p.setColor(color);
+                  c.drawRoundRect(new RectF(l, t, r, b), 18, 18, p);
+              }
+              static void say(Canvas c, String s, float x, float y, int size, int color, boolean bold) {
+                  p.setColor(color);
+                  p.setTextSize(size);
+                  p.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+                  p.setTextAlign(Paint.Align.CENTER);
+                  c.drawText(s, x, y, p);
+              }
+
+              static Bitmap make(Context x) {
+                  Bitmap bm = Bitmap.createBitmap(1080, 1600, Bitmap.Config.ARGB_8888);
+                  Canvas c = new Canvas(bm);
+                  c.drawColor(CREAM);
+                  box(c, 30, 30, 1050, 330, MAROON);
+                  Bitmap logo = BitmapFactory.decodeResource(x.getResources(), R.drawable.ic_fg);
+                  c.drawBitmap(logo, null, new Rect(70, 85, 260, 275), p);
+                  String name = Reminder.prefs(x).getString("name", "");
+                  say(c, "RL-33", 640, 135, 76, Color.WHITE, true);
+                  say(c, "WEEKLY REPORT CARD", 640, 190, 34, GOLD, true);
+                  say(c, name.isEmpty() ? "Member" : name, 640, 250, 46, Color.WHITE, true);
+                  SimpleDateFormat df = new SimpleDateFormat("d MMM yyyy", Locale.ENGLISH);
+                  long now = System.currentTimeMillis();
+                  say(c, df.format(new Date(now - 6 * 86400000L)) + " - " + df.format(new Date(now)), 640, 300, 28, 0xFFE6CCA0, false);
+
+                  boolean ok = Reminder.allowed(x);
+                  int[] study = new int[7], done = new int[7], rep = new int[7];
+                  long[] screen = new long[7];
+                  int ts = 0, td = 0, tr = 0;
+                  long tm = 0, max = 1;
+                  for (int k = 0; k < 7; k++) {
+                      long ms = now - (6 - k) * 86400000L;
+                      study[k] = Reminder.stat(x, "study", ms);
+                      done[k] = Reminder.stat(x, "done", ms);
+                      rep[k] = Reminder.stat(x, "rep", ms);
+                      screen[k] = ok ? Reminder.dayMinutes(x, 6 - k) : 0;
+                      ts += study[k]; td += done[k]; tr += rep[k]; tm += screen[k];
+                      max = Math.max(max, Math.max(screen[k], study[k]));
+                  }
+
+                  String[] value = {Reminder.hm(ts), String.valueOf(td), tr + "/7", ok ? Reminder.hm(tm) : "-"};
+                  String[] label = {"Padhai", "Targets", "Reports", "Screen time"};
+                  for (int k = 0; k < 4; k++) {
+                      float l = 30 + k * 258;
+                      box(c, l, 355, l + 246, 500, Color.WHITE);
+                      say(c, value[k], l + 123, 430, 42, MAROON, true);
+                      say(c, label[k], l + 123, 475, 27, INK, false);
+                  }
+
+                  box(c, 30, 525, 1050, 940, Color.WHITE);
+                  say(c, "Padhai (hara)  vs  Screen time (sunehra)", 540, 575, 30, INK, true);
+                  SimpleDateFormat dd = new SimpleDateFormat("EEE", Locale.ENGLISH);
+                  for (int k = 0; k < 7; k++) {
+                      float m = 110 + k * 143;
+                      box(c, m - 45, 890 - 270f * study[k] / max - 4, m - 3, 890, GREEN);
+                      box(c, m + 3, 890 - 270f * screen[k] / max - 4, m + 45, 890, GOLD);
+                      say(c, dd.format(new Date(now - (6 - k) * 86400000L)), m, 925, 28, INK, false);
+                  }
+
+                  float[] col = {150, 380, 560, 730, 920};
+                  String[] head = {"Din", "Padhai", "Targets", "Report", "Screen"};
+                  box(c, 30, 965, 1050, 1535, Color.WHITE);
+                  box(c, 30, 965, 1050, 1045, MAROON);
+                  for (int i = 0; i < 5; i++) say(c, head[i], col[i], 1017, 32, Color.WHITE, true);
+                  SimpleDateFormat row = new SimpleDateFormat("EEE d MMM", Locale.ENGLISH);
+                  for (int k = 0; k < 7; k++) {
+                      float y = 1045 + k * 70;
+                      if (k % 2 == 1) { p.setColor(CREAM); c.drawRect(30, y, 1050, y + 70, p); }
+                      say(c, row.format(new Date(now - (6 - k) * 86400000L)), col[0], y + 47, 30, INK, true);
+                      say(c, Reminder.hm(study[k]), col[1], y + 47, 30, INK, false);
+                      say(c, String.valueOf(done[k]), col[2], y + 47, 30, INK, false);
+                      say(c, rep[k] == 1 ? "Haan" : "Nahi", col[3], y + 47, 30, rep[k] == 1 ? GREEN : 0xFFB8395F, true);
+                      say(c, screen[k] == 0 ? "-" : Reminder.hm(screen[k]), col[4], y + 47, 30, INK, false);
+                  }
+                  say(c, "ONE MISSION - NINE SOULS - ONE LEGACY", 540, 1578, 26, MAROON, true);
+                  return bm;
+              }
+
+              static void share(Context x, Bitmap bm) {
+                  try {
+                      java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(x.getCacheDir(), "RL-33-report.png"));
+                      bm.compress(Bitmap.CompressFormat.PNG, 100, out);
+                      out.close();
+                      Uri u = Uri.parse("content://com.rl33.official.share/RL-33-report.png");
+                      Intent i = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, u)
+                          .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                      i.setClipData(ClipData.newRawUri("RL-33", u));
+                      x.startActivity(Intent.createChooser(i, "Share").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+                  } catch (Exception e) {
+                      Toast.makeText(x, "Image share nahi ho payi", Toast.LENGTH_SHORT).show();
+                  }
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/rl33/official/Share.java <<'EOF'
+          package com.rl33.official;
+
+          import android.content.*;
+          import android.database.*;
+          import android.net.Uri;
+          import android.os.ParcelFileDescriptor;
+
+          public class Share extends ContentProvider {
+              private java.io.File file() { return new java.io.File(getContext().getCacheDir(), "RL-33-report.png"); }
+              @Override public ParcelFileDescriptor openFile(Uri u, String mode) throws java.io.FileNotFoundException {
+                  return ParcelFileDescriptor.open(file(), ParcelFileDescriptor.MODE_READ_ONLY);
+              }
+              @Override public Cursor query(Uri u, String[] cols, String s, String[] a, String o) {
+                  MatrixCursor m = new MatrixCursor(new String[]{"_display_name", "_size"});
+                  m.addRow(new Object[]{"RL-33-report.png", file().length()});
+                  return m;
+              }
+              @Override public boolean onCreate() { return true; }
+              @Override public String getType(Uri u) { return "image/png"; }
+              @Override public Uri insert(Uri u, ContentValues v) { return null; }
+              @Override public int delete(Uri u, String s, String[] a) { return 0; }
+              @Override public int update(Uri u, ContentValues v, String s, String[] a) { return 0; }
+          }
+          EOF
+
           mkdir -p app/src/main/res/layout app/src/main/res/xml app/src/main/res/drawable
           cat > app/src/main/res/layout/widget.xml <<'EOF'
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp" android:background="@drawable/widget_bg">
@@ -1812,15 +1964,11 @@ jobs:
            if(!r.error){var k='rlSeen:'+p.member_id,had=localStorage.getItem(k),seen=JSON.parse(had||'[]'),n=r.data.filter(function(x){return seen.indexOf(x.id)<0});
             if(had&&n.length)RL33App.alert('Naya target 🎯',n.length+' naya target mila hai');
             localStorage.setItem(k,JSON.stringify(r.data.map(function(x){return x.id})))}
-           var c=card('rlScreen',document.querySelector('#memberPortal .portal-wrap'));if(!c)return;
-           var share='rlShare:'+p.member_id,on=localStorage.getItem(share)==='1',v=RL33App.screen(),a=v?v.split(',').map(Number):null;
-           c.textContent='';line(c,'📱 Screen time','h3');
-           line(c,a?'Aaj '+hm(a[0])+' • 7 din '+hm(a.reduce(function(x,y){return x+y},0)):'✨ menu se Usage access dein');
-           line(c,on?'Captain ko din ka total dikh raha hai. Band karein':'Captain ke saath share karein','button').onclick=async function(){
-            if(on){var d=await sb.from('rl33_screen_time').delete().eq('member_id',String(p.member_id));if(d.error)return alert('Band nahi hua, net check karein');localStorage.removeItem(share)}
-            else{if(!confirm('Captain ko sirf roz ka total screen time dikhega, app ke naam nahi. Share karein?'))return;localStorage.setItem(share,'1')}
-            member(p)};
-           if(on&&a)await sb.from('rl33_screen_time').upsert(a.map(function(m,i){return {member_id:String(p.member_id),day:day(i),minutes:m}}))}
+           var k2='rlShare:'+p.member_id,s=RL33App.share();
+           if(s===''&&localStorage.getItem(k2)==='1'){s='1';RL33App.setShare('1')}
+           if(s==='0'&&localStorage.getItem(k2)){var d=await sb.from('rl33_screen_time').delete().eq('member_id',String(p.member_id));if(!d.error)localStorage.removeItem(k2)}
+           if(s==='1'){localStorage.setItem(k2,'1');var v=RL33App.screen();
+            if(v)await sb.from('rl33_screen_time').upsert(v.split(',').map(function(m,i){return {member_id:String(p.member_id),day:day(i),minutes:+m}}))}}
           async function admin(){
            var t=day(0),q=await Promise.all([sb.from('members').select('*'),sb.from('member_daily_reports').select('member_id').eq('report_date',t),sb.from('rl33_screen_time').select('*').eq('day',t)]);
            var c=card('rlTeam',document.getElementById('page-home'));if(!c||q[0].error||q[1].error)return;
