@@ -60,7 +60,7 @@ jobs:
                   minSdk 24
                   targetSdk 34
                   versionCode 100 + (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
-                  versionName '5.3'
+                  versionName '6.0'
               }
           }
           EOF
@@ -986,7 +986,8 @@ jobs:
                       reports += stat(c, "rep", ms);
                       screen += stat(c, "screen", ms);
                   }
-                  return "📚 Padhai: " + hm(study) + "\n🎯 Targets poore: " + targets
+                  if (allowed(c)) { screen = 0; for (int a = 0; a < 7; a++) screen += (int) dayMinutes(c, a); }
+                  return "Is phone par record:\n📚 Padhai: " + hm(study) + "\n🎯 Targets poore: " + targets
                       + "\n📝 Reports: " + reports + "/7\n📱 Screen time: " + hm(screen);
               }
               static String hm(long m) { return m / 60 + "h " + m % 60 + "m"; }
@@ -1026,17 +1027,20 @@ jobs:
                   t.add(Calendar.DATE, 1);
                   long end = Math.min(t.getTimeInMillis(), System.currentTimeMillis()), total = 0;
                   UsageEvents ev = ((UsageStatsManager) c.getSystemService(Context.USAGE_STATS_SERVICE)).queryEvents(start, end);
-                  java.util.HashMap<String, Long> open = new java.util.HashMap<>();
+                  java.util.HashSet<String> open = new java.util.HashSet<>();
                   UsageEvents.Event e = new UsageEvents.Event();
+                  long since = 0;
                   while (ev.getNextEvent(e)) {
                       String key = e.getPackageName() + e.getClassName();
-                      if (e.getEventType() == 1) open.put(key, e.getTimeStamp());
-                      else if (e.getEventType() == 2 || e.getEventType() == 23) {
-                          Long from = open.remove(key);
-                          if (from != null) total += e.getTimeStamp() - from;
-                      }
+                      int type = e.getEventType();
+                      boolean was = !open.isEmpty();
+                      if (type == 1) open.add(key);
+                      else if (type == 2 || type == 23) open.remove(key);
+                      else if (type == 16 || type == 17 || type == 26) open.clear();
+                      if (!was && !open.isEmpty()) since = e.getTimeStamp();
+                      else if (was && open.isEmpty()) total += e.getTimeStamp() - since;
                   }
-                  for (long from : open.values()) total += end - from;
+                  if (!open.isEmpty()) total += end - since;
                   return total / 60000;
               }
               // pichhle 7 poore din; jin dino ka data nahi woh average me nahi
@@ -1049,6 +1053,7 @@ jobs:
                   return days == 0 ? 0 : sum / days;
               }
               static long todayMinutes(Context c) {
+                  if (allowed(c)) return dayMinutes(c, 0);
                   Calendar t = Calendar.getInstance();
                   t.set(Calendar.HOUR_OF_DAY, 0);
                   t.set(Calendar.MINUTE, 0);
@@ -1344,6 +1349,7 @@ jobs:
                   line(s);
                   item(s, "🌙", "Focus me phone silent", nm.isNotificationPolicyAccessGranted() ? "Mil gayi ✅" : "Permission dein",
                       () -> startActivity(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)));
+                  tabs();
               }
 
               private void info(String title, String body) {
@@ -1375,9 +1381,49 @@ jobs:
                   t.setGravity(Gravity.CENTER);
                   t.setPadding(0, dp(8), 0, 0);
               }
+              private int tab = 0;
+              private void tabs() {
+                  final String[] names = {"Overview", "Screen", "Targets", "Settings"};
+                  java.util.ArrayList<android.view.View> all = new java.util.ArrayList<>();
+                  for (int k = 0; k < list.getChildCount(); k++) all.add(list.getChildAt(k));
+                  int group = -1, firstAt = -1;
+                  for (int k = 0; k < all.size(); k++) {
+                      android.view.View v = all.get(k);
+                      if (v instanceof TextView) {
+                          String h = ((TextView) v).getText().toString();
+                          if (h.equals("WEEKLY REPORT CARD")) group = 1;
+                          else if (h.equals("SETTINGS")) group = 3;
+                          else if (h.equals("AAJ KE TARGETS") || h.equals("CARRY FORWARD") || h.equals("FOCUS MODE") || h.equals("PLANNER")) group = 2;
+                          else if (h.equals("AAJ KA SAFAR") || h.equals("LEADERBOARD") || h.equals("DATE SHEET")) group = 0;
+                          if (group >= 0 && firstAt < 0) firstAt = k;
+                      }
+                      if (group >= 0) v.setVisibility(group == tab ? android.view.View.VISIBLE : android.view.View.GONE);
+                  }
+                  if (firstAt < 0) return;
+                  LinearLayout bar = new LinearLayout(this);
+                  bar.setPadding(0, dp(12), 0, 0);
+                  for (int k = 0; k < 4; k++) {
+                      final int n = k;
+                      TextView t = new TextView(this);
+                      t.setText(names[k]);
+                      t.setTextSize(13);
+                      t.setGravity(android.view.Gravity.CENTER);
+                      t.setTypeface(Typeface.DEFAULT_BOLD);
+                      t.setPadding(0, dp(10), 0, dp(10));
+                      t.setTextColor(k == tab ? WHITE : INK);
+                      t.setBackground(shape(k == tab ? new int[]{MAROON, MAROON} : new int[]{WHITE, WHITE}, 22, 0x60C89A55));
+                      t.setOnClickListener(v -> { tab = n; draw(); });
+                      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+                      lp.setMargins(dp(3), 0, dp(3), 0);
+                      bar.addView(t, lp);
+                  }
+                  list.addView(bar, firstAt);
+              }
               private void section(String title) {
                   TextView t = text(list, title, 12, GREY, true);
-                  t.setLetterSpacing(0.14f);
+                  t.setTextSize(18);
+                  t.setTextColor(MAROON);
+                  t.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
                   t.setPadding(dp(4), dp(22), 0, dp(2));
               }
               private LinearLayout row(LinearLayout parent) {
@@ -1392,7 +1438,7 @@ jobs:
                   t.setBackground(shape(new int[]{WHITE, WHITE}, 20, 0x40C89A55));
                   t.setElevation(dp(2));
                   text(t, icon, 20, INK, false);
-                  text(t, value, 22, MAROON, true);
+                  text(t, value, 26, MAROON, true).setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
                   text(t, label, 12, GREY, false);
                   LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
                   p.setMargins(dp(4), dp(8), dp(4), 0);
@@ -1504,7 +1550,7 @@ jobs:
                       col.addView(v);
                       android.view.View bar = new android.view.View(this);
                       android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-                      g.setColor(k == 6 ? 0xFFC89A55 : 0xFF6B1F42);
+                      g.setColor(m[k] < 360 ? 0xFF22855A : m[k] < 540 ? 0xFFB47A22 : 0xFFB8395F);
                       g.setCornerRadius(dp(6));
                       bar.setBackground(g);
                       col.addView(bar, new LinearLayout.LayoutParams(dp(22), dp(4) + (int) (dp(100) * m[k] / max)));
