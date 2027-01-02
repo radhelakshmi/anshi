@@ -212,6 +212,14 @@ jobs:
                       Reminder.setStat(MainActivity.this, "study", minutes);
                       Widget.refresh(MainActivity.this);
                   }
+                  @JavascriptInterface public void approved(String date, int minutes, int done, boolean has) {
+                      try {
+                          long ms = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).parse(date).getTime() + 43200000L;
+                          String d = Reminder.day(ms);
+                          Reminder.prefs(MainActivity.this).edit().putInt("study" + d, minutes).putInt("done" + d, done).putInt("rep" + d, has ? 1 : 0).apply();
+                          Widget.refresh(MainActivity.this);
+                      } catch (Exception ex) { }
+                  }
                   @JavascriptInterface public void report(boolean done) {
                       Reminder.prefs(MainActivity.this).edit().putString("report", done ? Reminder.today() : "").apply();
                       Reminder.setStat(MainActivity.this, "rep", done ? 1 : 0);
@@ -517,7 +525,7 @@ jobs:
                   offlinePanel.setVisibility(View.GONE);
                   root.addView(offlinePanel, new FrameLayout.LayoutParams(-1, -1));
                   TextView gear = new TextView(this);
-                  gear.setText("✨");
+                  gear.setText("✦");
                   gear.setTextSize(22);
                   gear.setPadding(dp(10), dp(6), dp(10), dp(6));
                   gear.setAlpha(0.85f);
@@ -705,6 +713,11 @@ jobs:
            var q=await sb.from('member_study_sessions').select('id,status,planned_minutes,started_at,paused_seconds,pause_started_at').eq('member_id',id).eq('session_date',day);
             if(!q.error){var fin=(q.data||[]).filter(function(x){return x.status==='completed'});
              RL33App.stats(fin.length,fin.reduce(function(n,x){return n+(x.planned_minutes||0)},0))}
+           var wk=new Date(Date.now()-6*86400000+19800000).toISOString().slice(0,10);
+           var ap=await sb.from('member_daily_reports').select('*').eq('member_id',id).eq('status','Approved').gte('report_date',wk);
+           if(!ap.error&&RL33App.approved){var by={};ap.data.forEach(function(x){by[x.report_date]=x});
+            for(var k=0;k<7;k++){var dd=new Date(Date.now()-k*86400000+19800000).toISOString().slice(0,10),x=by[dd];
+             if(x||k>0)RL33App.approved(dd,x?Math.round(x.study_minutes||0):0,x?Math.round(x.targets_completed||0):0,!!x)}}
            (q.data||[]).forEach(function(x){
             var end=x.status==='paused'?Date.parse(x.pause_started_at):Date.now();
             var left=(x.planned_minutes||0)*60-((end-Date.parse(x.started_at))/1000-(x.paused_seconds||0));
@@ -737,7 +750,7 @@ jobs:
           var more=document.createElement('div');more.id='rlMore';
           function btn(html,fn,cls){var b=document.createElement('button');b.type='button';b.innerHTML=html;b.onclick=fn;if(cls)b.className=cls;return b}
           MORE.forEach(function(m){more.appendChild(btn('<span>'+m[1]+'</span>'+m[2],function(){sub=m[0];show()}))});
-          more.appendChild(btn('✨ Shree Dashboard &amp; Settings',function(){RL33App.hub()},'wide'));
+          more.appendChild(btn('✦ Shree Dashboard &amp; Settings',function(){RL33App.hub()},'wide'));
           function show(){
            var ids=tab==='more'?(sub?[sub]:[]):MEMBER.filter(function(t){return t[0]===tab})[0][3];
            Array.prototype.forEach.call(document.querySelectorAll('#memberPortal .member-branch'),function(s){
@@ -1196,6 +1209,33 @@ jobs:
           public class Widget extends AppWidgetProvider {
               @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { refresh(c); }
 
+              static android.graphics.Bitmap graph(Context c) {
+                  android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(600, 240, android.graphics.Bitmap.Config.ARGB_8888);
+                  android.graphics.Canvas g = new android.graphics.Canvas(b);
+                  android.graphics.Paint p = new android.graphics.Paint(1);
+                  p.setTextAlign(android.graphics.Paint.Align.CENTER);
+                  long[] sc = new long[7], st = new long[7];
+                  long max = 60, now = System.currentTimeMillis();
+                  for (int k = 0; k < 7; k++) {
+                      sc[k] = Reminder.allowed(c) ? Reminder.dayMinutes(c, 6 - k) : 0;
+                      st[k] = Reminder.stat(c, "study", now - (6 - k) * 86400000L);
+                      max = Math.max(max, Math.max(sc[k], st[k]));
+                  }
+                  p.setTextSize(20);
+                  p.setColor(0xFFE6CCA0);
+                  g.drawText("Screen (gold)  •  Padhai (hara)", 300, 22, p);
+                  for (int k = 0; k < 7; k++) {
+                      float x = 43 + k * 85.7f;
+                      p.setColor(0xFFC89A55);
+                      g.drawRoundRect(x - 24, 210 - 150f * sc[k] / max, x - 2, 212, 6, 6, p);
+                      p.setColor(0xFF3CB37A);
+                      g.drawRoundRect(x + 2, 210 - 150f * st[k] / max, x + 24, 212, 6, 6, p);
+                      p.setColor(0xFFFFFFFF);
+                      g.drawText(String.format("%.1f", sc[k] / 60.0), x, 202 - 150f * Math.max(sc[k], st[k]) / max, p);
+                      g.drawText(new java.text.SimpleDateFormat("EEE", java.util.Locale.ENGLISH).format(new java.util.Date(now - (6 - k) * 86400000L)), x, 236, p);
+                  }
+                  return b;
+              }
               static void refresh(Context c) {
                   RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
                   v.setTextViewText(R.id.screen, Reminder.allowed(c)
@@ -1208,21 +1248,8 @@ jobs:
                       : Reminder.role(c).equals("student") ? "RL-33 kholo" : Reminder.reported(c) ? "Report ho gayi ✅" : "Report submit karo 📝");
                   PendingIntent open = PendingIntent.getActivity(c, 9, new Intent(c, MainActivity.class).putExtra("go", "report")
                       .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-                  StringBuilder tr = new StringBuilder();
-                  if (Reminder.allowed(c)) {
-                      long[] m = new long[7];
-                      long max = 1;
-                      for (int k = 0; k < 7; k++) { m[k] = Reminder.dayMinutes(c, 6 - k); max = Math.max(max, m[k]); }
-                      for (int k = 0; k < 7; k++) {
-                          java.util.Calendar d = java.util.Calendar.getInstance();
-                          d.add(java.util.Calendar.DATE, k - 6);
-                          tr.append(new java.text.SimpleDateFormat("EEE", java.util.Locale.ENGLISH).format(d.getTime())).append(' ');
-                          for (int b = 0; b < (int) (10 * m[k] / max); b++) tr.append('█');
-                          tr.append(' ').append(m[k] == 0 ? "-" : String.format("%.1fh", m[k] / 60.0));
-                          if (k < 6) tr.append('\n');
-                      }
-                  }
-                  v.setTextViewText(R.id.trend, tr.toString());
+                  v.setTextViewText(R.id.name, Reminder.prefs(c).getString("name", "") + "  •  Targets poore aaj: " + Reminder.stat(c, "done", System.currentTimeMillis()));
+                  v.setImageViewBitmap(R.id.graph, graph(c));
                   v.setOnClickPendingIntent(R.id.button, open);
                   v.setOnClickPendingIntent(R.id.root, open);
                   AppWidgetManager.getInstance(c).updateAppWidget(new ComponentName(c, Widget.class), v);
@@ -1803,11 +1830,17 @@ jobs:
 
           mkdir -p app/src/main/res/layout app/src/main/res/xml app/src/main/res/drawable
           cat > app/src/main/res/layout/widget.xml <<'EOF'
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp" android:background="@drawable/widget_bg">
-              <TextView android:id="@+id/screen" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:textColor="#FFFFFF" android:textStyle="bold" />
-              <TextView android:id="@+id/message" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="#E6CCA0" android:maxLines="2" android:paddingTop="4dp" />
-              <TextView android:id="@+id/button" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="#4A1028" android:layout_marginTop="8dp" android:padding="8dp" android:gravity="center" android:textStyle="bold" android:background="@drawable/widget_button" />
-              <TextView android:id="@+id/trend" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textSize="12sp" android:textColor="#F2D9A6" android:typeface="monospace"/>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:padding="14dp" android:background="@drawable/widget_bg">
+          <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+          <ImageView android:layout_width="44dp" android:layout_height="44dp" android:src="@mipmap/ic_launcher"/>
+          <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="10dp">
+          <TextView android:text="RL-33 OFFICIAL" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="16sp" android:textColor="#F2D9A6" android:textStyle="bold"/>
+          <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="#FFFFFF" />
+          </LinearLayout></LinearLayout>
+          <TextView android:id="@+id/screen" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="10dp"/>
+          <TextView android:id="@+id/message" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="#F2D9A6" />
+          <ImageView android:id="@+id/graph" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter" android:layout_marginTop="6dp"/>
+          <TextView android:id="@+id/button" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="#4A1028" android:textStyle="bold" android:gravity="center" android:padding="9dp" android:layout_marginTop="6dp" android:background="#E6CCA0"/>
           </LinearLayout>
           EOF
 
@@ -1940,6 +1973,15 @@ jobs:
           function old(){var t=+localStorage.getItem('rlAt');say('Offline: purana data'+(t?' ('+new Date(t).toLocaleString('en-IN')+')':''))}
           var p=who(),g=document.getElementById('loginGate');
           if(!navigator.onLine&&p&&g&&!g.classList.contains('hidden')){setLoginRole(p.role);openPortal(p.role,p).catch(function(e){console.warn(e)});old()}
+          /* upar aakhri update ka time */
+          setInterval(function(){
+           var t=+localStorage.getItem('rlAt'),head=document.querySelector('#memberPortal:not(.hidden) .portal-top,#adminApp:not(.hidden) .portal-top,#adminApp:not(.hidden) header');
+           var c=document.getElementById('rllast');
+           if(!t||!head){if(c)c.remove();return}
+           if(!c||c.parentNode!==head){if(c)c.remove();c=document.createElement('div');c.id='rllast';c.style.cssText='flex:0 0 100%;width:100%;grid-column:1/-1;text-align:center;font:700 11px sans-serif;color:#f2d9a6;-webkit-text-fill-color:#f2d9a6;padding:3px 0 0';head.style.flexWrap='wrap';head.appendChild(c)}
+           var d=new Date(t),same=d.toDateString()===new Date().toDateString();
+           c.textContent=(navigator.onLine?'🟢':'📴 Offline ·')+' Aakhri update: '+(same?'Aaj ':d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+', ')+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+          },3000);
           window.addEventListener('offline',old);
           window.addEventListener('online',async function(){var p=who();if(!p)return;
            try{await (p.role==='admin'?loadAdmin():p.role==='student'?loadStudent(p.student_id):loadMember(p.member_id));say('Data refresh ho gaya ✓')}catch(e){console.warn(e)}});
@@ -1981,8 +2023,91 @@ jobs:
           setTimeout(run,5000);setInterval(run,300000);document.addEventListener('visibilitychange',function(){if(!document.hidden)run()});
           })();
           EOF
-          sed -i 's/Version 7\.0/Version 8.0/' app/src/main/java/com/rl33/official/MainActivity.java
-          sed -i "s/versionName '7.0'/versionName '8.0'/" app/build.gradle
+          sed -i 's/Version 7\.0/Version 11.0/' app/src/main/java/com/rl33/official/MainActivity.java
+          sed -i "s/versionName '7.0'/versionName '11.0'/" app/build.gradle
+
+      - name: App home cards
+        run: |
+          cat >> app/src/main/assets/rl.js <<'EOF'
+
+          ;(function(){if(window.rlHC)return;window.rlHC=1;
+          var I={t:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',e:'<path d="M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.500 3 1-6L3 10l6-1z"/>',n:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',s:'<path d="M12 3l10 18H2zM12 10v5M12 18v.5"/>',p:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',r:'<path d="M8 4h8v5a4 4 0 01-8 0zM8 6H4a4 4 0 004 5M16 6h4a4 4 0 01-4 5M12 13v4M8 20h8"/>',x:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',u:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',m:'<path d="M12 3l7 9-7 9-7-9z"/>',c:'<path d="M5 4h4l2 5-2.500 2a11 11 0 005 5l2-2.500 5 2v4c-9 2-17-7-15.500-15.500z"/>'};
+          function ic(k){return '<i><svg viewBox="0 0 24 24" fill="none" stroke="#fbe6b0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+I[k]+'</svg></i>'}
+          var P=[['t','Targets','Today’s plan and timer','member-dailyreports-branch'],['e','Events','Programmes and dates','memberEvents'],['n','Notices','Messages for you','memberNoticeIdentity'],['s','System Notices','Pending and missed','memberSystemNotices'],['p','Progress','Reports and tests','member-reportcard-branch'],['r','Leaderboard','Rank and awards','member-ranking-branch'],['x','Examinations','Date sheet','member-examination-branch'],['m','Missions','Your mission centre','member-mission-branch'],['u','My Profile','Dream and ID card','member-personal-branch'],['c','Contact','RL-33 team','member-contact-branch']];
+          var css=document.createElement('style');css.textContent=`
+          #rlHome,#rlBack{display:none}
+          body.rl-hm #memberPortal .member-branch,body.rl-hm #rlMore{display:none!important}
+          body.rl-hm #rlHome{display:grid!important;grid-template-columns:1fr 1fr;gap:12px}
+          body.rl-pg.rl-pg #memberPortal .member-branch,body.rl-pg #rlMore{display:none!important}
+          body.rl-pg.rl-pg #memberPortal .member-branch.rl-pgon{display:block!important}
+          body.rl-pg #memberPortal .rl-hide{display:none!important}
+          body.rl-pg #rlBack{display:block!important}
+          #rlHome .me{grid-column:1/-1;display:flex;gap:14px;align-items:center;padding:16px;border-radius:24px;border:1px solid #d4a94f;background:linear-gradient(130deg,#3a0d26,#7a2448 65%,#9a6a44);color:#fbe6b0}
+          #rlHome .me img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #f2d9a6}
+          #rlHome .me b{display:block;font:700 22px 'Cormorant Garamond',Georgia,serif;color:#fff}
+          #rlHome .me small{display:block;font:700 10px sans-serif;letter-spacing:.2em;color:#f2d9a6!important;-webkit-text-fill-color:#f2d9a6!important}
+          #rlHome .cd{position:relative;text-align:left;margin:0;min-height:138px;padding:14px;border-radius:20px;border:1px solid #ead9bd;border-left:4px solid #c89a55;background:linear-gradient(150deg,#fff,#fbf1ee);box-shadow:0 8px 18px #4a10281a;color:#5a1633}
+          #rlHome .cd em{display:block;font:700 9px sans-serif;letter-spacing:.2em;color:#9a6a35;font-style:normal}
+          #rlHome .cd i{display:flex;width:42px;height:42px;margin:9px 0;border-radius:13px;border:1px solid #d4a94f;align-items:center;justify-content:center;background:linear-gradient(145deg,#5a1633,#9a3a60)}
+          #rlHome .cd i svg{width:23px;height:23px}
+          #rlHome .cd b{display:block;font:700 18px 'Cormorant Garamond',Georgia,serif;color:#5a1633}
+          #rlHome .cd small{font:500 11px sans-serif;color:#80646c}
+          #rlBack{margin:0 0 12px;padding:10px 18px;border-radius:30px;border:1px solid #c89a55;background:#4a1028;color:#fbe6b0;font:700 13px sans-serif}
+          #rlMore button span{display:none!important}
+          #rlHome .st{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+          #rlHome .st div{background:#fff;border:1px solid #ecd9bd;border-radius:16px;padding:9px;text-align:center;font:500 11px sans-serif;color:#80646c}
+          #rlHome .st b{display:block;font:700 23px 'Cormorant Garamond',Georgia,serif;color:#5a1633}
+          #rlHome .cd{overflow:hidden;border-left:1px solid #ead9bd}
+          #rlHome .cd:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#d9b56a,#c26f86,#456a55)}
+          #rlHome .cd:nth-of-type(3n+2){background:#f3f7f1}#rlHome .cd:nth-of-type(3n){background:#fbf0de}
+          #rlHome .cd u{display:flex;justify-content:space-between;margin-top:10px;text-decoration:none;font:800 10px sans-serif;letter-spacing:.1em;color:#976b2c}
+          #rlBack{width:100%;text-align:left;border-radius:20px!important;padding:16px!important;font:700 22px 'Cormorant Garamond',Georgia,serif!important;background:linear-gradient(110deg,#3a0f26,#6b1a37,#4a3038)!important;color:#fff!important}
+          body.rl-pg #memberPortal .rl-pgon :is(.card,.panel,article,.rl33-p2-card){position:relative;border-radius:18px!important;border:1px solid #ead3cf!important;background:linear-gradient(135deg,#fffdfb,#fcebee)!important;box-shadow:inset 4px 0 0 #c89a55,0 6px 16px #56153012!important}
+          body.rl-pg #memberPortal .rl-pgon :is(h2,h3){font-family:'Cormorant Garamond',Georgia,serif!important;color:#561530!important}`;
+          document.head.appendChild(css);
+          var page=null,home,back;
+          function $(i){return document.getElementById(i)}
+          function clear(){Array.prototype.forEach.call(document.querySelectorAll('.rl-pgon,.rl-hide'),function(x){x.classList.remove('rl-pgon','rl-hide')})}
+          function open(x){var el=$(x[3]);if(!el)return;var br=el.closest('.member-branch');if(!br)return;clear();page=x;br.classList.add('rl-pgon');back.textContent='←  '+x[1];
+           if(el!==br){var top=el;while(top.parentElement!==br)top=top.parentElement;var keep=[top];if(x[3]==='memberNoticeIdentity'&&$('memberNotices')){var q=$('memberNotices');while(q.parentElement!==br)q=q.parentElement;keep.push(q)}
+            Array.prototype.forEach.call(br.children,function(c){if(keep.indexOf(c)<0&&!c.classList.contains('member-branch-head'))c.classList.add('rl-hide')})}
+           history.pushState({rl:1},'');sync();window.dispatchEvent(new Event('resize'));window.scrollTo(0,0)}
+          function shut(){if(!page)return;page=null;clear();sync();window.scrollTo(0,0)}
+          window.addEventListener('popstate',shut);
+          document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#rlBar'))shut()},true);
+          function text(s){var e=document.querySelector(s);return e?e.textContent.trim():''}
+          function build(w){home=document.createElement('div');home.id='rlHome';
+           home.innerHTML='<div class="me"><img alt=""><div><small>WELCOME BACK</small><b></b><small class="id">RL-33 MEMBER</small></div></div><div class="st"><div><b id="rlR">–</b>Rank</div><div><b id="rlT">–</b>Targets</div><div><b id="rlS">–</b>Study</div></div>';
+           P.forEach(function(x,n){var b=document.createElement('button');b.type='button';b.className='cd';b.innerHTML='<em>'+('0'+(n+1)).slice(-2)+' / RL-33</em>'+ic(x[0])+'<b>'+x[1]+'</b><small>'+x[2]+'</small><u><span>OPEN</span><span>↗</span></u>';b.onclick=function(){open(x)};home.appendChild(b)});
+           back=document.createElement('button');back.id='rlBack';back.type='button';back.textContent='← Back to Home';back.onclick=function(){history.back()};
+           w.insertBefore(home,w.firstChild);w.insertBefore(back,w.firstChild)}
+          function sync(){var m=$('memberPortal'),w=m&&m.querySelector('.portal-wrap');
+           var on=!!(w&&!m.classList.contains('hidden')&&w.querySelector('.member-branch'));
+           if(on&&!w.querySelector('#rlHome'))build(w);
+           var tab=document.querySelector('#rlBar button.on'),isHome=!tab||tab.dataset.k==='home';
+           document.body.classList.toggle('rl-hm',on&&!page&&isHome);document.body.classList.toggle('rl-pg',on&&!!page);
+           if(on&&home)fill()}
+          var last=0,who='';
+          function set(id,v){var e=$(id);if(e)e.textContent=v}
+          function sub(n,v){var e=home.querySelectorAll('.cd small')[n];if(e&&e.textContent!==v)e.textContent=v}
+          function fill(){
+           var id=typeof currentMember!=='undefined'?String(currentMember):'';
+           var m=((typeof D!=='undefined'&&D.members)||[]).find(function(x){return String(x.id)===id});if(!m)return;
+           var me=home.querySelector('.me'),img=me.querySelector('img');
+           me.querySelector('b').textContent=m.full_name||'Member';
+           me.querySelector('.id').textContent=[m.position,m.designation,m.id].filter(Boolean).join(' · ');
+           if(m.photo_url&&img.getAttribute('src')!==m.photo_url)img.src=m.photo_url;img.style.display=m.photo_url?'':'none';
+           var r=text('#rkMember .rk-me .rk-big');if(r){set('rlR',r);sub(5,'Your rank: '+r)}
+           if(id===who&&Date.now()-last<60000)return;if(id!==who){set('rlT','–');set('rlS','–')}who=id;last=Date.now();live(id)}
+          async function live(id){try{var day=new Date(Date.now()+19800000).toISOString().slice(0,10);
+           var t=await sb.from('member_targets').select('execution_status').eq('member_id',id).eq('target_date',day);
+           if(!t.error){var d=t.data.filter(function(x){return x.execution_status==='Completed'}).length;set('rlT',d+'/'+t.data.length);sub(0,(t.data.length-d)+' pending today')}
+           var q=await sb.from('member_study_sessions').select('status,planned_minutes').eq('member_id',id).eq('session_date',day);
+           if(!q.error){var n=q.data.reduce(function(a,x){return a+(x.status==='completed'?x.planned_minutes||0:0)},0);set('rlS',n<60?n+'m':Math.floor(n/60)+'h '+n%60+'m')}
+          }catch(e){console.warn(e)}}
+          setInterval(sync,700);
+          })();
+          EOF
 
       - name: Build signed release APK
         env:
@@ -1995,7 +2120,7 @@ jobs:
       - name: Upload RL-33 Official APK
         uses: actions/upload-artifact@v4
         with:
-          name: RL-33-Official-APK-v8.0
+          name: RL-33-Official-APK-v11.0
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
       - name: Publish release for app update
