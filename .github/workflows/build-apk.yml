@@ -107,6 +107,10 @@ jobs:
                       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
                       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info" />
                   </receiver>
+                  <receiver android:name=".Widget$Board" android:exported="false" android:label="RL-33 Leaderboard"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/w_board" /></receiver>
+                  <receiver android:name=".Widget$Targets" android:exported="false" android:label="RL-33 Aaj ke Targets"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/w_targets" /></receiver>
+                  <receiver android:name=".Widget$Progress" android:exported="false" android:label="RL-33 Progress"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/w_progress" /></receiver>
+                  <receiver android:name=".Widget$Screen" android:exported="false" android:label="RL-33 Screen Time"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/w_screen" /></receiver>
               </application>
           </manifest>
           EOF
@@ -682,6 +686,8 @@ jobs:
            Array.prototype.forEach.call(document.querySelectorAll('h3'),function(h){
             if(txt(h)!=='Carry Forward Targets')return;
             Array.prototype.forEach.call(h.parentNode.querySelectorAll('article'),function(a){out.carry.push(txt(a.querySelector('b'))+' ('+txt(a.querySelector('p')).split('·').pop().trim()+')')})});
+           out.top=Array.prototype.slice.call(document.querySelectorAll('#rkMember .rk-row summary'),0,5).map(function(r){
+            return {n:txt(r.querySelector('b')).split('\ud83d')[0].trim(),s:txt(r.querySelector('strong'))}});
            ['cbseCountdownCard','schoolCountdownCard','rl33CountdownCard'].forEach(function(i){
             var c=document.getElementById(i);if(!c)return;
             var d=txt(c.querySelector('.rl-countdown-next')).split('·')[0].trim(),ms=Date.parse(d.replace('Sept','Sep')+' 12:00');
@@ -1204,55 +1210,180 @@ jobs:
           import android.content.ComponentName;
           import android.content.Context;
           import android.content.Intent;
+          import android.graphics.*;
           import android.widget.RemoteViews;
 
           public class Widget extends AppWidgetProvider {
+              public static class Board extends Widget {}
+              public static class Targets extends Widget {}
+              public static class Progress extends Widget {}
+              public static class Screen extends Widget {}
+              static final int GOLD = 0xFFE6C079, SOFT = 0xFFD9BFC9, WHITE = 0xFFFFFFFF, GREEN = 0xFF45C48A;
+              static final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+              static Canvas g;
+
               @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { refresh(c); }
 
-              static android.graphics.Bitmap graph(Context c) {
-                  android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(600, 240, android.graphics.Bitmap.Config.ARGB_8888);
-                  android.graphics.Canvas g = new android.graphics.Canvas(b);
-                  android.graphics.Paint p = new android.graphics.Paint(1);
-                  p.setTextAlign(android.graphics.Paint.Align.CENTER);
-                  long[] sc = new long[7], st = new long[7];
-                  long max = 60, now = System.currentTimeMillis();
-                  for (int k = 0; k < 7; k++) {
-                      sc[k] = Reminder.allowed(c) ? Reminder.dayMinutes(c, 6 - k) : 0;
-                      st[k] = Reminder.stat(c, "study", now - (6 - k) * 86400000L);
-                      max = Math.max(max, Math.max(sc[k], st[k]));
+              static void box(float l, float t, float r, float b, float rad, int color) {
+                  p.setColor(color);
+                  g.drawRoundRect(new RectF(l, t, r, b), rad, rad, p);
+              }
+              static void say(String s, float x, float y, int size, int color, boolean serif, Paint.Align a, float max) {
+                  p.setColor(color);
+                  p.setTextSize(size);
+                  p.setTypeface(Typeface.create(serif ? Typeface.SERIF : Typeface.SANS_SERIF, Typeface.BOLD));
+                  p.setTextAlign(a);
+                  if (p.measureText(s) > max) {
+                      while (s.length() > 1 && p.measureText(s + "…") > max) s = s.substring(0, s.length() - 1);
+                      s += "…";
                   }
-                  p.setTextSize(20);
-                  p.setColor(0xFFE6CCA0);
-                  g.drawText("Screen (gold)  •  Padhai (hara)", 300, 22, p);
-                  for (int k = 0; k < 7; k++) {
-                      float x = 43 + k * 85.7f;
-                      p.setColor(0xFFC89A55);
-                      g.drawRoundRect(x - 24, 210 - 150f * sc[k] / max, x - 2, 212, 6, 6, p);
-                      p.setColor(0xFF3CB37A);
-                      g.drawRoundRect(x + 2, 210 - 150f * st[k] / max, x + 24, 212, 6, 6, p);
-                      p.setColor(0xFFFFFFFF);
-                      g.drawText(String.format("%.1f", sc[k] / 60.0), x, 202 - 150f * Math.max(sc[k], st[k]) / max, p);
-                      g.drawText(new java.text.SimpleDateFormat("EEE", java.util.Locale.ENGLISH).format(new java.util.Date(now - (6 - k) * 86400000L)), x, 236, p);
-                  }
+                  g.drawText(s, x, y, p);
+              }
+              static void left(String s, float x, float y, int size, int color) { say(s, x, y, size, color, false, Paint.Align.LEFT, 560 - x); }
+              static void mid(String s, float x, float y, int size, int color) { say(s, x, y, size, color, true, Paint.Align.CENTER, 500); }
+
+              static Bitmap card(Context c, int h, String title, String sub) {
+                  Bitmap b = Bitmap.createBitmap(600, h, Bitmap.Config.ARGB_8888);
+                  g = new Canvas(b);
+                  p.setShader(new LinearGradient(0, 0, 600, h, new int[]{0xFF2E0A1C, 0xFF5A1633, 0xFF7A2A45}, null, Shader.TileMode.CLAMP));
+                  g.drawRoundRect(new RectF(0, 0, 600, h), 44, 44, p);
+                  p.setShader(null);
+                  p.setStyle(Paint.Style.STROKE);
+                  p.setStrokeWidth(3);
+                  box(8, 8, 592, h - 8, 38, 0x99E6C079);
+                  p.setStyle(Paint.Style.FILL);
+                  g.drawBitmap(BitmapFactory.decodeResource(c.getResources(), R.drawable.ic_fg), null, new Rect(32, 30, 112, 110), p);
+                  say(title, 132, 72, 38, WHITE, true, Paint.Align.LEFT, 440);
+                  say(sub, 132, 104, 21, GOLD, false, Paint.Align.LEFT, 440);
+                  box(32, 128, 568, 130, 1, 0x55E6C079);
                   return b;
               }
-              static void refresh(Context c) {
-                  RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
-                  v.setTextViewText(R.id.screen, Reminder.allowed(c)
-                      ? "📱 Aaj: " + Reminder.hm(Reminder.todayMinutes(c)) + "\n7 din avg: " + Reminder.hm(Reminder.average7(c)) : "📱 Screen time: permission dein");
+
+              static Bitmap board(Context c) {
+                  Bitmap b = card(c, 760, "Leaderboard", "RL-33 ranking");
+                  org.json.JSONArray a = Reminder.brief(c).optJSONArray("top");
+                  if (a == null || a.length() == 0) mid("App kholkar ranking load karein", 300, 420, 28, SOFT);
+                  else for (int i = 0; i < Math.min(5, a.length()); i++) {
+                      org.json.JSONObject x = a.optJSONObject(i);
+                      float y = 148 + i * 100;
+                      box(28, y, 572, y + 88, 24, i == 0 ? 0x55E6C079 : 0x22FFFFFF);
+                      box(46, y + 18, 98, y + 70, 26, i < 3 ? GOLD : 0x44FFFFFF);
+                      mid(String.valueOf(i + 1), 72, y + 55, 28, i < 3 ? 0xFF3A0D22 : WHITE);
+                      say(x.optString("n"), 118, y + 55, 28, WHITE, true, Paint.Align.LEFT, 330);
+                      say(x.optString("s"), 550, y + 57, 32, GOLD, true, Paint.Align.RIGHT, 110);
+                  }
+                  String rank = Reminder.brief(c).optString("rank");
+                  box(28, 662, 572, 732, 24, GOLD);
+                  mid(rank.isEmpty() ? "Aapka rank: app kholein" : "Aapka rank " + rank, 300, 708, 30, 0xFF3A0D22);
+                  return b;
+              }
+
+              static Bitmap targets(Context c) {
+                  Bitmap b = card(c, 600, "Aaj ke Targets", Reminder.prefs(c).getString("name", ""));
+                  int[] n = Reminder.targetCount(c);
+                  org.json.JSONArray a = Reminder.brief(c).optJSONArray("targets");
+                  if (n == null || n[0] == 0) {
+                      mid(n == null ? "Targets ke liye app kholein" : "Aaj koi target nahi", 300, 350, 30, SOFT);
+                      return b;
+                  }
+                  mid((n[0] - n[1]) + " / " + n[0] + " poore", 300, 190, 40, GOLD);
+                  box(40, 212, 560, 228, 8, 0x33FFFFFF);
+                  if (n[0] > n[1]) box(40, 212, 40 + 520f * (n[0] - n[1]) / n[0], 228, 8, GREEN);
+                  for (int i = 0; i < Math.min(4, a.length()); i++) {
+                      boolean done = a.optJSONObject(i).optBoolean("done");
+                      float y = 248 + i * 80;
+                      box(28, y, 572, y + 68, 20, 0x22FFFFFF);
+                      box(50, y + 22, 74, y + 46, 12, done ? GREEN : GOLD);
+                      left(a.optJSONObject(i).optString("t"), 96, y + 44, 26, done ? SOFT : WHITE);
+                  }
+                  if (a.length() > 4) mid("aur " + (a.length() - 4) + " target", 300, 582, 20, SOFT);
+                  return b;
+              }
+
+              static void tile(float x, float y, float w, String value, String label) {
+                  box(x, y, x + w, y + 112, 22, 0x22FFFFFF);
+                  mid(value, x + w / 2, y + 60, 36, GOLD);
+                  mid(label, x + w / 2, y + 94, 19, SOFT);
+              }
+
+              static void bars(long[] v, int color) {
+                  long max = 60, now = System.currentTimeMillis();
+                  for (long m : v) max = Math.max(max, m);
+                  for (int k = 0; k < 7; k++) {
+                      float x = 70 + k * 76.6f, top = 500 - 170f * v[k] / max;
+                      box(x - 20, 330, x + 20, 500, 12, 0x18FFFFFF);
+                      if (v[k] > 0) box(x - 20, top, x + 20, 500, 12, color);
+                      mid(String.format("%.1f", v[k] / 60.0), x, 315, 20, WHITE);
+                      mid(new java.text.SimpleDateFormat("EEE", java.util.Locale.ENGLISH).format(new java.util.Date(now - (6 - k) * 86400000L)), x, 536, 20, SOFT);
+                  }
+              }
+
+              static Bitmap progress(Context c) {
+                  Bitmap b = card(c, 570, "Progress Report", "Pichhle 7 din (padhai, ghante)");
+                  long now = System.currentTimeMillis(), total = 0;
+                  long[] v = new long[7];
+                  int done = 0;
+                  for (int k = 0; k < 7; k++) {
+                      long ms = now - (6 - k) * 86400000L;
+                      v[k] = Reminder.stat(c, "study", ms);
+                      total += v[k];
+                      done += Reminder.stat(c, "done", ms);
+                  }
+                  tile(28, 150, 174, Reminder.hm(total), "Padhai");
+                  tile(213, 150, 174, String.valueOf(done), "Targets");
+                  tile(398, 150, 174, Reminder.streak(c) + " din", "Streak");
+                  bars(v, GREEN);
+                  return b;
+              }
+
+              static Bitmap screen(Context c) {
+                  Bitmap b = card(c, 570, "Screen Time", "Is phone ka record (ghante)");
+                  if (!Reminder.allowed(c)) {
+                      mid("App me usage permission dein", 300, 350, 30, SOFT);
+                      return b;
+                  }
+                  long[] v = new long[7];
+                  for (int k = 0; k < 7; k++) v[k] = Reminder.dayMinutes(c, 6 - k);
+                  tile(28, 150, 266, Reminder.hm(v[6]), "Aaj");
+                  tile(306, 150, 266, Reminder.hm(Reminder.average7(c)), "7 din average");
+                  bars(v, GOLD);
+                  return b;
+              }
+
+              static Bitmap today(Context c) {
+                  Bitmap b = card(c, 600, "RL-33 Official", Reminder.prefs(c).getString("name", ""));
                   int[] n = Reminder.targetCount(c);
                   String rank = Reminder.brief(c).optString("rank");
-                  String line = (rank.isEmpty() ? "" : "🏆 " + rank + "  ") + (n == null ? "" : "🎯 " + n[1] + " target baaki");
-                  v.setTextViewText(R.id.message, !line.isEmpty() ? line : Reminder.exam(c).isEmpty() ? Reminder.message() : Reminder.exam(c));
-                  v.setTextViewText(R.id.button, Reminder.role(c).equals("admin") ? "Reports check karo"
-                      : Reminder.role(c).equals("student") ? "RL-33 kholo" : Reminder.reported(c) ? "Report ho gayi ✅" : "Report submit karo 📝");
-                  PendingIntent open = PendingIntent.getActivity(c, 9, new Intent(c, MainActivity.class).putExtra("go", "report")
-                      .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-                  v.setTextViewText(R.id.name, Reminder.prefs(c).getString("name", "") + "  •  Targets poore aaj: " + Reminder.stat(c, "done", System.currentTimeMillis()));
-                  v.setImageViewBitmap(R.id.graph, graph(c));
-                  v.setOnClickPendingIntent(R.id.button, open);
-                  v.setOnClickPendingIntent(R.id.root, open);
-                  AppWidgetManager.getInstance(c).updateAppWidget(new ComponentName(c, Widget.class), v);
+                  tile(28, 150, 266, rank.isEmpty() ? "-" : rank, "Rank");
+                  tile(306, 150, 266, n == null ? "-" : String.valueOf(n[1]), "Target baaki");
+                  tile(28, 274, 266, Reminder.hm(Reminder.stat(c, "study", System.currentTimeMillis())), "Aaj padhai");
+                  tile(306, 274, 266, Reminder.allowed(c) ? Reminder.hm(Reminder.todayMinutes(c)) : "-", "Screen time");
+                  String exam = Reminder.exam(c).replace("🌟", "");
+                  mid(exam.isEmpty() ? "One mission, nine souls, one legacy" : exam, 300, 438, 24, WHITE);
+                  box(28, 474, 572, 564, 28, GOLD);
+                  mid(Reminder.role(c).equals("admin") ? "Reports check karein" : Reminder.role(c).equals("student") ? "RL-33 kholein"
+                      : Reminder.reported(c) ? "Aaj ki report ho gayi" : "Report submit karein", 300, 530, 32, 0xFF3A0D22);
+                  return b;
+              }
+
+              static void push(Context c, Class<?> type, Bitmap bm, boolean report) {
+                  RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
+                  v.setImageViewBitmap(R.id.img, bm);
+                  Intent i = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                  if (report) i.putExtra("go", "report");
+                  v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, report ? 9 : 11, i,
+                      PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+                  AppWidgetManager.getInstance(c).updateAppWidget(new ComponentName(c, type), v);
+              }
+              static boolean has(Context c, Class<?> type) {
+                  return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, type)).length > 0;
+              }
+              static void refresh(Context c) {
+                  if (has(c, Widget.class)) push(c, Widget.class, today(c), true);
+                  if (has(c, Board.class)) push(c, Board.class, board(c), false);
+                  if (has(c, Targets.class)) push(c, Targets.class, targets(c), false);
+                  if (has(c, Progress.class)) push(c, Progress.class, progress(c), false);
+                  if (has(c, Screen.class)) push(c, Screen.class, screen(c), false);
               }
           }
           EOF
@@ -1830,18 +1961,9 @@ jobs:
 
           mkdir -p app/src/main/res/layout app/src/main/res/xml app/src/main/res/drawable
           cat > app/src/main/res/layout/widget.xml <<'EOF'
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:padding="14dp" android:background="@drawable/widget_bg">
-          <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-          <ImageView android:layout_width="44dp" android:layout_height="44dp" android:src="@mipmap/ic_launcher"/>
-          <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="10dp">
-          <TextView android:text="RL-33 OFFICIAL" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="16sp" android:textColor="#F2D9A6" android:textStyle="bold"/>
-          <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="#FFFFFF" />
-          </LinearLayout></LinearLayout>
-          <TextView android:id="@+id/screen" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="10dp"/>
-          <TextView android:id="@+id/message" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="#F2D9A6" />
-          <ImageView android:id="@+id/graph" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter" android:layout_marginTop="6dp"/>
-          <TextView android:id="@+id/button" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="#4A1028" android:textStyle="bold" android:gravity="center" android:padding="9dp" android:layout_marginTop="6dp" android:background="#E6CCA0"/>
-          </LinearLayout>
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+          <ImageView android:id="@+id/img" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter"/>
+          </FrameLayout>
           EOF
 
           cat > app/src/main/res/drawable/widget_bg.xml <<'EOF'
@@ -1856,6 +1978,10 @@ jobs:
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="180dp" android:minHeight="110dp" android:updatePeriodMillis="1800000" android:initialLayout="@layout/widget" android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"/>
           EOF
 
+          echo '<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="180dp" android:minHeight="250dp" android:updatePeriodMillis="1800000" android:initialLayout="@layout/widget" android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"/>' > app/src/main/res/xml/w_board.xml
+          echo '<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="180dp" android:minHeight="180dp" android:updatePeriodMillis="1800000" android:initialLayout="@layout/widget" android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"/>' > app/src/main/res/xml/w_targets.xml
+          echo '<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="180dp" android:minHeight="180dp" android:updatePeriodMillis="1800000" android:initialLayout="@layout/widget" android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"/>' > app/src/main/res/xml/w_progress.xml
+          echo '<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="180dp" android:minHeight="180dp" android:updatePeriodMillis="1800000" android:initialLayout="@layout/widget" android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"/>' > app/src/main/res/xml/w_screen.xml
           cat > app/src/main/res/drawable/ic_stat.xml <<'EOF'
           <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M3,19V5h4.5a3.5,3.5 0 0 1 0,7H3M7.5,12L11,19M14,5V19H21"/></vector>
           EOF
@@ -2023,8 +2149,8 @@ jobs:
           setTimeout(run,5000);setInterval(run,300000);document.addEventListener('visibilitychange',function(){if(!document.hidden)run()});
           })();
           EOF
-          sed -i 's/Version 7\.0/Version 11.0/' app/src/main/java/com/rl33/official/MainActivity.java
-          sed -i "s/versionName '7.0'/versionName '11.0'/" app/build.gradle
+          sed -i 's/Version 7\.0/Version 12.0/' app/src/main/java/com/rl33/official/MainActivity.java
+          sed -i "s/versionName '7.0'/versionName '12.0'/" app/build.gradle
 
       - name: App home cards
         run: |
@@ -2054,6 +2180,7 @@ jobs:
           #rlHome .cd small{font:500 11px sans-serif;color:#80646c}
           #rlBack{margin:0 0 12px;padding:10px 18px;border-radius:30px;border:1px solid #c89a55;background:#4a1028;color:#fbe6b0;font:700 13px sans-serif}
           #rlMore button span{display:none!important}
+          html body.rl-pg #memberPortal .rl-nohead.rl-nohead{display:none!important}
           #rlHome .st{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
           #rlHome .st div{background:#fff;border:1px solid #ecd9bd;border-radius:16px;padding:9px;text-align:center;font:500 11px sans-serif;color:#80646c}
           #rlHome .st b{display:block;font:700 23px 'Cormorant Garamond',Georgia,serif;color:#5a1633}
@@ -2086,7 +2213,12 @@ jobs:
            if(on&&!w.querySelector('#rlHome'))build(w);
            var tab=document.querySelector('#rlBar button.on'),isHome=!tab||tab.dataset.k==='home';
            document.body.classList.toggle('rl-hm',on&&!page&&isHome);document.body.classList.toggle('rl-pg',on&&!!page);
-           if(on&&home)fill()}
+           if(on&&home)fill();if(on&&page)tidy()}
+          function tidy(){var br=document.querySelector('.member-branch.rl-pgon');if(!br)return;
+           br.querySelectorAll('button').forEach(function(b){var t=b.textContent;if(t.indexOf('Kholen')>=0)b.click();if(/Minimize|Kholen/.test(t))b.classList.add('rl-nohead')});
+           br.querySelectorAll('.member-branch-head,.rk-head,.rl-branch-intro,.rl-study-hero,.rl-daily-report-hero,.ta-hero,.up-hero,.pa-hero,.rl-page-hero,.rl-events-head,.notice-board-head,.section-head').forEach(function(h){
+            var used=h.querySelector('input,select,textarea,a[href],button:not(.rl-nohead)');
+            (used?h.querySelectorAll('h1,h2,h3,p,small'):[h]).forEach(function(x){x.classList.add('rl-nohead')})})}
           var last=0,who='';
           function set(id,v){var e=$(id);if(e)e.textContent=v}
           function sub(n,v){var e=home.querySelectorAll('.cd small')[n];if(e&&e.textContent!==v)e.textContent=v}
@@ -2120,7 +2252,7 @@ jobs:
       - name: Upload RL-33 Official APK
         uses: actions/upload-artifact@v4
         with:
-          name: RL-33-Official-APK-v11.0
+          name: RL-33-Official-APK-v12.0
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
       - name: Publish release for app update
