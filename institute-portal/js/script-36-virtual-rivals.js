@@ -40,7 +40,8 @@ let PHOTO={},STREAK={};
 const fire=id=>STREAK[id]?` <span class="rl-fire">🔥 ${STREAK[id].current_streak}</span>`:'';
 
 /* naam se member dhoondo (honours me naam likhe hain) */
-const who=(rows,n)=>rows.find(r=>String(r.name).split(' ')[0]===n.split(' ')[0]);
+const first=v=>String(v).replace(/^\s*(queen|king)\s+/i,'').trim().split(' ')[0].toLowerCase();
+const who=(rows,n)=>rows.find(r=>first(r.name)===first(n));
 const hcard=(rows,n,line,big)=>{const r=who(rows,n);return`<div class="rl-h"${r?` role="button" tabindex="0" data-rep="${h(r.member_id)}"`:''}><div class="rl-ph">${avatar(n,r&&PHOTO[r.member_id])}</div><b>${h(r?r.name:n)}</b>${big?`<strong>${h(big)}</strong>`:''}<small>${h(line)}</small></div>`};
 function honours(rows){
  const H=HON();
